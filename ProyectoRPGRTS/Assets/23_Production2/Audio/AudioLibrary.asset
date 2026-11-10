@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb07b59e451f21744bb8d769abb1aa22, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: Aethernia.Runtime::Aethernia.AudioLibrary
+  MainMenu: {fileID: 8300000, guid: 42dfafa6eec29e04f89820a9bcb08516, type: 3}
+  Exploration: {fileID: 8300000, guid: c774d818ab6036e488b4e0c129404316, type: 3}
+  Village: {fileID: 8300000, guid: 6a305855d3c45f34a947ec532c98e318, type: 3}
+  Dungeon: {fileID: 8300000, guid: a106776a16ae2224fb66a3c3b8c0320b, type: 3}
+  RpgCombat: {fileID: 8300000, guid: 5fd34dcc988117a4b99c887583414d08, type: 3}
+  RtsCombat: {fileID: 8300000, guid: 0b492a077e8de2048956ac068dc26d85, type: 3}
+  Tavern: {fileID: 8300000, guid: aa54e804bfc5c8345b1ac71d9310d8aa, type: 3}
+  Mystery: {fileID: 8300000, guid: 86a8e4a6d9b87b94a99b03973b2e5d51, type: 3}
+  Victory: {fileID: 8300000, guid: ec4b524db1a6e284cadf5311bc21580f, type: 3}
+  Defeat: {fileID: 8300000, guid: a4fb6ca5076c2414c9e477ceec63f4d0, type: 3}
+  AmbienceVillage: {fileID: 8300000, guid: 70963d22bade3a344a53a3213bcaf6fa, type: 3}
+  AmbienceForest: {fileID: 8300000, guid: 4f2608f77f02eac479da54a5297e82d4, type: 3}
+  AmbienceDungeon: {fileID: 8300000, guid: 1398f25ac402fd74ba450fcb94f90a43, type: 3}
+  AmbienceFire: {fileID: 8300000, guid: 70f6665367a74b1489d88e863bfba837, type: 3}
+  Steps:
+  - {fileID: 8300000, guid: 0e2d2abc1be913f42aeb121c188766d8, type: 3}
+  - {fileID: 8300000, guid: 0967f9dbdc0fb6b42baa51ed1a2357bb, type: 3}
+  - {fileID: 8300000, guid: 866bf9a8ff2e1a64e985f5319919406b, type: 3}
+  - {fileID: 8300000, guid: d5ec27687ee060c4d905130e2f8cde74, type: 3}
+  Door: {fileID: 8300000, guid: ba368acae5a505042a46ad3f23148299, type: 3}
+  Anvil: {fileID: 8300000, guid: add803984f835de40883ab51a4af83a3, type: 3}
+  Order: {fileID: 8300000, guid: 8c0f03e88cc251f4a82c2ae1ed33820f, type: 3}
+  Notify: {fileID: 8300000, guid: 00e84084fd0ef3e4cac3c38db6f6c0a7, type: 3}
+  Build: {fileID: 8300000, guid: 0e6d7efa9e194d34fa2a5d592980a116, type: 3}
+  UnitMove: {fileID: 8300000, guid: 7542d99e294a54b48a5bb4637e35c6c5, type: 3}
+  Mixer: {fileID: 24100000, guid: 60fe800953545ff43a4a1090ce1c86f9, type: 2}
+  MusicGroup: {fileID: -4353979319722129961, guid: 60fe800953545ff43a4a1090ce1c86f9, type: 2}
+  AmbienceGroup: {fileID: -8893055324295076720, guid: 60fe800953545ff43a4a1090ce1c86f9, type: 2}
+  SfxGroup: {fileID: 326046567219516721, guid: 60fe800953545ff43a4a1090ce1c86f9, type: 2}
+  UiGroup: {fileID: -5192085924836059053, guid: 60fe800953545ff43a4a1090ce1c86f9, type: 2}
+  MusicLevel: 0.55
+  AmbienceLevel: 0.5
+  StepLevel: 0.35
+  StingerLevel: 0.7
+  MusicFade: 1.6
+  AmbienceFade: 2.5

@@ -8,6 +8,8 @@ namespace Aethernia
     {
         public float Master = .8f;
         public float Effects = .85f;
+        // PRODUCTION 2.0: aditivos; una preferencia antigua sin estos campos conserva los valores por defecto.
+        public float Music = .7f, Ambience = .7f;
         public float CameraSpeed = 12;
         public int Width = 1280, Height = 720, Quality = 1;
         public bool Fullscreen;
@@ -22,7 +24,7 @@ namespace Aethernia
             catch (ArgumentException) { p = null; }
             if (p == null) p = new DemoPreferences();
             p.StorageKey=storageKey;
-            p.Master = Safe(p.Master, 0, 1, .8f); p.Effects = Safe(p.Effects, 0, 1, .85f);
+            p.Master = Safe(p.Master, 0, 1, .8f); p.Effects = Safe(p.Effects, 0, 1, .85f); p.Music = Safe(p.Music, 0, 1, .7f); p.Ambience = Safe(p.Ambience, 0, 1, .7f);
             p.CameraSpeed = Safe(p.CameraSpeed, 4, 24, 12);
             if (p.Width < 800 || p.Width > 7680 || p.Height < 600 || p.Height > 4320) { p.Width = 1280; p.Height = 720; }
             p.Quality = Mathf.Clamp(p.Quality, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
@@ -33,6 +35,7 @@ namespace Aethernia
         {
             AudioListener.volume = Master;
             if (audio != null) audio.EffectsGain = Effects;
+            if (AudioDirector.Instance != null) AudioDirector.Instance.SetGains(Music, Ambience, Effects);
             if (camera != null) camera.SetPanSpeed(CameraSpeed);
             QualitySettings.SetQualityLevel(Quality, true);
             if (display && !Application.isEditor) Screen.SetResolution(Width, Height, Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);

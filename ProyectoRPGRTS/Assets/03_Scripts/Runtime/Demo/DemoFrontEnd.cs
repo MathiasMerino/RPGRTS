@@ -114,7 +114,7 @@ namespace Aethernia
             Add(p,"resolution","Cambiar resolución",190,483,270,()=>{displayIndex=(displayIndex+1)%resolutions.Length;Preferences.Width=resolutions[displayIndex].x;Preferences.Height=resolutions[displayIndex].y;RefreshOptions();});
             Add(p,"fullscreen","Pantalla / ventana",480,483,280,()=>{Preferences.Fullscreen=!Preferences.Fullscreen;RefreshOptions();});
             Add(p,"quality","Calidad gráfica",780,483,300,()=>{Preferences.Quality=(Preferences.Quality+1)%Mathf.Max(1,QualitySettings.names.Length);RefreshOptions();});
-            ui.Text(p,"Audio scope","Sin pista musical: no se ofrece un control de música sin uso. P: pausar durante el juego.",190,558,900,52,17);
+            if(AudioDirector.Instance!=null){ui.Text(p,"Music label","Música y ambiente",190,558,330,44,22);ui.Slider(p,"Music",Preferences.Music,550,558,530,v=>{Preferences.Music=v;Preferences.Ambience=v;ApplyPreferences(false);});}else ui.Text(p,"Audio scope","Sin pista musical: no se ofrece un control de música sin uso. P: pausar durante el juego.",190,558,900,52,17);
             Add(p,"apply","Aplicar y volver",190,635,470,()=>{ApplyPreferences(true);if(Flow.IsPlaying)Flow.Resume();else ShowMain();});
             Add(p,"return-title","Guardar y volver al título",680,635,400,()=>Flow.ReturnToTitle());RefreshOptions();
         }
