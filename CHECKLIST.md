@@ -1907,3 +1907,5 @@ Cadena I–V nuevaGuerreroEnano verificada;alcance V11 completo yrevisión human
 - [x] CONVOY-CLICK01 (2026-12-13): bolsa llena8/8 explicada sin cierre/recompensa; compañero no bloquea visión, muros sí.59clics/checks enEditor,Windows55/49/guía/portable205 yR6ZIPCRC/SHA PASS;23partidas intactas. Docs/CORRECCION_CONVOY_01.md.
 
 - [x] INVENTARIO64 / R7 (2026-12-13):64normales+misión independiente; convoy cobrable lleno, guardado v1 compatible. Editor48/NUnit7/Windows55+49+guía/portable205 PASS, build0errores/2avisos;ZIPCRC/184SHA y23partidas intactas. Docs/INVENTARIO_64.md.
+
+- [x] PUBLICAR-R7 (2026-12-14, autorización expresa): fuentes/recursos deproducción aprobados enGitHub, main/dev poravance rápido, historial conservado; ZIP939889274bytes ySHA256SUMS condigestGitHub coincidente. Tag/Releasev0.5.2-r7; dependencias AssetStore declaradas,23partidas intactas, sincreds/force/borrados. Docs/PUBLICACION_R7.md yrecibos Logs/PublishR7.

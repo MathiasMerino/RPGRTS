@@ -1,6 +1,6 @@
 # Publicación aprobada 0.5.2 R7
 
-Autorización explícita del autor, 2026-12-14: publicar toda la última versión aprobada en MathiasMerino/RPGRTS. Se conserva historial existente, sin force/reset ni eliminar ramas. main y dev recibirán el mismo commit por avance rápido; main permanece predeterminada. Ramas y PR históricos se conservan.
+Autorización explícita del autor, 2026-12-14: publicar toda la última versión aprobada en MathiasMerino/RPGRTS. Se conserva historial existente, sin force/reset ni eliminar ramas. main y dev se actualizan al mismo commit por avance rápido; main permanece predeterminada. Ramas y PR históricos se conservan.
 
 Se incluyen código, escenas, configuración, modelos/prefabs/animaciones/PBR de producción Tripo, audio, fuentes, herramientas propias y documentación actuales. Se excluyen cachés, partidas personales, credenciales, respaldos, duplicados originales, herramientas descargadas y experimentos Meshy privados, que permanecen localmente.
 
@@ -11,3 +11,5 @@ Los originales sujetos a licencia Asset Store y tres mallas derivadas se recuper
 Pruebas ya ejecutadas: Editor48,NUnit7,Windows55/49/guía,portable205;build0errores/2avisos previos. VALIDACION_R7.json resume recibos sin partidas/datos personales. Publicar no implica otra ejecución ni campaña completaII–V/FPS aprobada. La aprobación del autor para publicar se distingue de esas limitaciones.
 
 MAIN: Assets/01_Scenes/01_GAMEPLAY/Aethernia_Chapter01_Gameplay.unity. Incluye inventario64, misión independiente y correcciones delconvoy/colisiones. No se generaron modelos ni gastaron créditos enesta publicación.
+
+Comprobación de publicación: árbol remoto completo coincidente conGit, main/dev sincronizadas ymain predeterminada;ZIP ySHA256SUMS recibidos porGitHub condigestSHA256 coincidente. Recibos locales enLogs/PublishR7/remote-tree.json ygithub-release.json. La revisión final de documentación/herramientas mantiene los24 archivos runtime/tests/meta deR7 sin cambios decontenido.

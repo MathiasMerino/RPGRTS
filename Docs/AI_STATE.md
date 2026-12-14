@@ -1,13 +1,13 @@
-# AI_STATE — Inventario64 / Windows 0.5.2 R7
-2026-12-13. Solo C:/Users/Mathy/Desktop/PROYECTO GAME; Unity: ProyectoRPGRTS.
-Sin Git/subagentes/paquetes/Tripo; respaldos puntuales+.meta fuera de Assets; no repetir autorías.
+# AI_STATE — Inventario64 / publicación Windows 0.5.2 R7
+2026-12-14. Solo C:/Users/Mathy/Desktop/PROYECTO GAME; Unity: ProyectoRPGRTS.
+Git autorizado solo para publicar R7 aprobada; después flujo local. Sin subagentes/paquetes/Tripo nuevos.
 Unity6000.5.8f1 URP17.5.0. Editor PID45240/Pipeline7800; no cerrar ni duplicar esta copia.
 MAIN: Assets/01_Scenes/01_GAMEPLAY/Aethernia_Chapter01_Gameplay.unity.
 Tools > Aethernia > Open Main Scene y Play; MAIN detenida/limpia; Console0errores.
 ## Entrega actual
 Builds/AetherniaAlpha052WindowsR7/Aethernia.exe; x64/LZ4HC, siete escenas, versión0.5.2.
 PARA_COMPARTIR/Aethernia_0.5.2_R7_Windows:184 archivos; compartir carpeta completa.
-ZIP: PARA_COMPARTIR/Aethernia_Alfa_0.5.2_R7_Inventario_Windows.zip;939889274bytes.
+ZIP local renombrado: PARA_COMPARTIR/Aethernia_Alfa_Windows.zip;939889274bytes, mismoSHA R7.
 SHA256: ea8655c707fb21e68c77255dc65d45625221bd735389092c193815749055f003.
 CRC/x64/184SHA yarranque portátil comprobados. Sin partidas personales dentro del paquete.
 R7 incluye inventario64, ConvoyClick01 yColisiones01/02; R6/R5/R4 conservadas.
@@ -49,4 +49,7 @@ Detalle Docs/COLISIONES_TODAS_ESCENAS_02.md yLogs/CollisionScenes02; no repetir 
 Revisión humana de fluidez, legibilidad/audio/FPS ycampaña nuevaII–V pendiente.
 P1histórica: Ilan murió enQA Mago4→6; patrullaIV exige compañero vivo. No revivir.
 Checkpoint: Logs/Refinement112R3/chapter4-ready.json; conservar originales/no repetir gastos.
-Siguiente: probar/compartirR7; recoger revisión humana del inventario ycontinuación del convoy.
+GitHub: MathiasMerino/RPGRTS; entrega aprobada v0.5.2-r7. Estado remoto: Logs/PublishR7/github-release.json.
+main/dev verificadas por avance rápido sin force; fuentes Tripo incluidas, AssetStore según DEPENDENCIAS_EXTERNAS_R7.md.
+Release v0.5.2-r7: ZIP ySHA256SUMS; hash de939889274bytes confirmado porGitHub.
+Siguiente: revisión humana del inventario/convoy; trabajo local salvo nueva autorización Git.
