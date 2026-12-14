@@ -1,0 +1,6 @@
+from pathlib import Path
+p=Path('Tools/Tutorial122/Invoke-WindowsQA.ps1');s=Path('Tools/Tutorial121/Invoke-WindowsQA.ps1').read_text(encoding='utf-8-sig').replace('AetherniaAlpha051Windows','AetherniaAlpha052Windows').replace('Tutorial121','Tutorial122').replace('0.5.1','0.5.2').replace('aetherniaTutorial121Smoke','aetherniaTutorial122Smoke').replace('AddMinutes(12)','AddMinutes(20)')
+s=s.replace("$before=(Get-FileHash -LiteralPath $source).Hash", "$before=(Get-FileHash -LiteralPath $source).Hash\n$convoySource=Join-Path $root 'ProyectoRPGRTS/Logs/Refinement112R3/convoy-input.json'\n$convoyHash=(Get-FileHash -LiteralPath $convoySource).Hash\nCopy-Item -LiteralPath $convoySource -Destination (Join-Path $inputs 'convoy-input.json')")
+s=s.replace('$data.exitCode=$process.ExitCode;', '$data.convoyUnchanged=((Get-FileHash -LiteralPath $convoySource).Hash -eq $convoyHash);$data.exitCode=$process.ExitCode;').replace('-or -not $data.inputUnchanged)', '-or -not $data.inputUnchanged -or -not $data.convoyUnchanged)')
+s=s.replace("'PASS Windows0.5.2: entry '+$result.entry.passed+', ChapterI '+$result.chapter.passed+', economy '+$result.economy.passed", "'PASS Windows0.5.2: core '+$result.core.passed+', ChapterI '+$result.chapter.passed+', preparation '+$result.preparation.passed+', navigation '+$result.navigation.actualWalks")
+p.write_text(s,encoding='utf-8')

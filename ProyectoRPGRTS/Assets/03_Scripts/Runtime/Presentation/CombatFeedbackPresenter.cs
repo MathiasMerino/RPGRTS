@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 namespace Aethernia
@@ -12,7 +13,7 @@ namespace Aethernia
         [SerializeField]private CombatAudioPlayer audioPlayer;
         [SerializeField]private GameObject impactPrefab;
         [SerializeField]private Material sharedMaterial;
-        [SerializeField]private Font font;
+        [SerializeField]private TypographyProfile typography;
         private sealed class Pending {public CombatFeedback Data;public float Due,Deadline;public bool Waiting;}
         private readonly List<Pending> pending=new List<Pending>(8);
         private readonly List<GameObject> effects=new List<GameObject>(8);
@@ -22,9 +23,20 @@ namespace Aethernia
         public int PendingCount=>pending.Count;
         public Material SharedEffectMaterial=>sharedMaterial;
         public void PresentRealtime(CombatFeedback result){if(!result.Result.Accepted)return;if(result.ClassId=="mage"||result.Result.Kind==CombatActionKind.Guard)Launch(result);Present(result);}
+        internal void PresentGuardianAttack(CombatFeedback result,GuardianStyle style,bool secondaryHit)
+        {
+            if(!secondaryHit)
+            {
+                var arcane=style==GuardianStyle.Arcane;
+                if(arcane)audioPlayer?.Play(FeedbackSound.Arcane,result.Source);
+                Projectile(result,arcane,enemy:true);
+            }
+            Present(result,style);
+        }
+
         public void Configure(TurnEncounter combat,CharacterVisualPresenter actor,CharacterCombatAnimationPresenter animator,
-            CombatAudioPlayer sound,GameObject impact,Material material,Font textFont)
-        {encounter=combat;hero=actor;animationView=animator;audioPlayer=sound;impactPrefab=impact;sharedMaterial=material;font=textFont;}
+            CombatAudioPlayer sound,GameObject impact,Material material)
+        {encounter=combat;hero=actor;animationView=animator;audioPlayer=sound;impactPrefab=impact;sharedMaterial=material;}
         private void OnEnable()
         {
             if(encounter!=null){encounter.ActionResolved+=Receive;encounter.Presentation+=Cue;encounter.Resolved+=Finish;}
@@ -44,7 +56,7 @@ namespace Aethernia
         }
         private void Finish(bool won)
         {
-            if(audioPlayer!=null)audioPlayer.Play(won?FeedbackSound.Victory:FeedbackSound.Defeat,Vector3.zero,true);
+            if(AudioDirector.Instance?.HandlesOutcome(encounter,won)!=true)audioPlayer?.Play(won?FeedbackSound.Victory:FeedbackSound.Defeat,Vector3.zero,true);
             if(hero!=null){var at=hero.transform.position+Vector3.up;Burst(at,won?new Color(.70f,.58f,.28f):new Color(.30f,.27f,.24f));Float(at,won?"Victoria":"Derrota",new Color(.90f,.77f,.49f));}
         }
         private void Receive(CombatFeedback result)
@@ -81,16 +93,18 @@ namespace Aethernia
                 pending.RemoveAt(i);Present(item.Data);
             }
         }
-        private void Present(CombatFeedback data)
+        private void Present(CombatFeedback data,GuardianStyle style=GuardianStyle.None)
         {
             var r=data.Result;var point=data.Target+Vector3.up;
             if(r.Kind==CombatActionKind.Attack)
             {
                 if(r.Hit)
                 {
-                    Burst(point,r.Guarded?new Color(.45f,.60f,.70f):data.ClassId=="mage"&&r.Actor==CombatSide.Player?new Color(.42f,.43f,.70f):new Color(.72f,.53f,.29f));
-                    var sound=r.Guarded?FeedbackSound.Block:r.Actor==CombatSide.Enemy||data.ClassId=="warrior"?FeedbackSound.Sword:data.ClassId=="monk"?FeedbackSound.Punch:FeedbackSound.Hurt;
-                    audioPlayer?.Play(sound,point);if(r.Actor==CombatSide.Enemy)audioPlayer?.Play(FeedbackSound.Hurt,point);Float(point,"−"+r.Damage+(r.Guarded?" · guardia":""),new Color(.95f,.70f,.45f));
+                    var arcane=style==GuardianStyle.Arcane||data.ClassId=="mage"&&r.Actor==CombatSide.Player;
+                    Burst(point,r.Guarded?new Color(.45f,.60f,.70f):arcane?new Color(.42f,.43f,.70f):new Color(.72f,.53f,.29f));
+                    var sound=r.Guarded?FeedbackSound.Block:style!=GuardianStyle.None?FeedbackSound.Hurt
+                        :r.Actor==CombatSide.Enemy||data.ClassId=="warrior"?FeedbackSound.Sword:data.ClassId=="monk"?FeedbackSound.Punch:FeedbackSound.Hurt;
+                    audioPlayer?.Play(sound,point);if(r.Actor==CombatSide.Enemy&&sound!=FeedbackSound.Hurt)audioPlayer?.Play(FeedbackSound.Hurt,point);Float(point,"−"+r.Damage+(r.Guarded?" · guardia":""),new Color(.95f,.70f,.45f));
                 }
                 else{audioPlayer?.Play(FeedbackSound.Miss,point);Float(point,r.Actor==CombatSide.Enemy?"Rival falla":"Fallo",new Color(.85f,.82f,.72f));}
             }
@@ -108,15 +122,22 @@ namespace Aethernia
         }
         private void Float(Vector3 point,string text,Color color)
         {
-            var effect=new GameObject("Combat result · "+text);effect.transform.position=point+Vector3.up*.8f;var label=effect.AddComponent<TextMesh>();label.text=text;label.font=font;label.fontSize=48;label.characterSize=.10f;label.anchor=TextAnchor.MiddleCenter;label.color=color;
-            if(font!=null)effect.GetComponent<MeshRenderer>().sharedMaterial=font.material;
-            effect.AddComponent<CombatTransient>().Configure(1.1f,label,Camera.main!=null?Camera.main.transform:null);Track(effect);
+            var effect=new GameObject("Combat result · "+text);
+            var view=Camera.main!=null?Camera.main.transform:null;
+            effect.transform.SetPositionAndRotation(point+Vector3.up*.8f,view!=null?view.rotation:Quaternion.identity);
+            var label=effect.AddComponent<TextMeshPro>();
+            if(typography!=null)typography.Apply(label,TypographyRole.Damage);
+            else label.font=TMP_Settings.defaultFontAsset;
+            label.text=text;label.fontSize=4.8f;label.alignment=TextAlignmentOptions.Center;label.color=color;
+            label.textWrappingMode=TextWrappingModes.NoWrap;label.overflowMode=TextOverflowModes.Overflow;
+            label.rectTransform.sizeDelta=new Vector2(3,1);
+            effect.AddComponent<CombatTransient>().Configure(1.1f,label,view);Track(effect);
         }
-        private void Projectile(CombatFeedback data)
+        private void Projectile(CombatFeedback data,bool arcane=true,bool enemy=false)
         {
-            var effect=new GameObject("Arcane trace · presentation only");effect.transform.position=data.Source+Vector3.up*1.1f;var line=effect.AddComponent<LineRenderer>();line.sharedMaterial=sharedMaterial;line.useWorldSpace=false;line.positionCount=2;line.SetPosition(0,Vector3.zero);line.SetPosition(1,new Vector3(0,0,-.18f));line.startWidth=.05f;line.endWidth=.012f;line.startColor=new Color(.46f,.50f,.80f);line.endColor=new Color(.22f,.22f,.40f,0);
+            var effect=new GameObject(arcane?"Arcane trace · presentation only":"Arrow trace · presentation only");effect.transform.position=data.Source+Vector3.up*1.1f;var line=effect.AddComponent<LineRenderer>();line.sharedMaterial=sharedMaterial;line.useWorldSpace=false;line.positionCount=2;line.SetPosition(0,Vector3.zero);line.SetPosition(1,new Vector3(0,0,-.18f));line.startWidth=.05f;line.endWidth=.012f;line.startColor=arcane?new Color(.46f,.50f,.80f):new Color(.73f,.63f,.43f);line.endColor=arcane?new Color(.22f,.22f,.40f,0):new Color(.45f,.32f,.20f,.12f);
             effect.transform.rotation=Quaternion.LookRotation(data.Target-data.Source);var life=.3f;
-            if(hero!=null&&hero.Model!=null){var driver=hero.Model.GetComponent<HumanoidAnimationDriver>();if(driver!=null&&driver.Profile!=null&&driver.Profile.HasClip(CharacterMotion.Attack))life=driver.Profile.Attack.length*.45f;}
+            if(!enemy&&hero!=null&&hero.Model!=null){var driver=hero.Model.GetComponent<HumanoidAnimationDriver>();if(driver!=null&&driver.Profile!=null&&driver.Profile.HasClip(CharacterMotion.Attack))life=driver.Profile.Attack.length*.45f;}
             effect.AddComponent<CombatTransient>().Projectile(data.Target+Vector3.up,life);Track(effect);
         }
     }

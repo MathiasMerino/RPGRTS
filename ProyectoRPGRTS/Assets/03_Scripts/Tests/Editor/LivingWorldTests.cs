@@ -43,12 +43,12 @@ namespace Aethernia.Tests.Editor
             Assert.That(WorldOperations.BuyRation(state), Is.False);
             state.Gold = 10;
             Assert.That(WorldOperations.Trade(state), Is.False);
-            state.Items.Single().Count = 8;
+            state.Items.Single().Count = WorldOperations.InventoryCapacity;
             Assert.That(WorldOperations.BuyRation(state), Is.False);
             Assert.That(state.Gold, Is.EqualTo(10));
             Assert.That(EquipmentOperations.Sell(state, "ration", rules), Is.True);
             Assert.That(WorldOperations.BuyRation(state), Is.True);
-            Assert.That(state.Items.Single().Count, Is.EqualTo(8));
+            Assert.That(state.Items.Single().Count, Is.EqualTo(WorldOperations.InventoryCapacity));
             Assert.That(state.Gold, Is.EqualTo(8));
         }
 

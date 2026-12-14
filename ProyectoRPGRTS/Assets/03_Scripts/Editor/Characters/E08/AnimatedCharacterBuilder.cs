@@ -14,7 +14,7 @@ namespace Aethernia.Editor.Characters
         public const string Root="Assets/07_Characters/AnimatedE08";
         public const string Prefabs="Assets/02_Prefabs/Characters/E08";
         public const string CatalogPath=Root+"/ClassVisuals.asset";
-        public const string ScenePath="Assets/01_Scenes/AetherniaVillageDemo.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaVillageDemo.unity";
         public static void Create()
         {
             if(AssetDatabase.IsValidFolder(Root))throw new InvalidOperationException("E08 existe: no regenerar assets ni GUID.");

@@ -27,6 +27,10 @@ namespace Aethernia
         private int encounterId;
         private int publishedSequence;
         public event Action<bool> Resolved;
+        public event Action<ExplorationUnit,Vector3,Vector3> TacticalMovementCompleted;
+        private void ReportTutorialMovement(ExplorationUnit unit,Vector3 start){if(unit==hero&&session.Mode==PrototypeMode.TurnCombat&&unit.Agent.isOnNavMesh&&Vector3.Distance(start,unit.transform.position)>.04f)TacticalMovementCompleted?.Invoke(unit,start,unit.transform.position);}
+        private IEnumerator ObserveSoloMovement(Vector3 start){yield return null;while(hero!=null&&hero.IsMoving&&session.Mode==PrototypeMode.TurnCombat)yield return null;if(hero!=null)ReportTutorialMovement(hero,start);}
+        public bool SelectActiveUnit(){if(!CanUseCoreCommands)return false;ActiveTacticalUnit.Select(true);session.NotifyLearning("unit-select");return true;}
         public event Action<EncounterPresentation> Presentation;
         public event Action<CombatFeedback> ActionResolved;
         public event Action<Vector3,Vector3> EnemyMoved;
@@ -34,7 +38,7 @@ namespace Aethernia
         public event Action EnemyPreparingAttack;
         public EnemyIntent LastEnemyIntent { get; private set; }
         public bool TargetSelected { get; private set; }
-        public bool PlayerCanAct => Battle!=null&&!Battle.Finished&&Battle.Phase==TurnPhase.Player&&!hero.IsMoving;
+        public bool PlayerCanAct => Battle!=null&&!Battle.Finished&&Battle.Phase==TurnPhase.Player&&!hero.IsMoving&&!GridMoving;
         public bool UsesStagedCommands => stagedCommands;
         public ExplorationUnit Enemy => enemy;
         private CombatFeedback Feedback(CombatResolution result)
@@ -49,6 +53,7 @@ namespace Aethernia
         public void ConfigureTactics(bool staged,GameObject visual){stagedCommands=staged;enemyVisualPrefab=visual;}
         public void Clear(bool preserveAcceptedStrike = false)
         {
+            ClearGrid();
             ClearGroup();
             if(enemyRoutine!=null){StopCoroutine(enemyRoutine);enemyRoutine=null;}
             if (enemy != null) { enemy.gameObject.SetActive(false); Destroy(enemy.gameObject); }
@@ -57,10 +62,10 @@ namespace Aethernia
         }
         public bool Begin(int seed = 0)
         { return BeginAt(hero.transform.position+Vector3.forward*3,seed); }
-        public bool BeginAt(Vector3 requested,int seed=0)
+        public bool BeginAt(Vector3 requested,int seed=0,int enemyHealth=18,int enemyDamage=3)
         {
             if (Battle != null && !Battle.Finished) return false;
-            if (session.State.Health <= 0) { session.Say("Elige una clase para reiniciar la prueba del personaje."); return false; }
+            if (session.State.Health <= 0||!session.HeroCanAct) { session.Say("Elige una clase para reiniciar la prueba del personaje."); return false; }
             hero.Stop(); Clear();
             resolutionSent=false;
             encounterId++;publishedSequence=0;
@@ -71,7 +76,7 @@ namespace Aethernia
             TargetSelected=!session.Rules.UxExperience;EnemySpawned?.Invoke(enemy,enemyVisualPrefab);
             Battle = new TurnBattle(session.HeroProfile, session.State.Health,
                 HeroActionRules.WeaponBonus(session.State,session.Rules.Progression?.Items), EquipmentOperations.ArmourBonus(session.State,session.Rules.Progression?.Items), seed == 0 ? Environment.TickCount : seed,
-                !session.Rules.CoreRefine&&Vector3.Distance(hero.transform.position, EnemyPosition) <= 1.9f && HasClearAttackLine(enemy, hero));
+                !session.Rules.CoreRefine&&Vector3.Distance(hero.transform.position, EnemyPosition) <= 1.9f && HasClearAttackLine(enemy, hero), enemyHealth, enemyDamage);
             session.SetMode(PrototypeMode.TurnCombat);
             if(session.Rules.CoreRefine&&Battle.BeginOpeningEnemyTurn())enemyRoutine=StartCoroutine(EnemyTurnSequence());
             Publish(Battle.LastEnemyResolution);
@@ -82,7 +87,7 @@ namespace Aethernia
         {
             if (Battle == null || Battle.Finished) return false;
             if (Battle.Phase!=TurnPhase.Player){session.Say("Espera: está actuando el enemigo.");return false;}
-            if (!hero.IsMoving) return true;
+            if (!hero.IsMoving&&!GridMoving) return true;
             session.Say("Espera a que el personaje termine su movimiento."); return false;
         }
         private static bool HasClearAttackLine(ExplorationUnit source, ExplorationUnit target)
@@ -104,26 +109,29 @@ namespace Aethernia
         public void Recover() { if(InGroup){GroupRecover();return;}if (Ready()) { if(Battle.Recover()){Show(EncounterCue.Recover,Battle.LastHeroResolution);Publish(Battle.LastHeroResolution);} Sync(); } }
         public bool TrySelect(Collider target)
         {
+            if(target!=null&&target.transform.IsChildOf(hero.transform))return SelectActiveUnit();
             if(InGroup)return GroupSelect(target);
             if(Battle==null||Battle.Finished||enemy==null||target==null||!target.transform.IsChildOf(enemy.transform))return false;
-            TargetSelected=true;session.Say("Objetivo seleccionado: merodeador · "+Battle.EnemyHealth+" / 18 PV.");return true;
+            TargetSelected=true;session.NotifyLearning("enemy-select");session.Say("Objetivo seleccionado: merodeador · "+Battle.EnemyHealth+" / "+Battle.EnemyMaximum+" PV.");return true;
         }
         public bool Move(Vector3 point)
         {
+            if(GridEnabled)return CanUseCoreCommands&&MoveOnGrid(point);
             if(InGroup)return GroupMove(point);
             if (!Ready()) return false;
+            if(session.RecoveryRules)return CommitContinuousMovement(hero,point);
             if (!hero.TryMoveTo(point,Battle.MovementRemaining)){if(session.Rules.CoreRefine)session.Say("Destino inaccesible o fuera del movimiento disponible.");return false;}
             var accepted = Battle.Move(hero.LastPathLength); Sync(); return accepted;
         }
         public void Approach()
         {
+            if(GridEnabled){ApproachOnGrid();return;}
             if(InGroup){GroupApproach();return;}
             var delta = EnemyPosition - hero.transform.position; delta.y = 0;
             if(session.Rules.CoreRefine)
             {
                 if(!HasCoreTarget||delta.magnitude<=session.HeroProfile.Range&&HasClearAttackLine(hero,enemy))return;
-                var advance=Mathf.Min(Mathf.Max(0,delta.magnitude-session.HeroProfile.Range*.8f),Battle.MovementRemaining);
-                if(advance>.05f)Move(hero.transform.position+delta.normalized*advance);
+                if(TryApproachDestination(hero,enemy,session.HeroProfile.Range,Battle.MovementRemaining,out var point))Move(point);
             }
             else Move(hero.transform.position + delta.normalized * Mathf.Min(Mathf.Max(0, delta.magnitude - 1.2f), 3.8f));
             Sync();
@@ -140,7 +148,7 @@ namespace Aethernia
             if(InGroup)return GroupEnd();
             if(!stagedCommands&&!session.Rules.CoreRefine){var ready=Ready();if(ready)EndTurn();return ready;}
             if(!Ready()||!Battle.BeginEnemyTurn())return false;
-            session.Say("Turno del enemigo: evalúa posición y alcance.");enemyRoutine=StartCoroutine(EnemyTurnSequence());return true;
+            session.NotifyLearning("end-turn");session.Say("Turno del enemigo: evalúa posición y alcance.");enemyRoutine=StartCoroutine(EnemyTurnSequence());return true;
         }
         private IEnumerator EnemyTurnSequence()
         {
@@ -151,8 +159,17 @@ namespace Aethernia
             if(session.Rules.CoreRefine)
             {
                 var limit=Time.time+4;
-                while(Battle==current&&enemy.IsMoving&&Time.time<limit)yield return null;
-                if(Battle!=current)yield break;
+                var previous=enemy.transform.position;
+                while(Battle==current&&enemy.IsMoving&&Time.time<limit)
+                {
+                    yield return null;
+                    if(Battle!=current||enemy==null)break;
+                    var next=enemy.transform.position;
+                    ExitsThreat(enemy,previous,next,true);
+                    if(Battle!=current||current.Finished)break;
+                    previous=next;
+                }
+                if(Battle!=current||current.Finished){enemyRoutine=null;yield break;}
                 enemy.Stop();
             }
             yield return new WaitForSeconds(.35f);
@@ -163,6 +180,7 @@ namespace Aethernia
         }
         private void DecideAndMoveEnemy()
         {
+            if(Battle.CampaignEnemyRooted){enemy.Stop();LastEnemyIntent=Vector3.Distance(hero.transform.position,EnemyPosition)<=1.8f&&HasClearAttackLine(enemy,hero)?EnemyIntent.Attack:EnemyIntent.Wait;return;}
             var distance=Vector3.Distance(hero.transform.position,EnemyPosition);var line=HasClearAttackLine(enemy,hero);
             var path=new NavMeshPath();var canApproach=(distance>1.8f||!line)&&enemy.Agent.CalculatePath(hero.transform.position,path)&&path.status==NavMeshPathStatus.PathComplete;
             LastEnemyIntent=MeleeEnemyPolicy.Decide(new EnemySituation(Battle.Phase==TurnPhase.Enemy,Battle.EnemyHealth>0,Battle.HeroHealth>0,distance<=1.8f,line,canApproach));
@@ -184,6 +202,7 @@ namespace Aethernia
         }
         private void OnDisable()
         {
+            ClearGrid();
             if(enemyRoutine!=null){StopCoroutine(enemyRoutine);enemyRoutine=null;}
             // Interrumpir una presentación no puede dejar una fase enemiga esperando un clip.
             if(Battle!=null&&Battle.Phase==TurnPhase.Enemy)
@@ -194,8 +213,9 @@ namespace Aethernia
         }
         private void Sync()
         {
+            InvalidateGrid();
             session.State.Health = Battle.HeroHealth;
-            if (Battle.Won && !session.HasFact("rpg-victory")){session.State.Facts.Add("rpg-victory");session.AwardForFact("rpg-victory");}
+            if (Battle.Won && session.Chapter01?.OwnsEncounter!=true && !session.HasFact("rpg-victory")){session.State.Facts.Add("rpg-victory");session.AwardForFact("rpg-victory");}
             if (Battle.Finished) { hero.Stop(); if (enemy != null) enemy.gameObject.SetActive(false); }
             session.Say(Battle.Finished ? (Battle.Won ? "Victoria RPG. Resultado registrado; puedes explorar o probar la escalada RTS." : "Derrota RPG. Vuelve a Explorar y elige una clase para reiniciar.") : Battle.Message);
             if(Battle.Finished&&!resolutionSent){resolutionSent=true;Resolved?.Invoke(Battle.Won);}

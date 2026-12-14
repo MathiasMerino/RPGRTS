@@ -5,6 +5,7 @@ namespace Aethernia
     // Valores comunes; turnos y tiempo real conservan sus propios presupuestos/ejecución.
     public static class HeroActionRules
     {
+        public static int InitiativeBonus(ClassProfile profile)=>profile.Id=="monk"?2:0;
         public static int AttackDamage(ClassProfile profile,int weaponBonus)=>profile.Damage+weaponBonus;
         public static int GuardedDamage(int damage,bool guarding,int reduction=1)=>Math.Max(0,damage-(guarding?reduction:0));
         public static int Accuracy(ClassProfile p)=>p.Combat?.Accuracy??2;

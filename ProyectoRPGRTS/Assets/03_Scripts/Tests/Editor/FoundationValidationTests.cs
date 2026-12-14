@@ -13,7 +13,7 @@ namespace Aethernia.Tests.Editor
 {
     public class FoundationValidationTests
     {
-        private const string Sandbox = "Assets/01_Scenes/TechnicalSandbox.unity";
+        private const string Sandbox = "Assets/01_Scenes/02_SUPPORT/TechnicalSandbox.unity";
 
         [SetUp]
         public void OpenSandbox()

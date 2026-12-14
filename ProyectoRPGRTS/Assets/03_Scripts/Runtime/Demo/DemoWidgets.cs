@@ -13,7 +13,8 @@ namespace Aethernia
         public readonly Color Gold = new Color(.76f,.61f,.36f);
         private readonly Sprite button;
         private readonly VisualPresentationProfile style;
-        public DemoWidgets(TMP_FontAsset font, Sprite skin,VisualPresentationProfile presentation=null) { Font=font;style=presentation;button=style==null?skin:style.Button;if(style!=null){Ink=style.Text;Gold=style.Gold;} }
+        private readonly TypographyProfile typography;
+        public DemoWidgets(TMP_FontAsset font, Sprite skin,VisualPresentationProfile presentation=null,TypographyProfile typography=null) { Font=font;style=presentation;this.typography=typography;button=style==null?skin:style.Button;if(style!=null){Ink=style.Text;Gold=style.Gold;} }
         public static RectTransform Rect(Transform parent,string name,float x,float y,float w,float h)
         {
             var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);
@@ -25,9 +26,10 @@ namespace Aethernia
         }
         public static Image Fill(RectTransform r,Color color,bool raycast=true)
         {var i=r.gameObject.AddComponent<Image>();i.color=color;i.raycastTarget=raycast;return i;}
-        public TMP_Text Text(Transform parent,string name,string value,float x,float y,float w,float h,float size=20)
+        public TMP_Text Text(Transform parent,string name,string value,float x,float y,float w,float h,float size=20,TypographyRole? role=null)
         {
             var t=Rect(parent,name,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();t.font=Font;t.fontSize=size;t.color=Ink;t.text=value;
+            typography?.Apply(t,role??(size>=30?TypographyRole.Title:TypographyRole.Hud));
             t.raycastTarget=false;t.textWrappingMode=TextWrappingModes.Normal;t.overflowMode=TextOverflowModes.Truncate;t.margin=Vector4.zero;return t;
         }
         public Button Button(Transform parent,string name,string caption,float x,float y,float w,float h,UnityAction action)
@@ -35,16 +37,17 @@ namespace Aethernia
             if(style!=null&&style.ButtonPrefab!=null)
             {
                 var node=Object.Instantiate(style.ButtonPrefab,parent,false);node.name=name;var rect=node.GetComponent<RectTransform>();rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,1);rect.anchoredPosition=new Vector2(x,-y);rect.sizeDelta=new Vector2(w,h);
-                var label=node.GetComponentInChildren<TMP_Text>();var lr=label.rectTransform;lr.anchorMin=Vector2.zero;lr.anchorMax=Vector2.one;lr.offsetMin=new Vector2(12,4);lr.offsetMax=new Vector2(-12,-4);label.horizontalAlignment=HorizontalAlignmentOptions.Center;label.verticalAlignment=VerticalAlignmentOptions.Middle;label.text=caption;var result=node.GetComponent<Button>();result.onClick.RemoveAllListeners();if(action!=null)result.onClick.AddListener(action);return result;
+                var label=node.GetComponentInChildren<TMP_Text>();var lr=label.rectTransform;lr.anchorMin=Vector2.zero;lr.anchorMax=Vector2.one;lr.offsetMin=new Vector2(w<=50?2:12,h<=32?1:4);lr.offsetMax=new Vector2(w<=50?-2:-12,h<=32?-1:-4);label.horizontalAlignment=HorizontalAlignmentOptions.Center;label.verticalAlignment=VerticalAlignmentOptions.Middle;label.text=caption;typography?.Apply(label,TypographyRole.Button);var result=node.GetComponent<Button>();result.onClick.RemoveAllListeners();if(action!=null)result.onClick.AddListener(action);ProductionUiSkin.Button(result);return result;
             }
             var r=Rect(parent,name,x,y,w,h);var image=Fill(r,new Color(.30f,.26f,.19f));if(button!=null){image.sprite=button;image.type=Image.Type.Sliced;image.color=Color.white;}
             var b=r.gameObject.AddComponent<Button>();b.targetGraphic=image;
             var colors=b.colors;colors.highlightedColor=new Color(1,.90f,.71f);colors.selectedColor=new Color(.88f,.77f,.56f);colors.disabledColor=new Color(.42f,.42f,.42f);b.colors=colors;
-            var t=Text(r,"Caption",caption,12,4,w-24,h-8,style==null?20:18);t.alignment=TextAlignmentOptions.Midline;
-            if(action!=null)b.onClick.AddListener(action);return b;
+            var padx=w<=50?2:12;var pady=h<=32?1:4;
+            var t=Text(r,"Caption",caption,padx,pady,w-2*padx,h-2*pady,style==null?20:18,TypographyRole.Button);t.alignment=TextAlignmentOptions.Midline;
+            if(action!=null)b.onClick.AddListener(action);ProductionUiSkin.Button(b);return b;
         }
         public Image Surface(RectTransform rect,Color fallback,bool paper=false)
-        {var image=Fill(rect,style==null?fallback:Color.white);if(style!=null){image.sprite=paper?style.Paper:style.Panel;image.type=Image.Type.Sliced;}return image;}
+        {var image=Fill(rect,style==null?fallback:Color.white);if(style!=null){image.sprite=paper?style.Paper:style.Panel;image.type=Image.Type.Sliced;}ProductionUiSkin.Panel(image,paper);return image;}
         public void Primary(Button control)
         {if(style==null)return;control.GetComponent<Image>().sprite=style.Primary;control.GetComponentInChildren<TMP_Text>().color=style.Ink;}
         public TMP_InputField Input(Transform parent,string name,string value,float x,float y,float width)

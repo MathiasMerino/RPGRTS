@@ -61,10 +61,22 @@ namespace Aethernia.Tests.Editor
         {
             Open();yield return new EnterPlayMode();yield return null;yield return null;Begin(true);var rts=flow.Director.Rts;Assert.That(flow.BeginPatrol(),Is.True);var units=new List<RtsUnitStatus>();rts.CopyStatus(units);
             var health=flow.Session.State.Health;rts.SelectGroup(new List<ExplorationUnit>(),false);Assert.That(rts.Command(rts.PreparationTarget,null,false),Is.False);Assert.That(rts.Preparing,Is.True);
-            var ally=units.First(u=>!u.Hero).Unit;Assert.That(rts.SelectUnit(ally.GetComponentInChildren<Collider>(),false),Is.True);yield return UxExperienceRoute.Wait(.3f);rts.SelectAll();
+            yield return UxExperienceRoute.Wait(.7f);
+            rts.SelectArea(Camera.main,new Rect(0,0,Screen.width,Screen.height),false);
+            Assert.That(rts.SelectedAllies,Is.GreaterThan(1),"first selection can be a drag group");
+            yield return UxExperienceRoute.Wait(.3f);
+            Assert.That(rts.PreparationStep,Is.EqualTo(1),"selection alone must not skip the first waypoint");
+            rts.SelectAll();
             Assert.That(rts.Command(new Vector3(float.NaN,0,0),null,false),Is.False);Assert.That(rts.Command(new Vector3(300,0,300),null,false),Is.False);
             for(var step=1;step<3;step++)
-            {Assert.That(rts.Command(rts.PreparationTarget,null,false),Is.True);var end=Time.realtimeSinceStartup+25;while(rts.PreparationStep<=step&&Time.realtimeSinceStartup<end)yield return null;Assert.That(rts.PreparationStep,Is.GreaterThan(step));}
+            {
+                Assert.That(rts.Command(rts.PreparationTarget,null,false),Is.True);
+                if(step==1)rts.SelectGroup(new List<ExplorationUnit>(),false);
+                var end=Time.realtimeSinceStartup+25;
+                while(rts.PreparationStep<=step&&Time.realtimeSinceStartup<end)yield return null;
+                Assert.That(rts.PreparationStep,Is.GreaterThan(step),"accepted orders still count after deselecting");
+                rts.SelectAll();
+            }
             Assert.That(flow.Session.State.Health,Is.EqualTo(health));rts.CopyStatus(units);var enemy=units.First(u=>u.Team==1&&u.Health>0).Unit;
             rts.SelectGroup(new List<ExplorationUnit>(),false);Assert.That(rts.Command(enemy.transform.position,enemy.GetComponentInChildren<Collider>(),false),Is.False);Assert.That(rts.Preparing,Is.True,"no selected unit must not activate hostility");
             rts.SelectAll();yield return TacticalLayout();Assert.That(rts.Command(enemy.transform.position,enemy.GetComponentInChildren<Collider>(),false),Is.True);Assert.That(rts.Preparing,Is.False);Assert.That(rts.LastOrderText,Does.Contain("Atacar"));flow.Director.Rts.Clear();LogAssert.NoUnexpectedReceived();

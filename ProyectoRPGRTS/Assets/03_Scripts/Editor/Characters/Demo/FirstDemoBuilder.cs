@@ -15,7 +15,7 @@ namespace Aethernia.Editor.Characters
     public static class FirstDemoBuilder
     {
         public const string Root="Assets/10_Demo";
-        public const string ScenePath="Assets/01_Scenes/AetherniaFirstDemo.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaFirstDemo.unity";
         public const string FontPath=Root+"/Fonts/AetherniaBodySDF.asset";
         public static void Create()
         {

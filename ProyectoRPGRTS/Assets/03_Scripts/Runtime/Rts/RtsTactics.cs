@@ -61,7 +61,7 @@ namespace Aethernia
 
         public void CycleFormation()
         {
-            if (CanOrder) Formation = (RtsFormation)(((int)Formation + 1) % 3);
+            if (CanOrder) {Formation = (RtsFormation)(((int)Formation + 1) % 3);session.NotifyLearning("rts-formation");}
         }
 
         public void CycleStance()
@@ -247,6 +247,7 @@ namespace Aethernia
             LastOrderPosition = point;
             LastOrderAt = Time.unscaledTime;
             session.Say(LastOrderText);
+            var audio=AudioDirector.Instance; audio?.PlayInterface(audio.Library?.Order,.7f);
             return true;
         }
 
@@ -264,6 +265,7 @@ namespace Aethernia
             nextTick = Time.time + .2f;
             foreach (var s in soldiers)
             {
+                if (!TacticalDeployment && BattleDecided) break;
                 if (!IsLive(s)) continue;
                 if (TacticalDeployment)
                 {
@@ -275,9 +277,8 @@ namespace Aethernia
                     continue;
                 }
                 TickTacticalSoldier(s);
-                if (session.State.Health <= 0) break;
             }
-            if (!TacticalDeployment && (session.State.Health <= 0 || Allies == 0 || Enemies == 0)) FinishBattle();
+            if (!TacticalDeployment && BattleDecided) FinishBattle();
         }
 
         private static bool Arrived(Soldier s) => !s.Unit.IsMoving &&

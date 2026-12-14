@@ -9,7 +9,7 @@ namespace Aethernia.Editor.Characters
     public static class ProgressionSceneBuilder
     {
         public const string Root="Assets/14_Progression";
-        public const string ScenePath="Assets/01_Scenes/AetherniaProgressionDemo.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaProgressionDemo.unity";
         public const string RulesPath=Root+"/PrototypeRules.asset";
         public static void Build()
         {Directory.CreateDirectory("Builds/ProgressionE18Windows");var report=UnityEditor.BuildPipeline.BuildPlayer(new UnityEditor.BuildPlayerOptions{scenes=new[]{ScenePath},locationPathName="Builds/ProgressionE18Windows/Aethernia.exe",target=UnityEditor.BuildTarget.StandaloneWindows64,options=UnityEditor.BuildOptions.Development});if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new InvalidOperationException("E18 build failed");Directory.CreateDirectory("Logs/E18");File.WriteAllText("Logs/E18/build.txt","PASS Unity "+Application.unityVersion+"; E18 provisional progression candidate; bytes="+report.summary.totalSize+"; seconds="+report.summary.totalTime.TotalSeconds+"; native validation separate");}

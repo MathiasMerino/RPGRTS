@@ -1,0 +1,36 @@
+using System;using System.IO;using System.Linq;using System.Reflection;using System.Collections.Generic;using UnityEngine;using UnityEditor;using Aethernia;using Aethernia.Editor.Characters;using Object=UnityEngine.Object;
+public static class RV3RaceBases{
+static string Norm(string n)=>n.Replace("_","").Replace(" ","").Replace("Little","Pinky").ToLowerInvariant();
+static void TPose(string path){
+var imp=(ModelImporter)AssetImporter.GetAtPath(path);var desc=imp.humanDescription;var go=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));try{
+var type=typeof(ModelImporter).Assembly.GetType("UnityEditor.AvatarSetupTool",true);var flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static;var wrapper=type.GetNestedType("BoneWrapper",BindingFlags.Public|BindingFlags.NonPublic);var bones=Array.CreateInstance(wrapper,HumanTrait.BoneCount);var ts=go.GetComponentsInChildren<Transform>(true);
+for(int i=0;i<HumanTrait.BoneCount;i++){string name=HumanTrait.BoneName[i];var mapping=desc.human.FirstOrDefault(x=>x.humanName==name);bones.SetValue(Activator.CreateInstance(wrapper,new object[]{name,ts.FirstOrDefault(t=>t.name==mapping.boneName)}),i);}
+type.GetMethod("SampleBindPose",flags).Invoke(null,new object[]{go});type.GetMethod("MakePoseValid",flags).Invoke(null,new object[]{bones});desc.skeleton=ts.Select(t=>new SkeletonBone{name=t.name,position=t.localPosition,rotation=t.localRotation,scale=t.localScale}).ToArray();imp.humanDescription=desc;imp.SaveAndReimport();
+}finally{Object.DestroyImmediate(go);}
+}
+static Texture2D Tex(string path,bool color,bool normal,int max,bool readable=false){var imp=(TextureImporter)AssetImporter.GetAtPath(path);imp.sRGBTexture=color;imp.textureType=normal?TextureImporterType.NormalMap:TextureImporterType.Default;imp.maxTextureSize=max;imp.isReadable=readable;imp.textureCompression=readable?TextureImporterCompression.Uncompressed:TextureImporterCompression.CompressedHQ;imp.SaveAndReimport();return AssetDatabase.LoadAssetAtPath<Texture2D>(path);}
+public static object Run(){
+if(Application.isPlaying||UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty)throw new Exception("Stopped clean required");if(!Application.dataPath.Replace('\\','/').StartsWith("C:/Users/Mathy/Desktop/PROYECTO GAME/ProyectoRPGRTS/"))throw new Exception("Wrong workspace");
+AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+var rows=Newtonsoft.Json.Linq.JArray.Parse(File.ReadAllText("../LocalProduction/RacialV3/race-bases-prepared.json"));var output=new List<object>();
+foreach(var row in rows){
+string path=(string)row["fbx"],race=(string)row["race"],folder=Path.GetDirectoryName(path).Replace('\\','/'),prefabPath=folder+"/"+race+"_Base_Visual.prefab";float height=(float)row["height"];if(File.Exists(prefabPath))throw new Exception("Base already authored");
+var imp=(ModelImporter)AssetImporter.GetAtPath(path);HumanoidImportPipeline.ConfigureFbx(imp,ModelImporterAnimationType.Generic);imp.globalScale=height/(float)row["nativeHeight"];imp.importAnimation=false;imp.avatarSetup=ModelImporterAvatarSetup.NoAvatar;imp.SaveAndReimport();
+var imported=AssetDatabase.LoadAssetAtPath<GameObject>(path);var ts=imported.GetComponentsInChildren<Transform>(true);var desc=imp.humanDescription;
+desc.human=HumanTrait.BoneName.Select(name=>new{name,bone=ts.FirstOrDefault(t=>Norm(t.name)==Norm(name))}).Where(x=>x.bone!=null).Select(x=>new HumanBone{humanName=x.name,boneName=x.bone.name,limit=new HumanLimit{useDefaultValues=true}}).ToArray();
+desc.skeleton=ts.Select(t=>new SkeletonBone{name=t.name,position=t.localPosition,rotation=t.localRotation,scale=t.localScale}).ToArray();desc.armStretch=0;desc.legStretch=0;desc.feetSpacing=0;imp.humanDescription=desc;imp.animationType=ModelImporterAnimationType.Human;imp.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;imp.SaveAndReimport();TPose(path);
+var avatar=AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault(a=>a.isValid&&a.isHuman);if(avatar==null)throw new Exception(race+" invalid Humanoid");
+string basePath=(string)row["textures"]["BaseColor"],normalPath=(string)row["textures"]["Normal"],mrPath=(string)row["textures"]["MetallicRoughness"];var baseMap=Tex(basePath,true,false,4096);var normal=Tex(normalPath,false,true,2048);var mr=Tex(mrPath,false,false,2048,true);var pixels=mr.GetPixels32();for(int i=0;i<pixels.Length;i++)pixels[i]=new Color32(pixels[i].b,pixels[i].b,pixels[i].b,(byte)(255-pixels[i].g));
+var packed=new Texture2D(mr.width,mr.height,TextureFormat.RGBA32,false,true);packed.SetPixels32(pixels);packed.Apply();string maskPath=folder+"/Textures/MetallicSmoothness.png";File.WriteAllBytes(maskPath,packed.EncodeToPNG());Object.DestroyImmediate(packed);AssetDatabase.ImportAsset(maskPath,ImportAssetOptions.ForceSynchronousImport);var mask=Tex(maskPath,false,false,2048);Tex(mrPath,false,false,2048,false);
+var material=new Material(Shader.Find("Universal Render Pipeline/Lit")){name=race+"_PBR_URP",enableInstancing=true};material.SetTexture("_BaseMap",baseMap);material.SetTexture("_BumpMap",normal);material.SetTexture("_MetallicGlossMap",mask);material.SetFloat("_Metallic",1);material.SetFloat("_Smoothness",.75f);material.SetFloat("_BumpScale",1);material.EnableKeyword("_NORMALMAP");material.EnableKeyword("_METALLICSPECGLOSSMAP");AssetDatabase.CreateAsset(material,folder+"/"+race+"_PBR_URP.mat");
+var root=new GameObject(race+"_Base_Visual");try{
+var fbx=AssetDatabase.LoadAssetAtPath<GameObject>(path);var a=(Animator)typeof(HumanoidImportPipeline).GetMethod("PrepareBody",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{fbx,material,root.transform,180f});var rig=root.AddComponent<HumanoidVisualRig>();rig.Configure(a);
+var profile=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LocalOnly/Tripo/WarriorHuman/WarriorHuman_Visual.prefab").GetComponent<HumanoidAnimationDriver>().Profile;root.AddComponent<HumanoidAnimationDriver>().Configure(rig,profile);
+var model=root.AddComponent<CharacterVisualModel>();model.ConfigureBindings(HumanoidPipelineBuilder.CreateSockets(root.transform,a));model.ConfigureAnchor(root.GetComponentsInChildren<Transform>(true).First(t=>t.name.StartsWith("WeaponSocket")));model.ConfigureContextualEquipment(true);
+var id=root.AddComponent<RacialVisualIdentity>();id.RaceId=race;id.ClassId="warrior";id.HeightMeters=height;id.PreserveNativeScale=true;id.DerivedFromExisting=false;id.ProvisionalFallback=false;
+if(!CharacterVisualContract.CanUse(root,true,out var why,true))throw new Exception(why);PrefabUtility.SaveAsPrefabAsset(root,prefabPath);output.Add(new{race,prefab=prefabPath,height,validHumanoid=true,mappedBones=desc.human.Length,material=AssetDatabase.GetAssetPath(material),bodyYaw=180,sourceUVPreserved=true});
+}finally{Object.DestroyImmediate(root);}
+}
+AssetDatabase.SaveAssets();File.WriteAllText("../LocalProduction/RacialV3/race-bases-imported.json",Newtonsoft.Json.JsonConvert.SerializeObject(output,Newtonsoft.Json.Formatting.Indented));return output;
+}
+}

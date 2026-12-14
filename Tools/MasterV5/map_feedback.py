@@ -1,0 +1,32 @@
+from pathlib import Path
+root=Path(r'C:\Users\Mathy\Desktop\PROYECTO GAME');assert Path.cwd()==root
+r=root/'ProyectoRPGRTS/Assets/03_Scripts/Runtime'
+p=r/'WorldExpansion03/RegionalMiniMap.cs';s=p.read_text(encoding='utf-8')
+s=s.replace('new Vector2(244,206)','new Vector2(280,242)').replace('new Vector2(12,-177)','new Vector2(12,-214)').replace('new Vector2(220,23)','new Vector2(256,23)')
+s=s.replace('"N · ALDEA",12,9,220,22','"N · ALDEA",12,9,256,22').replace('"Local orientation",12,38,220,132','"Local orientation",12,38,256,168')
+s=s.replace('n*44,0,1,132','n*51.2f,0,1,168').replace('0,n*26.4f,220,1','0,n*33.6f,256,1')
+s=s.replace('Dot(view.map,"Owned building "+n,7','Dot(view.map,"Owned building "+n,14')
+s=s.replace('view.heroDot=Dot(view.map,"You are here",9,new Color(.96f,.92f,.80f));','view.heroDot=Dot(view.map,"You are here",12,new Color(.96f,.92f,.80f));view.heroDot.GetComponent<UnityEngine.UI.Image>().sprite=TacticalCommandBadge.Icon("approach");')
+s=s.replace('Plot(heroDot,p,min,max);','Plot(heroDot,p,min,max);var forward=flow.Director.Hero.transform.forward;heroDot.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(forward.z,forward.x)*Mathf.Rad2Deg);',1)
+old='for(int i=0;i<flow.Session.State.Buildings.Count&&i<buildingDots.Length;i++)Plot(buildingDots[i],flow.Session.State.Buildings[i].Position+flow.Director.Construction.PlotOrigin,min,max);'
+new='for(int i=0;i<flow.Session.State.Buildings.Count&&i<buildingDots.Length;i++){var b=flow.Session.State.Buildings[i];var image=buildingDots[i].GetComponent<UnityEngine.UI.Image>();image.sprite=ProductionUiSkin.Art("Buildings/"+b.Id);image.preserveAspect=true;image.color=image.sprite!=null?Color.white:new Color(.92f,.71f,.36f);Plot(buildingDots[i],b.Position+flow.Director.Construction.PlotOrigin,min,max);}'
+assert old in s;s=s.replace(old,new);p.write_text(s,encoding='utf-8')
+p=r/'WorldExpansion03/MiniMapTerrainSnapshot.cs';s=p.read_text(encoding='utf-8').replace('new Color(.72f,.78f,.72f,1)','new Color(.90f,.96f,.90f,1)').replace('int width=256,height=Mathf.Clamp(Mathf.RoundToInt(256*','int width=384,height=Mathf.Clamp(Mathf.RoundToInt(384*').replace(')),128,384)', ')),192,384)')
+p.write_text(s,encoding='utf-8')
+p=r/'Kingdom/KingdomPanel.Contextual.cs';s=p.read_text(encoding='utf-8')
+s=s.replace('contextHeading,strategicGoal','contextHeading,strategicGoal,contextFeedback')
+s=s.replace('private int recruitmentPage;','private float contextNoticeUntil;private int recruitmentPage;')
+s=s.replace('for(int i=0;i<6;i++)','contextFeedback=ui.Text(actionRect,"Context action feedback","",12,138,656,16,13);contextFeedback.color=ProductionUiSkin.Gold;contextFeedback.enableAutoSizing=true;contextFeedback.fontSizeMin=12;contextFeedback.fontSizeMax=13;var feedbackHint=contextFeedback.gameObject.AddComponent<HudHoverHint>();feedbackHint.Flow=flow;contextFeedback.raycastTarget=true;\n            for(int i=0;i<6;i++)',1)
+s=s.replace('if(selected!=index){page=0;recruitmentPage=0;}','if(selected!=index){page=0;recruitmentPage=0;actionMessage="";}')
+s=s.replace('        private void DrawBuildingContext()','        private void ContextNotice(){contextNoticeUntil=Time.unscaledTime+4;}\n        private void DrawBuildingContext()')
+s=s.replace('contextName.text=p.Title;','contextName.text=p.Title;contextFeedback.text=Time.unscaledTime<contextNoticeUntil?(actionMessage.Length<=90?actionMessage:"Consulta aquí los requisitos de la acción."): "";contextFeedback.GetComponent<HudHoverHint>().Description=actionMessage;')
+p.write_text(s,encoding='utf-8')
+p=r/'Kingdom/KingdomPanel.cs';s=p.read_text(encoding='utf-8')
+s=s.replace('flow.Session.Say(actionMessage);Draw();','flow.Session.Say(actionMessage);ContextNotice();Draw();')
+s=s.replace('if(Rules.Management08)actionMessage=flow.Session.LastMessage;','if(Rules.Management08){actionMessage=flow.Session.LastMessage;ContextNotice();}')
+p.write_text(s,encoding='utf-8')
+p=r/'Kingdom/KingdomPanel.Management08.cs';s=p.read_text(encoding='utf-8')
+s=s.replace('actionMessage=flow.Session.LastMessage;if(ok)','actionMessage=flow.Session.LastMessage;ContextNotice();if(ok)')
+s=s.replace('if(error!=null)flow.Session.Say(error);actionMessage=flow.Session.LastMessage;Draw();','if(error!=null)flow.Session.Say(error);actionMessage=error??(wood?"Venta entregada: +6 oro.":"Venta entregada: +4 oro.");ContextNotice();Draw();')
+p.write_text(s,encoding='utf-8')
+print('Larger terrain map, building icons, heading arrow and contextual feedback')

@@ -1,6 +1,6 @@
 # CORE-REFINE-01 · Guía de revisión
 
-En Windows, extrae toda la carpeta y abre **Aethernia.exe**. En Unity **6000.5.8f1**, abre **Assets/01_Scenes/AetherniaCoreRefine01.unity** y pulsa **Play**. En ambos casos se abre el menú normal.
+En Windows, extrae toda la carpeta y abre **Aethernia.exe**. En Unity **6000.5.8f1**, abre **Assets/01_Scenes/01_GAMEPLAY/AetherniaCoreRefine01.unity** y pulsa **Play**. En ambos casos se abre el menú normal.
 
 ## Recorrido sugerido
 

@@ -5,9 +5,13 @@ using UnityEngine;
 namespace Aethernia
 {
     public enum PrototypeMode { Exploration, TurnCombat, Construction, Rts, MainMenu, CharacterCreation, Intro }
+    public enum HeroLife { Alive, Recovering, Dead }
     public sealed class GameSession : MonoBehaviour
     {
         public event Action Changed;
+        public event Action<string> LearningAction;
+        public void NotifyLearning(string action)=>LearningAction?.Invoke(action);
+        public event Action<int,int> LevelAdvanced;
         public event Action<string> Message;
         [SerializeField] private PrototypeRules rules;
         [SerializeField] private SettlementRules settlementRules;
@@ -15,8 +19,17 @@ namespace Aethernia
         public void ConfigureSettlement(SettlementRules value){settlementRules=value;}
         private bool ownsRules;
         private int displayedSecond;
+        public bool RecoveryRules { get; set; }
+        public bool Resting { get; private set; }
+        public HeroLife HeroLifeState => State.Health<=0 ? HeroLife.Dead : Resting ? HeroLife.Recovering : HeroLife.Alive;
+        public bool HeroCanAct => !RecoveryRules || HeroLifeState==HeroLife.Alive;
+        internal void SetResting(bool resting) { Resting=resting; Changed?.Invoke(); }
         public PrototypeState State { get; private set; } = new PrototypeState();
         public PrototypeRules Rules => rules;
+        internal WorldConstruction Construction { get; set; }
+        internal Action ExitConstruction;
+        public PlayerSettlementTravel SettlementTravel { get; internal set; }
+        public Chapter01Flow Chapter01 { get; internal set; }
         private PrototypeState profiledState;private ClassProfile cachedProfile;private int profiledLevel,profiledImpact,profiledDiscipline;private string profiledClass,profiledAccessory,profiledRace;private int profiledIdentity;
         public ClassProfile HeroProfile
         {
@@ -29,7 +42,7 @@ namespace Aethernia
             }
         }
         public bool EquipItem(string id)
-        {if(Mode!=PrototypeMode.Exploration||Paused||!EquipmentOperations.Equip(State,id,rules))return false;cachedProfile=null;Say("Equipado: "+WorldOperations.ItemTitle(id));return true;}
+        {if(Mode!=PrototypeMode.Exploration||Paused||!EquipmentOperations.Equip(State,id,rules))return false;cachedProfile=null;NotifyLearning("equipment");Say("Equipado: "+WorldOperations.ItemTitle(id));return true;}
         public bool UnequipItem(ItemKind kind)
         {if(Mode!=PrototypeMode.Exploration||Paused||!EquipmentOperations.Unequip(State,kind,rules))return false;cachedProfile=null;Say("Pieza retirada; bonificaciones recalculadas.");return true;}
         public bool ClaimLoot()
@@ -38,12 +51,13 @@ namespace Aethernia
         public int AwardForFact(string fact)
         {
             var level=State.HeroLevel;var amount=ProgressionOperations.GrantForFact(State,rules.Progression,fact);
+            if(State.HeroLevel>level)LevelAdvanced?.Invoke(level,State.HeroLevel);
             if(amount>0){LastProgressionNotice="+"+amount+" XP"+(State.HeroLevel>level?" · NIVEL "+State.HeroLevel+" · mejora disponible":"");Changed?.Invoke();}return amount;
         }
         public bool LearnSkill(string id)
         {
             if(Mode!=PrototypeMode.Exploration||Paused||!ProgressionOperations.Learn(State,rules.Progression,id))return false;
-            Say("Mejora aprendida. Consulta la ficha para ver su efecto.");return true;
+            cachedProfile=null;Say("Mejora aprendida. Consulta la ficha para ver su efecto.");return true;
         }
         public Func<Vector3, Collider, bool, bool> WorldCommand;
         public Func<string, bool> TravelRequested;
@@ -90,8 +104,16 @@ namespace Aethernia
             if(State.Name==next)return;State.Name=next;Changed?.Invoke();
         }
         public void Say(string message) { LastMessage = message; Message?.Invoke(message); Changed?.Invoke(); }
+        public event Action<string> InteractionSucceeded;
         public bool CompleteInteraction(string id, string title)
         {
+            var result=ResolveInteraction(id,title);
+            if(result)InteractionSucceeded?.Invoke(id);
+            return result;
+        }
+        private bool ResolveInteraction(string id, string title)
+        {
+            if (!HeroCanAct) return false;
             if (Mode != PrototypeMode.Exploration) { Say("Vuelve a Explorar para interactuar con objetos del mundo."); return false; }
             if(AdditionalInteraction!=null)foreach(Func<string,string,bool?> handler in AdditionalInteraction.GetInvocationList())
             {var extra=handler(id,title);if(extra.HasValue)return extra.Value;}
@@ -109,6 +131,6 @@ namespace Aethernia
         }
         public bool HasFact(string id) => State.Facts.Contains(id);
         public bool RouteWorldClick(Vector3 point, Collider collider, bool primary) => WorldCommand != null && WorldCommand(point, collider, primary);
-        public void ReplaceState(PrototypeState state) { State = state;LastProgressionNotice="";ProgressionOperations.Activate(State,rules.Progression);EquipmentOperations.RegisterDungeonLoot(State);cachedProfile=null; Mode = PrototypeMode.Exploration; Say("Partida cargada; hechos y recursos restaurados."); }
+        public void ReplaceState(PrototypeState state) { Resting=false;State = state;LastProgressionNotice="";ProgressionOperations.Activate(State,rules.Progression);EquipmentOperations.RegisterDungeonLoot(State);cachedProfile=null; Mode = PrototypeMode.Exploration; Say("Partida cargada; hechos y recursos restaurados."); }
     }
 }

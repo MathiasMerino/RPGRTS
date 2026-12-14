@@ -4,7 +4,7 @@ namespace Aethernia
 {
     public sealed partial class TurnEncounter
     {
-        public bool CanUseCoreCommands => !session.Paused&&!session.WorldUiOpen&&
+        public bool CanUseCoreCommands => (session.HeroCanAct||InGroup&&Group.RescueRules&&GroupReady())&&!session.Paused&&!session.WorldUiOpen&&
             (InGroup?GroupReady():PlayerCanAct);
         public bool HasCoreTarget => CoreTarget(out _,out _,out _);
         public void ClearCoreTarget(){TargetSelected=false;groupTarget=null;}
@@ -41,6 +41,25 @@ namespace Aethernia
                 var flank=actor!=null&&FlankBonus(Group.Current,actor)>0?" · Flanqueo +2":"";
                 return (actor?.Title??"Merodeador")+" · "+distance.ToString("0.#")+" m"+flank;
             }
+        }
+
+        internal float AimRange(bool technique)
+        {
+            var profile=InGroup?Group.Current.Profile:session.HeroProfile;
+            return technique ? profile.Combat?.TechniqueRange??0 : profile.Range;
+        }
+
+        internal System.Collections.Generic.IEnumerable<ExplorationUnit> ValidAimTargets(bool technique)
+        {
+            if(!CanUseCoreCommands)yield break;
+            if(!InGroup)
+            {
+                if(enemy!=null&&CoreTargetStatus(technique,"solo")==null)yield return enemy;
+                yield break;
+            }
+            foreach(var member in Group.Members)
+                if(member.Hostile&&member.Health>0&&CoreTargetStatus(technique,member.Id)==null&&GroupUnit(member.Id) is { } unit)
+                    yield return unit;
         }
 
         private int FlankBonus(TacticalCombatant source,TacticalCombatant target)

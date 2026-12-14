@@ -67,15 +67,20 @@ namespace Aethernia
                 :"Batalla en curso. El propietario aún no cambia.";
             var focus=Flow.Director.Rts.ArenaOffset+new Vector3(Flow.UxEnabled?-2:-9,0,13);
             Flow.CameraRig.SetRegion(Flow.Director.Rts.TacticalBattle?focus:Vector3.zero);
-            Flow.CameraRig.SetZoom(8);Flow.CameraRig.FocusOn(focus);return true;
+            Flow.CameraRig.SetZoom(Flow.CameraRig.CinematicControls?11:8);Flow.CameraRig.FocusOn(focus);return true;
         }
         private void Resolved(bool won)
         {
             if(pending==null||Flow.Director.Rts.ContextId!="conquest-outpost")return;var id=pending;pending=null;
+            if(!won&&Flow.Session.RecoveryRules&&Flow.Session.HeroLifeState==HeroLife.Dead)
+            {
+                LastResult="El héroe cayó. Carga el último guardado para continuar.";
+                return;
+            }
             var changed=ExpeditionOperations.Conquer(Flow.Session.State,id,won,Flow.Session.Rules.Civilizations);if(changed)Flow.Session.AwardForFact("umbral-outpost-conquered");
             LastResult=changed?"Victoria: puesto conquistado. +1madera/ciclo online, propietario persistente.":"Derrota: el puesto conserva su propietario. Bajas RTS registradas; compañeros RPG no desplegados.";
             Flow.Director.Execute("explore");Flow.Director.Hero.Warp(won?returnPoint:new Vector3(9,0,-10));Party.Regroup(Flow.Director.Hero.transform.position);
-            Flow.CameraRig.SetRegion(Vector3.zero);Flow.CameraRig.SetZoom(11);Flow.CameraRig.FocusOn(Flow.Director.Hero.transform.position);if(Flow.Director.Save(Flow.SlotPath))Flow.Session.Say(LastResult);
+            Flow.CameraRig.SetRegion(Vector3.zero);Flow.CameraRig.SetZoom(Flow.CameraRig.CinematicControls?5.2f:11);Flow.CameraRig.FocusOn(Flow.Director.Hero.transform.position);if(Flow.Director.Save(Flow.SlotPath))Flow.Session.Say(LastResult);
         }
     }
 }

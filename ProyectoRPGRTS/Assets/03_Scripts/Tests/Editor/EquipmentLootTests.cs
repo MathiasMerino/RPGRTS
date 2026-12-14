@@ -28,14 +28,14 @@ namespace Aethernia.Tests.Editor
         }
         [Test]public void FullInventoryKeepsUniqueLootPendingAcrossReload()
         {
-            var s=State();Assert.That(WorldOperations.AddItem(s,"ration",6),Is.True);s.Facts.Add("umbral-reward");Assert.That(EquipmentOperations.RegisterDungeonLoot(s),Is.True);Assert.That(EquipmentOperations.ClaimDungeonLoot(s,growth),Is.False);Assert.That(s.Facts.Contains(EquipmentOperations.LootPending),Is.True);
+            var s=State();Assert.That(WorldOperations.AddItem(s,"ration",WorldOperations.InventoryCapacity-2),Is.True);s.Facts.Add("umbral-reward");Assert.That(EquipmentOperations.RegisterDungeonLoot(s),Is.True);Assert.That(EquipmentOperations.ClaimDungeonLoot(s,growth),Is.False);Assert.That(s.Facts.Contains(EquipmentOperations.LootPending),Is.True);
             var path="Logs/E18/loot-"+Guid.NewGuid().ToString("N")+".json";Assert.That(PrototypeSaveStore.Save(path,s,rules),Is.True);Assert.That(PrototypeSaveStore.Load(path,rules,out s),Is.True);Assert.That(EquipmentOperations.Sell(s,"ration",rules)&&EquipmentOperations.Sell(s,"ration",rules),Is.True);Assert.That(EquipmentOperations.ClaimDungeonLoot(s,growth),Is.True);
             var count=s.Items.Sum(i=>i.Count);for(var i=0;i<3;i++){Assert.That(PrototypeSaveStore.Save(path,s,rules),Is.True);Assert.That(PrototypeSaveStore.Load(path,rules,out s),Is.True);Assert.That(EquipmentOperations.RegisterDungeonLoot(s),Is.False);Assert.That(EquipmentOperations.ClaimDungeonLoot(s,growth),Is.False);Assert.That(s.Items.Sum(item=>item.Count),Is.EqualTo(count));}
             Assert.That(EquipmentOperations.Owns(s,"forge-ore")&&EquipmentOperations.Owns(s,"pilgrim-charm"),Is.True);Assert.That(EquipmentOperations.Equip(s,"forge-ore",rules),Is.False);
         }
         [Test]public void ForgePreflightsCostsAndUsesOreEvenAtCapacity()
         {
-            var s=State("monk");s.Gold=8;Assert.That(WorldOperations.AddItem(s,"forge-ore",1)&&WorldOperations.AddItem(s,"ration",5),Is.True);var before=JsonUtility.ToJson(s);Assert.That(EquipmentOperations.Forge(s),Is.False);Assert.That(JsonUtility.ToJson(s),Is.EqualTo(before));s.Buildings.Add(new BuildingRecord("workshop",Vector3.zero){Level=2});Assert.That(EquipmentOperations.Forge(s),Is.True);Assert.That(s.Gold,Is.Zero);Assert.That(s.Items.Sum(i=>i.Count),Is.EqualTo(8));Assert.That(EquipmentOperations.Owns(s,"forge-ore"),Is.False);Assert.That(EquipmentOperations.Equip(s,"weighted-wraps",rules),Is.True);Assert.That(EquipmentOperations.Forge(s),Is.False);
+            var s=State("monk");s.Gold=8;Assert.That(WorldOperations.AddItem(s,"forge-ore",1)&&WorldOperations.AddItem(s,"ration",WorldOperations.InventoryCapacity-3),Is.True);var before=JsonUtility.ToJson(s);Assert.That(EquipmentOperations.Forge(s),Is.False);Assert.That(JsonUtility.ToJson(s),Is.EqualTo(before));s.Buildings.Add(new BuildingRecord("workshop",Vector3.zero){Level=2});Assert.That(EquipmentOperations.Forge(s),Is.True);Assert.That(s.Gold,Is.Zero);Assert.That(s.Items.Sum(i=>i.Count),Is.EqualTo(WorldOperations.InventoryCapacity));Assert.That(EquipmentOperations.Owns(s,"forge-ore"),Is.False);Assert.That(EquipmentOperations.Equip(s,"weighted-wraps",rules),Is.True);Assert.That(EquipmentOperations.Forge(s),Is.False);
         }
         [Test]public void WrongClassAndWrongSlotCannotBeLoadedOrEquipped()
         {

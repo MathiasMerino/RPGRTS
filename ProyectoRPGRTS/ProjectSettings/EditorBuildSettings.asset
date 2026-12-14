@@ -6,10 +6,19 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/01_Scenes/PlayablePrototype.unity
-    guid: eac6d08ee253467458772d8af3ba77a7
+    path: Assets/01_Scenes/00_MAIN/AetherniaProduction2.unity
+    guid: 1a9b944fbaa5954478d90b47f1dbc95f
   - enabled: 1
-    path: Assets/01_Scenes/SampleScene.unity
+    path: Assets/01_Scenes/01_GAMEPLAY/PlayablePrototype.unity
+    guid: eac6d08ee253467458772d8af3ba77a7
+  - enabled: 0
+    path: Assets/01_Scenes/02_SUPPORT/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/01_Scenes/01_GAMEPLAY/Aethernia_Chapter01_Gameplay.unity
+    guid: 77bdc04d0f15d834eab802c3ff348306
+  - enabled: 1
+    path: Assets/01_Scenes/01_GAMEPLAY/Aethernia_Player_Settlement_01.unity
+    guid: 73abd70e494434e45b44c9e58106bb5d
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

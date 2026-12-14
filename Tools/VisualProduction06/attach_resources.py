@@ -1,0 +1,6 @@
+from pathlib import Path
+p=Path('ProyectoRPGRTS/Assets/03_Scripts/Runtime/Presentation/ProductionPresentation.cs');s=p.read_text();s=s.replace('rts.Flow=flow;Refresh();','rts.Flow=flow;var resources=gameObject.GetComponent<ProductionResourceView>()??gameObject.AddComponent<ProductionResourceView>();resources.Flow=flow;Refresh();');p.write_text(s)
+p=Path('ProyectoRPGRTS/Assets/03_Scripts/Runtime/Demo/UxExperienceView.cs');s=p.read_text(encoding='utf-8');s=s.replace('var hasCleanPortrait=false;', 'var headPortrait=ProductionUiSkin.Head(session.State.RaceId,session.State.ClassId);\n            var hasCleanPortrait=headPortrait!=null;')
+s=s.replace('if(portraitFrame!=null)portraitFrame.gameObject.SetActive', 'if(headPortrait!=null){hud.Portrait.texture=headPortrait.texture;hud.Portrait.uvRect=new Rect(0,0,1,1);hud.PortraitAspect.aspectRatio=1;}\n            if(portraitFrame!=null)portraitFrame.gameObject.SetActive')
+p.write_text(s,encoding='utf-8')
+p=Path('ProyectoRPGRTS/Assets/03_Scripts/Runtime/WorldExpansion03/RegionalMiniMap.cs');s=p.read_text(encoding='utf-8').replace('caption.text="Mapa · M";','caption.text=flow.Session.Mode==PrototypeMode.TurnCombat?"Encuentro táctico":"Mapa · M";');p.write_text(s,encoding='utf-8')

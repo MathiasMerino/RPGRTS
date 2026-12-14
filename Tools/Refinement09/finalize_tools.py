@@ -1,0 +1,20 @@
+from pathlib import Path
+root=Path(r'C:/Users/Mathy/Desktop/PROYECTO GAME')
+assert Path.cwd().resolve()==root.resolve()
+p=root/'ProyectoRPGRTS/Assets/03_Scripts/Runtime/Presentation/RuntimeClassPreview.cs'
+s=p.read_text(encoding='utf-8')
+s=s.replace('canvas!=null&&canvas.enabled&&Model!=null&&(visibilityRoot!=null?visibilityRoot.activeInHierarchy:owner!=null&&owner.Screen!=DemoScreen.None)','Model!=null&&(visibilityRoot!=null?visibilityRoot.activeInHierarchy:canvas!=null&&canvas.enabled&&owner!=null&&owner.Screen!=DemoScreen.None)')
+p.write_text(s,encoding='utf-8')
+p=root/'Tools/Refinement09/InventoryQA.cs';s=p.read_text(encoding='utf-8')
+s=s.replace('    var preview=inv.GetComponentsInChildren<RuntimeClassPreview>(true).FirstOrDefault();','    var preview=Object.FindObjectsByType<RuntimeClassPreview>().Single(p=>p.name=="Inventory character figure");Check(preview.IsShowing,"inventory preview actively rendering");Check(preview.Model.GetComponent<HumanoidAnimationDriver>().Rig.Animator.isInitialized,"preview Animator initialized");')
+p.write_text(s,encoding='utf-8')
+s=(root/'Tools/MasterV8/PublishExisting.cs').read_text(encoding='utf-8')
+s=s.replace('MasterV8PublishExisting','Refine09PublishCharacters').replace('Assets/LocalOnly/Tripo/MasterV8/Resources/AetherniaMasterV8/Portraits','Assets/LocalOnly/Tripo/Refinement09/Resources/AetherniaRefinement09/Portraits')
+s=s.replace('Assets/LocalOnly/Tripo/MasterV8/Characters/','Assets/LocalOnly/Tripo/Refinement09/Characters/').replace('Logs/MasterV8','Logs/Refinement09').replace('all-candidates-result.json','new-gameplay-result.json')
+s=s.replace('(int)qa["passed"]<314||(int)qa["combinations"]!=12','(int)qa["passed"]<85||(int)qa["combinations"]!=3')
+s=s.replace('new[]{"human","elf"}','new[]{"elf"}')
+start=s.index(' foreach(var rejected in');end=s.index(' AssetDatabase.SaveAssets()',start);s=s[:start]+s[end:]
+s=s.replace('portraits=12','portraits=6').replace('existing-publish.json','publish.json').replace('MASTER_V8','REFINEMENT09')
+s=s.replace('humanCape="V3 panel; V1/V2 visually rejected and retained; human aesthetic review remains"','limits="Three new elves only, prior prefabs retained; aesthetic human acceptance remains"')
+(root/'Tools/Refinement09/PublishCharacters.cs').write_text(s,encoding='utf-8')
+print('Fixed confirmed Canvas-less inventory preview visibility; publish tool gated by 3 candidate gameplay and pose checks.')

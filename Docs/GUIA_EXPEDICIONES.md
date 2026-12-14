@@ -1,6 +1,6 @@
 # Guía de expediciones E14–E15
 
-Unity6000.5.8f1, URP17.5.0. Escena nueva `Assets/01_Scenes/AetherniaExpeditions.unity`; no regenerar escenas ni recursos. Las escenas históricas siguen disponibles. Abrir el proyecto `ProyectoRPGRTS/`, esperar importación, abrir esta escena y pulsar Play. Consola sin errores antes de probar.
+Unity6000.5.8f1, URP17.5.0. Escena nueva `Assets/01_Scenes/01_GAMEPLAY/AetherniaExpeditions.unity`; no regenerar escenas ni recursos. Las escenas históricas siguen disponibles. Abrir el proyecto `ProyectoRPGRTS/`, esperar importación, abrir esta escena y pulsar Play. Consola sin errores antes de probar.
 
 La build Windows está en `ProyectoRPGRTS/Builds/ExpeditionsWindows/`. Ejecutar Aethernia.exe para una partida normal: menú → personaje → prólogo/RPG → capitán/RTS → fundar campamento. Continuar recupera la partida local E13 compatible. Las partidas con compañeros/territorios requieren esta escena nueva.
 

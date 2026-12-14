@@ -13,7 +13,7 @@ namespace Aethernia.Editor.Environment
 {
     public static class MedievalQuarterBuilder
     {
-        public const string ScenePath="Assets/01_Scenes/PlayablePrototype.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/PlayablePrototype.unity";
         public const string RootName="D01 Medieval Quarter";
         public const string NavPath="Assets/Settings/Prototype/VerticalNavMesh.asset";
         public static string Hash(string path)

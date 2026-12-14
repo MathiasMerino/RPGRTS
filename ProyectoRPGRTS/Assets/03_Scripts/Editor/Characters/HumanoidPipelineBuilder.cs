@@ -59,16 +59,30 @@ namespace Aethernia.Editor.Characters
             catalog.Entries.First(e=>e.ClassId=="monk").HumanoidPrefab=template; EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssets();
             Debug.Log("E02_PREPARED: empty Monk template, seven states without clips; existing Monk fallback remains active. No real humanoid model/animation verified.");
         }
-        public static EquipmentVisualBinding[] CreateSockets(Transform root,Animator animator)
+        public static EquipmentVisualBinding[] CreateSockets(Transform root, Animator animator) => CreateSockets(root, animator, out _);
+        internal static EquipmentVisualBinding[] CreateSockets(Transform root, Animator animator, out Transform weaponAnchor)
         {
-            var bindings=new EquipmentVisualBinding[5];
-            for(var i=0;i<5;i++)
+            var valid = animator != null && animator.avatar != null && animator.avatar.isValid && animator.avatar.isHuman;
+            var right = valid ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            var left = valid ? animator.GetBoneTransform(HumanBodyBones.LeftHand) : null;
+            var hips = valid ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+            Transform Socket(string name, Transform parent)
             {
-                var slot=(VisualEquipmentSlot)i;
-                var parent=animator!=null && (slot==VisualEquipmentSlot.Weapon||slot==VisualEquipmentSlot.Staff) ? animator.GetBoneTransform(HumanBodyBones.RightHand) : root;
-                var socket=new GameObject(slot+"Socket - assign compatible view").transform; socket.SetParent(parent!=null?parent:root,false);
-                bindings[i]=new EquipmentVisualBinding {Slot=slot,Source=(slot==VisualEquipmentSlot.Weapon||slot==VisualEquipmentSlot.Staff)?EquipmentStateSource.Weapon:EquipmentStateSource.Armour,ItemId="",Visual=null};
+                var socket = new GameObject(name).transform;
+                socket.SetParent(parent != null ? parent : root, false);
+                return socket;
             }
+            var bindings = new EquipmentVisualBinding[5];
+            weaponAnchor = null;
+            for (var i = 0; i < bindings.Length; i++)
+            {
+                var slot = (VisualEquipmentSlot)i;
+                var weapon = slot == VisualEquipmentSlot.Weapon || slot == VisualEquipmentSlot.Staff;
+                var socket = Socket(slot + "Socket - assign compatible view", weapon ? right : slot == VisualEquipmentSlot.Accessory ? hips : root);
+                if (slot == VisualEquipmentSlot.Weapon && right != null) weaponAnchor = socket;
+                bindings[i] = new EquipmentVisualBinding { Slot = slot, Source = weapon ? EquipmentStateSource.Weapon : EquipmentStateSource.Armour, ItemId = "", Visual = null };
+            }
+            if (left != null) Socket("GrimoireSocket", left);
             return bindings;
         }
         public static void ApplyAnimationProfile(HumanoidAnimationProfile profile)

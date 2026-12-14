@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c328248a8c916b4291047d51e321a4e, type: 3}
+  m_Name: AetherniaKingdomEvolution
+  m_EditorClassIdentifier: Aethernia.Runtime::Aethernia.KingdomVisualLibrary
+  Improved:
+  - Id: townhall
+    CultureId: 
+    Prefab: {fileID: 7063486585389828085, guid: f4e6fe5e48d59b64d9172551a0d00a13, type: 3}
+  - Id: house
+    CultureId: 
+    Prefab: {fileID: 1912616221311697890, guid: 32fd0876195d7f84d8cf2f5bf0543de5, type: 3}
+  - Id: farm
+    CultureId: 
+    Prefab: {fileID: 8041448371524599205, guid: 25b58242af466904db4f8d3bd8152a9e, type: 3}
+  - Id: workshop
+    CultureId: 
+    Prefab: {fileID: 2627519968494970652, guid: 2b8ffa3539cd55a4aacbdfaf2206ed43, type: 3}
+  - Id: warehouse
+    CultureId: 
+    Prefab: {fileID: 8054265383611603577, guid: ba113442c8d343445824e069003faa79, type: 3}
+  - Id: barracks
+    CultureId: 
+    Prefab: {fileID: 5725648601891962572, guid: e506d0db73dacbf448d98228cfe14e21, type: 3}
+  - Id: smithy
+    CultureId: 
+    Prefab: {fileID: 3619394020723342838, guid: c54dbd7e2ac42e743b905d65c6d26962, type: 3}
+  FortressDetails: {fileID: 282082363112635993, guid: 6a40eaf1e79d8974fa3317a22d861556, type: 3}
+  Palisade: {fileID: 5787929782875500700, guid: fa428caf2bf0c964a80df442cd78bf28, type: 3}
+  Clue: {fileID: 216244726256353390, guid: ef51a4bdcab73c84587eeebf6935a095, type: 3}
+  Smithy: {fileID: 5951115152952190440, guid: 0f1c2af35b1423c4d959d0d37a37938c, type: 3}
+  BarracksFortressDetails: {fileID: 5440233331092720345, guid: ec95ed3642a68454598dd741355f6e84, type: 3}

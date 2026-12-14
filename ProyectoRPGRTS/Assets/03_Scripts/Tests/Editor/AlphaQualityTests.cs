@@ -16,8 +16,16 @@ namespace Aethernia.Tests.Editor
         [Test]public void QualityProfilesHaveRealUrpDifferences()
         {
             Assert.That(QualitySettings.names,Is.EqualTo(new[]{"Bajo","Medio","Alto"}));var names=QualitySettings.names;
-            for(var i=0;i<3;i++){var asset=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AlphaPipelineBuilder.Root+"/Graphics/"+names[i]+".asset");Assert.That(asset.shadowDistance,Is.EqualTo(new[]{20,40,60}[i]));Assert.That(asset.msaaSampleCount,Is.EqualTo(new[]{1,2,4}[i]));Assert.That(asset.renderScale,Is.EqualTo(i==0?.8f:1f));Assert.That(asset.supportsSoftShadows,Is.EqualTo(i==2));Assert.That(asset.maxAdditionalLightsCount,Is.EqualTo(new[]{1,2,4}[i]));}
+            for(var i=0;i<3;i++){var asset=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AlphaPipelineBuilder.Root+"/Graphics/"+names[i]+".asset");Assert.That(asset.shadowDistance,Is.EqualTo(new[]{20,70,90}[i]));Assert.That(asset.msaaSampleCount,Is.EqualTo(new[]{1,2,4}[i]));Assert.That(asset.renderScale,Is.EqualTo(i==0?.8f:1f));Assert.That(asset.supportsSoftShadows,Is.EqualTo(i==2));Assert.That(asset.maxAdditionalLightsCount,Is.EqualTo(new[]{1,2,4}[i]));}
             var low=AssetDatabase.LoadAssetAtPath<UniversalRendererData>(AlphaPipelineBuilder.Root+"/Graphics/LowRenderer.asset");Assert.That(low.rendererFeatures.All(f=>!f.isActive),Is.True);var original=AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/PC_Renderer.asset");Assert.That(original.rendererFeatures.Any(f=>f.isActive),Is.True,"Original renderer untouched");
+        }
+        [Test]public void MediumAndHighCoverTheIsometricFocus()
+        {
+            // The unchanged isometric rig places its camera 45 m from the focus.
+            var medium=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AlphaPipelineBuilder.Root+"/Graphics/Medio.asset");
+            var high=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AlphaPipelineBuilder.Root+"/Graphics/Alto.asset");
+            Assert.That(medium.shadowDistance,Is.GreaterThanOrEqualTo(60),"Focus and nearby ground must receive shadows");
+            Assert.That(high.shadowDistance,Is.GreaterThan(medium.shadowDistance),"High keeps longer coverage than Medium");
         }
         [UnityTest]public IEnumerator OptionActuallyChangesPipelineAndCamera()=>ApplyProfiles();
         private static IEnumerator ApplyProfiles()

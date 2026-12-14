@@ -22,12 +22,13 @@ namespace Aethernia
             if(!SettlementOperations.Has(s,"barracks"))return "Requiere cuartel";
             if(!s.Buildings.Any(b=>b.Id==u.Building&&b.CultureId==u.CultureId))return "Requiere "+rules.Find(u.Building).Title+" de "+c.Culture(u.CultureId).Title;
             if(!string.IsNullOrEmpty(u.AccessTerritory)&&!s.Territories.Any(t=>t.Id==u.AccessTerritory&&t.Owner==s.FactionId&&t.Secured)&&Relation(s,c.Culture(u.CultureId).Faction,c)!=FactionRelation.Ally)return "Conquista el puesto o acuerda un pacto";
-            if(s.Army.Count>=rules.MaximumRecruits)return "Ejército completo (6)";
+            if(!SettlementOperations.HasPopulationRoom(s,rules,id))return "Población al límite: construye una vivienda";
+            if(s.Army.Count+(KingdomOperations.Enabled(s)?s.Kingdom.Training.Count:0)>=(KingdomOperations.Enabled(s)?KingdomEvolutionOps.MilitaryLimit(s,rules):rules.MaximumRecruits))return "Capacidad militar alcanzada";
             if(s.Gold<u.Profile.RecruitGold||s.Food<u.Profile.RecruitFood)return "Recursos insuficientes";
             return "Disponible";
         }
         public static bool Recruit(PrototypeState s,SettlementRules rules,string id)
-        {if(RecruitRequirement(s,rules,id)!="Disponible")return false;var u=rules.Civilizations.Unit(id);s.Gold-=u.Profile.RecruitGold;s.Food-=u.Profile.RecruitFood;s.Army.Add(new RecruitRecord{Id=Guid.NewGuid().ToString("N"),Role=id,Health=u.Profile.Health,RaceId=u.RaceId,CultureId=u.CultureId});return true;}
+        {if(RecruitRequirement(s,rules,id)!="Disponible")return false;if(KingdomOperations.Enabled(s))return KingdomOperations.Queue(s,rules,id);var u=rules.Civilizations.Unit(id);s.Gold-=u.Profile.RecruitGold;s.Food-=u.Profile.RecruitFood;s.Army.Add(new RecruitRecord{Id=Guid.NewGuid().ToString("N"),Role=id,Health=u.Profile.Health,RaceId=u.RaceId,CultureId=u.CultureId});return true;}
         public static bool Valid(PrototypeState s,PrototypeRules rules)
         {
             var c=rules.Civilizations;if(s.IdentityRevision<0||s.IdentityRevision>1)return false;

@@ -90,3 +90,31 @@ __pycache__/
 # Unity Performance Testing: metadatos regenerados por la compilacion, no contenido del juego.
 /ProyectoRPGRTS/Assets/Resources/PerformanceTestRun*.json
 /ProyectoRPGRTS/Assets/Resources/PerformanceTestRun*.json.meta
+
+# Publicación autorizada R7 — 2026-12-14. Conservación local sin subir duplicados/privados.
+/LocalBackups/
+/LocalProduction/
+/LocalTools/
+/MODELOS_TRIPO_ORIGINALES/
+/PARA_COMPARTIR/
+# Recursos Tripo de producción autorizados; el experimento Meshy E17 sigue privado.
+!/ProyectoRPGRTS/Assets/LocalOnly/
+!/ProyectoRPGRTS/Assets/LocalOnly.meta
+/ProyectoRPGRTS/Assets/LocalOnly/*
+!/ProyectoRPGRTS/Assets/LocalOnly/Tripo/
+!/ProyectoRPGRTS/Assets/LocalOnly/Tripo.meta
+!/ProyectoRPGRTS/Assets/LocalOnly/TripoEnvironment/
+!/ProyectoRPGRTS/Assets/LocalOnly/TripoEnvironment.meta
+!/ProyectoRPGRTS/Assets/LocalOnly/Production06/
+!/ProyectoRPGRTS/Assets/LocalOnly/Production06.meta
+# Paquetes Asset Store: distribuir incorporados al juego; fuentes mediante licencia propia.
+/ProyectoRPGRTS/Assets/ThirdParty/VisualWorld06/
+/ProyectoRPGRTS/Assets/Art/Environments/Aethernia/VisualIntegration07/Meshes/
+# Herramientas descargadas/instaladores de pruebas, no fuentes del proyecto.
+/Tools/Installer/nsis-*/
+/Tools/Installer/*.zip
+/Tools/Installer/*.exe
+/Tools/Installer/*.bin
+# Cachés de Python y temporales locales.
+*.pyc
+*.pyo

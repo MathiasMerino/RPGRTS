@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path('Tools/Tutorial122/package_release.py');s=p.read_text(encoding='utf-8-sig').replace('El convoy presenta dos decisiones exclusivas. ESC permite posponer; elección, recompensa, fragmento y siguiente objetivo se guardan.','El convoy presenta dos decisiones exclusivas. ESC permite posponer; elección, recompensa, fragmento y siguiente objetivo se guardan. Madera y alimento respetan la capacidad del almacén.');p.write_text(s,encoding='utf-8')

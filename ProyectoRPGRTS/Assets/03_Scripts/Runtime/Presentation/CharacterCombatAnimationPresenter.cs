@@ -51,7 +51,8 @@ namespace Aethernia
             var current=visuals!=null&&visuals.Model!=null?visuals.Model.GetComponent<HumanoidAnimationDriver>():null;
             if(current!=driver){driver=current;pending.Clear();nextAction=0;guarding=false;}
             if(driver==null||!driver.CanAnimate)return;
-            driver.SetGuarding(guarding&&encounter!=null&&encounter.Battle!=null&&!encounter.Battle.Finished);
+            var fighting=encounter!=null&&encounter.Battle!=null&&!encounter.Battle.Finished;driver.SetCombat(fighting);visuals.Model.SetCombatPresentation(fighting||pending.Count>0||Time.time<nextAction);
+            driver.SetGuarding(guarding&&fighting);
             if(driver.IsMoving){driver.transform.localRotation=Quaternion.identity;return;}
             if(Time.time<nextAction||pending.Count==0)return;
             var cue=pending.Peek();var motion=cue.Cue==EncounterCue.Attack?CharacterMotion.Attack:cue.Cue==EncounterCue.Hit?CharacterMotion.Hit:CharacterMotion.Defeat;

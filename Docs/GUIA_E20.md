@@ -2,7 +2,7 @@
 
 ## Arranque
 
-- En Unity Hub abre `ProyectoRPGRTS` con Unity **6000.5.8f1**. Abre `Assets/01_Scenes/AetherniaE20Warfare.unity` y pulsa **Play**. Para Windows, abre `Aethernia.exe` con su carpeta de datos al lado.
+- En Unity Hub abre `ProyectoRPGRTS` con Unity **6000.5.8f1**. Abre `Assets/01_Scenes/01_GAMEPLAY/AetherniaE20Warfare.unity` y pulsa **Play**. Para Windows, abre `Aethernia.exe` con su carpeta de datos al lado.
 - **Nueva partida** conserva el prólogo de UX‑02. Completa el cargamento, la patrulla y la producción inicial del campamento. Los lanzadores de ejemplo permiten empezar desde una copia de una partida UX‑02 posterior a la patrulla.
 - En el campamento construye el cuartel y recluta. Puedes activar una granja y pausar el taller para reservar alimento. Descansa si llegas herido. En **Ejército** marca las tropas que quieres llevar. El héroe va con ellas y los compañeros RPG se quedan fuera del combate RTS.
 - Habla con el capitán para consultar el objetivo. En **Territorios**, marcha al **Paso del bosque** y usa **E** para asegurarlo. Marcha al **Puesto del Umbral** y usa **E** para entrar al despliegue. El puesto tiene que seguir siendo hostil.

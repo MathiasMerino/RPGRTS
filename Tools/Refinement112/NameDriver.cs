@@ -1,0 +1,2 @@
+using System;using UnityEditor;using UnityEngine;
+public static class R112NameDriver{public static object Run(){if(Application.isPlaying)throw new Exception("Edit Mode required");var old="Assets/03_Scripts/Runtime/Diagnostics/Refinement112Driver.cs";var target="Assets/03_Scripts/Runtime/Diagnostics/Refinement112PlayerSmoke.cs";string error=AssetDatabase.MoveAsset(old,target);if(!string.IsNullOrEmpty(error))throw new Exception(error);return target;}}

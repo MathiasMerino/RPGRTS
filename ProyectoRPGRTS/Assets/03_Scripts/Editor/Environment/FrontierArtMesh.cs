@@ -26,6 +26,15 @@ namespace Aethernia.Editor.Environment
             void Add(Vector3 point){vertices.Add(point);uv.Add(new Vector2(Vector3.Dot(point,u),Vector3.Dot(point,v))*.65f);}
         }
 
+        public void TexturedQuad(Material material,Vector3 a,Vector3 b,Vector3 c,Vector3 d)
+        {
+            if(!indices.TryGetValue(material,out var triangles))indices.Add(material,triangles=new List<int>());
+            var start=vertices.Count;
+            vertices.AddRange(new[]{a,b,c,d});
+            uv.AddRange(new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right});
+            triangles.AddRange(new[]{start,start+1,start+2,start,start+2,start+3});
+        }
+
         public void Block(Material material,Vector3 center,Vector3 size,float bevel,Quaternion rotation)
         {
             var x=size.x*.5f;var y=size.y*.5f;var z=size.z*.5f;

@@ -8,7 +8,7 @@ namespace Aethernia
         [SerializeField] private HumanoidVisualRig rig;
         [SerializeField] private HumanoidAnimationProfile profile;
         private ExplorationUnit actor;
-        private bool defeated, guarding;
+        private bool defeated, guarding, combat, combatKnown, combatParameter;
         private bool controllerBound;
         public float ObservedSpeed { get; private set; }
         public bool IsMoving => actor != null && actor.IsMoving && ObservedSpeed > .05f;
@@ -18,7 +18,7 @@ namespace Aethernia
         public void Configure(HumanoidVisualRig value, HumanoidAnimationProfile animations)
         {
             rig = value; profile = animations;
-            controllerBound = false;
+            controllerBound = false; combatKnown = false; combatParameter = false;
             if (profile != null && profile.Controller != null && profile.Idle != null)
                 foreach (var clip in profile.Controller.animationClips) if (clip == profile.Idle) { controllerBound = true; break; }
             if (rig != null && rig.Animator != null)
@@ -33,6 +33,9 @@ namespace Aethernia
         private void OnEnable() { Configure(rig, profile); }
         public void SetDefeated(bool value) { defeated = value; }
         public void SetGuarding(bool value) { guarding = value; }
+        // Postura de combate opcional: solo la usan los controladores que declaran el parametro "Combat".
+        public void SetCombat(bool value) { combat = value; }
+        public bool InCombatStance => combatParameter && (combat || guarding) && !defeated;
         public bool TryPlay(CharacterMotion motion)
         {
             if (!CanAnimate || !profile.HasClip(motion) || !rig.Animator.isInitialized || !rig.Animator.enabled) return false;
@@ -43,6 +46,18 @@ namespace Aethernia
             else return false;
             return true;
         }
+        public bool TryPlayContext(CharacterContextMotion motion)
+        {
+            if (!CanAnimate || defeated || guarding || combat || IsMoving ||
+                !rig.Animator.enabled || !rig.Animator.isInitialized) return false;
+            var clip = profile.ContextClip(motion);
+            if (clip == null || clip.legacy || clip.empty || !clip.humanMotion) return false;
+            var trigger = motion.ToString();
+            foreach (var parameter in rig.Animator.parameters)
+                if (parameter.type == AnimatorControllerParameterType.Trigger && parameter.name == trigger)
+                { rig.Animator.SetTrigger(trigger); return true; }
+            return false;
+        }
         private void LateUpdate()
         {
             ObservedSpeed = actor != null && actor.Agent.enabled && actor.Agent.isOnNavMesh ? actor.PresentationVelocity.magnitude : 0;
@@ -50,12 +65,19 @@ namespace Aethernia
             var animator = rig.Animator;
             if (!CanAnimate) { animator.enabled = false; return; }
             if (!animator.enabled) animator.enabled = true;
-            animator.SetFloat("Speed", ObservedSpeed);
+            // Retarget presentation cadence only; the actor remains the sole owner of movement.
+            var poseSpeed = profile.RetargetStride && animator.isInitialized
+                ? ObservedSpeed * profile.ReferenceHumanScale / Mathf.Max(.1f, animator.humanScale) : ObservedSpeed;
+            animator.SetFloat("Speed", poseSpeed);
             var moving = IsMoving;
             var locomotion = moving && profile.HasClip(CharacterMotion.Walk) ? 1 : 0;
-            if (moving && ObservedSpeed >= profile.RunSpeed && profile.HasClip(CharacterMotion.Run)) locomotion = 2;
+            if (moving && poseSpeed >= profile.RunSpeed && profile.HasClip(CharacterMotion.Run)) locomotion = 2;
             animator.SetInteger("Locomotion", locomotion);
-            if (profile.UseGaitRate) animator.SetFloat("GaitRate", locomotion == 0 ? 1 : Mathf.Clamp(ObservedSpeed / (locomotion == 2 ? profile.RunReferenceSpeed : profile.WalkReferenceSpeed), .25f, 1.5f));
+            if (profile.UseGaitRate) animator.SetFloat("GaitRate", profile.RetargetStride
+                ? Mathf.Clamp(poseSpeed / profile.RunReferenceSpeed, 1f, 2f)
+                : locomotion == 0 ? 1 : Mathf.Clamp(ObservedSpeed / (locomotion == 2 ? profile.RunReferenceSpeed : profile.WalkReferenceSpeed), .25f, 1.5f));
+            if (!combatKnown && animator.isInitialized) { combatKnown = true; foreach (var parameter in animator.parameters) if (parameter.name == "Combat") combatParameter = true; }
+            if (combatParameter) animator.SetBool("Combat", (combat || guarding) && !defeated);
             animator.SetBool("Defending", !defeated && guarding && profile.HasClip(CharacterMotion.Defend));
             animator.SetBool("Defeated", defeated && profile.HasClip(CharacterMotion.Defeat));
         }

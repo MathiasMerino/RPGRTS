@@ -1,0 +1,10 @@
+# Visual World Evolution 06 — ejecución local
+Dirección común: madera envejecida/piedra, cubiertas naturales rojizas o marrones, follaje verosímil y luz cálida legible. Conservar mapas originales, siluetas y detalle; no normalizarlo todo mediante tintes. 1 unidad = 1 m. Documentacion/DIRECCION_ARTISTICA.md conserva la fuente artística; propuestas de esta fase reversibles.
+- A: inventario real de cachés/Assets y cierre de dependencias; importar únicamente arte utilizable, sin scripts, demos, agua, controladores ni ajustes globales.
+- B: escena independiente Aethernia_Visual_Comparison_06, misma cámara/resolución 1080p, geometría/materiales/escala y render medido antes/después. No desplegar una combinación visual peor.
+- C: capa artística acotada de la aldea sobre sus posiciones/colisiones/interacciones originales; prefabs y materiales propios derivados de fuentes conservadas.
+- D: pradera de Tierra Prometida con bordes naturales, núcleo libre y decoración que respete construcción; mejoras de nivel ligadas a registros reales, no a una aldea fija.
+- E: Ruinas conserva la abertura del terreno, suelo transitable, encuentros, navegación e iluminación legible; materiales/vegetación periférica.
+- F: validar rutas/controles/trabajadores/tropas/colocación/selección/carga; imágenes equivalentes, render/memoria/carga con límites explícitos; revisión física y artística humana pendiente.
+Fuentes Asset Store: las cuatro URL del encargo. Solo se usan archivos adquiridos y presentes en caché local. La demo Medieval referencia un paquete comercial ausente; no asumir que sus escenarios incluyen viviendas. Viking contiene edificios/props; Pagan incluye una casa y accesorios; Nature contiene Tree Creator antiguo, requiere prueba URP.
+No Git, descargas, instalaciones, autorías anteriores repetidas, cambios a HD2D ni sobrescritura de originales. Respaldos con .meta fuera de Assets. No reconstruir gameplay. Las nuevas bibliotecas se guardan en Art/Environments/Aethernia/VisualWorld06 y las fuentes importadas en ThirdParty/VisualWorld06.

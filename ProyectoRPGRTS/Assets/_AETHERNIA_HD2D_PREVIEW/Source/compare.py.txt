@@ -1,0 +1,26 @@
+# Run with the path to Unity's capture output folder. The two captures stay at native size.
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont, ImageChops
+import sys
+
+root = Path(sys.argv[1])
+paths = [root / "01-referencia-3d.png", root / "02-hd2d.png"]
+frames = [Image.open(p).convert("RGB") for p in paths]
+if len(set(f.size for f in frames)) != 1:
+    raise SystemExit("Capture dimensions differ")
+w, h = frames[0].size
+canvas = Image.new("RGB", (2*w+22, h+62), "#1a1916")
+labels = ["01   REFERENCIA 3D", "02   PRUEBA HD-2D"]
+draw = ImageDraw.Draw(canvas)
+try:
+    font = ImageFont.truetype("georgia.ttf", 27)
+except OSError:
+    font = ImageFont.load_default(25)
+for i, (frame, label) in enumerate(zip(frames, labels)):
+    x = 11 + i*(w+1)
+    canvas.paste(frame, (x, 52))
+    draw.text((x+12, 12),label,font=font,fill="#ddba7f")
+diff = ImageChops.difference(*frames)
+if diff.getbbox() is None:
+    raise SystemExit("The reference and preview have no visual difference")
+canvas.save(root / "Aethernia-HD2D-Comparativa.png")

@@ -22,6 +22,7 @@ namespace Aethernia
         private void Start(){if(session!=null&&session.Rules.IntegratedAlpha)commands=FindAnyObjectByType<PlayerCommands>();}
         private bool? Interact(string id,string title)
         {
+            if (session.Chapter01 != null) return null;
             if(id==LostCargoQuest.NpcId){view.ShowDialogue();session.Say("Habitante de la aldea: conversación abierta.");return true;}
             if(id!=LostCargoQuest.CargoId)return null;
             if(LostCargoQuest.Stage(session.State)!=CargoQuestStage.Accepted){session.Say(LostCargoQuest.Objective(session.State));return false;}

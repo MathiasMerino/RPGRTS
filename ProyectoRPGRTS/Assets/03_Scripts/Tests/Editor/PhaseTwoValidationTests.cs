@@ -14,7 +14,7 @@ namespace Aethernia.Tests.Editor
     public class PhaseTwoValidationTests
     {
         [SetUp] public void Open()
-        { if (!EditorApplication.isPlaying) EditorSceneManager.OpenScene("Assets/01_Scenes/PlayablePrototype.unity"); }
+        { if (!EditorApplication.isPlaying) EditorSceneManager.OpenScene("Assets/01_Scenes/01_GAMEPLAY/PlayablePrototype.unity"); }
 
         [Test] public void SceneHeroDefersNativeAgentUntilSurfaceHasLoaded()
         {

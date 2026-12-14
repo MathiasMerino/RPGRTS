@@ -14,7 +14,7 @@ namespace Aethernia.Editor.Characters
         public static void Apply()
         {
             var root=AlphaPipelineBuilder.Root+"/Graphics";AlphaPipelineBuilder.Folder(root);
-            var names=new[]{"Bajo","Medio","Alto"};var guids=new string[3];var distances=new[]{20f,40f,60f};var sizes=new[]{512,1024,2048};
+            var names=new[]{"Bajo","Medio","Alto"};var guids=new string[3];var distances=new[]{20f,70f,90f};var sizes=new[]{512,1024,2048};
             for(var i=0;i<3;i++)
             {
                 var path=root+"/"+names[i]+".asset";if(!File.Exists(path))AssetDatabase.CopyAsset("Assets/Settings/PC_RPAsset.asset",path);var asset=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);var data=new SerializedObject(asset);

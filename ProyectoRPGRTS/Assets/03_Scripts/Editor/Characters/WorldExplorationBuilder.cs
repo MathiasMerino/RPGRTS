@@ -14,7 +14,7 @@ namespace Aethernia.Editor.Characters
 {
     public static class WorldExplorationBuilder
     {
-        public const string Root="Assets/17_UX02",ScenePath="Assets/01_Scenes/AetherniaUx02World.unity";
+        public const string Root="Assets/17_UX02",ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaUx02World.unity";
         private static DemoFlow flow;
         private static Transform world;
         private static readonly List<WorldInteractable> interactions=new List<WorldInteractable>();
@@ -153,7 +153,7 @@ namespace Aethernia.Editor.Characters
         {
             BuildCandidate(ScenePath, "Ux02Windows", "UX02");
         }
-        public const string TacticalScenePath = "Assets/01_Scenes/AetherniaE20Warfare.unity";
+        public const string TacticalScenePath = "Assets/01_Scenes/01_GAMEPLAY/AetherniaE20Warfare.unity";
         public static void AuthorTacticalGround()
         {
             const string assets = "Assets/18_E20";
@@ -191,12 +191,12 @@ namespace Aethernia.Editor.Characters
         {
             BuildCandidate(TacticalScenePath, "E201Windows", "E201");
         }
-        public const string CampaignScenePath = "Assets/01_Scenes/AetherniaE21Campaign.unity";
+        public const string CampaignScenePath = "Assets/01_Scenes/01_GAMEPLAY/AetherniaE21Campaign.unity";
         public static void BuildCampaign()
         {
             BuildCandidate(CampaignScenePath, "E21Windows", "E21");
         }
-        public const string LivingScenePath = "Assets/01_Scenes/AetherniaE22LivingWorld.unity";
+        public const string LivingScenePath = "Assets/01_Scenes/01_GAMEPLAY/AetherniaE22LivingWorld.unity";
         private const string LivingRoot = "Assets/20_E22";
         public static void AuthorLiving()
         {
@@ -249,7 +249,7 @@ namespace Aethernia.Editor.Characters
         {
             BuildCandidate(LivingScenePath, "E22Windows", "E22");
         }
-        public const string IntegratedAlphaScenePath = "Assets/01_Scenes/AetherniaE23IntegratedAlpha.unity";
+        public const string IntegratedAlphaScenePath = "Assets/01_Scenes/01_GAMEPLAY/AetherniaE23IntegratedAlpha.unity";
         public static void BuildIntegratedAlpha()
         {
             BuildCandidate(IntegratedAlphaScenePath, "E23Windows", "E23");

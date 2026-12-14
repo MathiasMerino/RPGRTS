@@ -12,10 +12,10 @@ namespace Aethernia.Editor.Environment
 {
     public static class FrontierWorldArt
     {
-        public const string Source="Assets/01_Scenes/AetherniaE23IntegratedAlpha.unity";
-        public const string Candidate="Assets/01_Scenes/AetherniaArtEnv01.unity";
+        public const string Source="Assets/01_Scenes/01_GAMEPLAY/AetherniaE23IntegratedAlpha.unity";
+        public const string Candidate="Assets/01_Scenes/01_GAMEPLAY/AetherniaArtEnv01.unity";
         public const string Library="Assets/06_Environment/ArtEnv01";
-        public const string Study="Assets/01_Scenes/AetherniaArtEnv01Study.unity";
+        public const string Study="Assets/01_Scenes/02_SUPPORT/AetherniaArtEnv01Study.unity";
         private static readonly Quaternion Q=Quaternion.identity;
         private static Material oak,lightOak,stone,lightStone,iron,glass;
         private static Material[] slate,clay,canvas,plants;

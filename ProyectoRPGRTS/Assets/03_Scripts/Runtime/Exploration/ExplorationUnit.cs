@@ -30,19 +30,35 @@ namespace Aethernia
         }
         public bool TryMoveTo(Vector3 point, float maximumDistance = float.PositiveInfinity)
         {
-            DirectControl=false;directVelocity=Vector3.zero;
             if (!CalculatePath(point) || LastPathLength > maximumDistance + 0.01f) return false;
-            return Agent.SetPath(path);
+            return ApplyPlannedMove(path,LastPathLength);
         }
         private bool CalculatePath(Vector3 point)
         {
-            if (!isActiveAndEnabled || !Agent.isOnNavMesh) return false;
-            if (!NavMesh.SamplePosition(point, out var hit, 0.6f, Agent.areaMask)) return false;
-            if (path == null) path = new NavMeshPath();
-            if (!Agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) return false;
-            LastPathLength = 0;
-            var corners = path.corners;
-            for (var i = 1; i < corners.Length; i++) LastPathLength += Vector3.Distance(corners[i - 1], corners[i]);
+            path??=new NavMeshPath();
+            if(!TryPlanMove(point,path,out var distance))return false;
+            LastPathLength=distance;
+            return true;
+        }
+
+        internal bool TryPlanMove(Vector3 point,NavMeshPath plan,out float distance)
+        {
+            distance=0;
+            if(!isActiveAndEnabled||!Agent.enabled||!Agent.isOnNavMesh||!float.IsFinite(point.sqrMagnitude))return false;
+            var filter=new NavMeshQueryFilter{agentTypeID=Agent.agentTypeID,areaMask=Agent.areaMask};
+            if(!NavMesh.SamplePosition(point,out var hit,.6f,filter))return false;
+            if(!Agent.CalculatePath(hit.position,plan)||plan.status!=NavMeshPathStatus.PathComplete)return false;
+            var corners=plan.corners;
+            for(var i=1;i<corners.Length;i++)distance+=Vector3.Distance(corners[i-1],corners[i]);
+            return corners.Length>0;
+        }
+
+        internal bool ApplyPlannedMove(NavMeshPath plan,float distance)
+        {
+            if(!Agent.SetPath(plan))return false;
+            LastPathLength=distance;
+            DirectControl=false;
+            directVelocity=Vector3.zero;
             return true;
         }
         public bool TryStepTowards(Vector3 point, float maximumDistance, float stoppingDistance, bool animated = false)

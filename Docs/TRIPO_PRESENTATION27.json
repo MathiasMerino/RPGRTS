@@ -1,0 +1,43 @@
+{
+  "status": "Pendiente de acceso gráfico a Studio; no generaciones ni créditos consumidos.",
+  "common": "Original adult male dark medieval fantasy game character, realistic stylized PBR matching Aethernia human Tripo characters, believable anatomy, full body neutral A-pose, separated fingers and intact hands, feet flat, clean riggable topology, readable isometric silhouette, no background geometry. Base body without sword, shield, staff or book fused into mesh. No anime, caricature, oversized shoulders, floating accessories, twisted wrists or distorted neck. One character only.",
+  "characters": [
+    {
+      "id": "elf_warrior",
+      "heightMeters": 1.88,
+      "prompt": "Lean elegant elf veteran, clearly pointed ears, refined adult face, fitted functional leather and steel armour, charcoal and muted forest green, practical boots."
+    },
+    {
+      "id": "dwarf_warrior",
+      "heightMeters": 1.35,
+      "prompt": "Compact broad dwarf veteran, short sturdy limbs with believable joints, wide torso and thick neck, distinct full beard, heavy practical leather and steel armour, muted brown and dark iron. Proper hands outside torso."
+    },
+    {
+      "id": "orc_warrior",
+      "heightMeters": 1.95,
+      "prompt": "Powerful adult orc warrior, distinctly orcish broad jaw, restrained lower tusks, desaturated olive skin, strong believable anatomy, practical iron and leather armour, sober dark brown. No monster exaggeration."
+    },
+    {
+      "id": "elf_mage",
+      "heightMeters": 1.9,
+      "prompt": "Slender reserved elf mage, pointed ears, intelligent adult face, layered slate blue and muted plum robes split for walking, leather belt and small component pouches, visible boots and hands."
+    },
+    {
+      "id": "elf_monk",
+      "heightMeters": 1.88,
+      "prompt": "Athletic agile elf monk, pointed ears, very short hair, serious calm face, asymmetric burnt-orange cloth over one shoulder, partly bare torso, wide sash, loose functional trousers, hand and shin wraps, light sandals."
+    },
+    {
+      "id": "dwarf_mage",
+      "heightMeters": 1.35,
+      "prompt": "Compact broad adult dwarf mage, dignified beard, restrained slate blue and muted plum layered robes tailored to short robust anatomy, split hem, leather pouches, visible hands and boots."
+    },
+    {
+      "id": "dwarf_monk",
+      "heightMeters": 1.35,
+      "prompt": "Compact athletic adult dwarf monk, believable broad torso and short powerful limbs, shaved head and short beard, asymmetric burnt-orange shoulder cloth, broad sash, functional loose trousers, wraps and reinforced sandals."
+    }
+  ],
+  "export": "Conservar ZIP original. FBX con texturas y rig Humanoid si está disponible; inspeccionar realmente topología, pesos, Avatar y materiales. No asumir calidad por generación.",
+  "integration": "Catálogo privado MAIN: Assets/LocalOnly/Tripo/PresentationFix27/ClassVisualsClean.asset > RacialVariants(RaceId,ClassId,Prefab). Mantener lógica, inventario, slots y prefabs humanos originales."
+}

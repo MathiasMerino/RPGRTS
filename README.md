@@ -1,55 +1,29 @@
-# Crónicas de Aethernia
+# Crónicas de Aethernia — Alfa 0.5.2 R7
 
-Prototipo académico de RPG isométrico y RTS desarrollado en Unity. Las mecánicas y el arte son provisionales; el historial de decisiones, cambios y asistencia de herramientas se conserva en la documentación.
+RPG isométrico 3D de fantasía medieval con combate táctico por turnos, exploración, construcción de reino y estrategia RTS. Versión aprobada para publicar por el autor el 14 de diciembre de 2026. Unity **6000.5.8f1**, URP **17.5.0**.
 
-## Abrir para evaluar
+## Jugar en Windows
 
-1. Descargar o clonar este repositorio. Para revisar esta entrega, seleccionar `feature/e19-razas-civilizaciones`, [PR#10 en borrador](https://github.com/MathiasMerino/RPGRTS/pull/10), candidata E19 apilada sobre [E18/PR#9 en borrador](https://github.com/MathiasMerino/RPGRTS/pull/9), sin presumir los PR anteriores fusionados. `dev` integra desarrollo y `main` contiene la última base estable aprobada.
-2. En Unity Hub, añadir **la carpeta `ProyectoRPGRTS/`**, situada dentro del repositorio.
-3. Abrir con **Unity 6000.5.8f1** y esperar a que importe los recursos y restaure los paquetes. La primera apertura necesita conexión para descargar las dependencias declaradas en `Packages/`.
-4. Abrir `Assets/01_Scenes/AetherniaCivilizationsDemo.unity`, revisar Console y pulsar **Play**. Se conservan AetherniaProgressionDemo, AetherniaAlphaCandidate, AetherniaVisualPolish, AetherniaExpeditions, AetherniaFirstDemo, AetherniaVillageDemo y PlayablePrototype. La progresión E18 se comprueba con las tres clases y UI a720p/1080p; ver resultados y límites en el informe.
+[Descargar el juego 0.5.2 R7](https://github.com/MathiasMerino/RPGRTS/releases/tag/v0.5.2-r7). Extraer el ZIP completo y abrir `Aethernia.exe`; conservar `Aethernia_Data` y las demás carpetas junto al ejecutable. No requiere instalar Unity. No incluye partidas personales.
 
-Código, modelos, materiales, escenas, prefabs, archivos `.meta`, configuración de Unity y dependencias permanecen incluidos. Las carpetas `Library`, `Temp`, `Logs`, `UserSettings` y las compilaciones se omiten mediante `.gitignore`; Unity puede regenerar sus cachés. No hace falta recibir esas carpetas del autor.
+Esta revisión incorpora la mochila de **64 objetos**, espacio independiente para objetos de misión, cobro del convoy con mochila llena, corrección de la elección del convoy y mejoras de colisiones en las escenas. Mantiene personajes Tripo, campaña, audio, misiones, construcción, economía, RPG/RTS y guardado anteriores. Las partidas anteriores se pueden cargar con R7; las nuevas partidas con más de ocho objetos necesitan esta revisión.
 
-## Organización
+## Abrir el proyecto en Unity
 
-[Mapa de carpetas y conservación de recursos](Docs/ORGANIZACION_PROYECTO.md) · [Índice de documentación](Docs/README.md) · [Historial por etapas](Docs/Historial/README.md). Los recursos provisionales y las escenas anteriores siguen disponibles.
+1. Clonar con Git y Git LFS: `git clone https://github.com/MathiasMerino/RPGRTS.git`; dentro de la carpeta ejecutar `git lfs pull`.
+2. Seguir [Dependencias externas de la versión R7](Docs/DEPENDENCIAS_EXTERNAS_R7.md). El repositorio público conserva código, escenas, personajes Tripo, audio, materiales propios y GUID; los originales de Asset Store sujetos a licencia propia se recuperan por separado. **El clon por sí solo no incluye esos recursos de terceros.** El ejecutable sí contiene la experiencia jugable completa.
+3. Ejecutar `python Tools/PublishR7/prepare_clone.py --apply` antes de abrir por primera vez. Solo elimina del manifiesto del clon la dependencia opcional del puente de Editor Tripo si su ruta local no existe; respalda ambos manifiestos. El puente no es necesario para jugar ni para los personajes ya importados.
+4. Añadir **ProyectoRPGRTS/** a Unity Hub y abrir con la versión indicada. Esperar importación y restauración de paquetes.
+5. Abrir **Assets/01_Scenes/01_GAMEPLAY/Aethernia_Chapter01_Gameplay.unity** y pulsar Play; también está el menú **Tools > Aethernia > Open Main Scene**. Usar el perfil Windows de esta entrega si se va a compilar. No ejecutar generadores de escenas para abrirla.
 
-## Material para el docente
+La prueba HD-2D y las escenas históricas se conservan como auxiliares: el juego principal sigue siendo 3D. `main` contiene esta versión aprobada y `dev` queda sincronizada como base de desarrollo. Se conservó todo el historial sin forzar ni eliminar ramas anteriores.
 
-- [Guía E19](Docs/GUIA_E19.md), [razas/culturas y sustitución de arte](Docs/E19_RAZAS_CULTURAS.md), [balance provisional](Docs/E19_BALANCE.md) y [plan de integración de PR](Docs/INTEGRACION_PRS.md). [Entrega E19](Docs/ENTREGA_E19.md):196/197general(incidencia RTS histórica),6/6procesosWindows,52PNG/2MP4 yZIPportable verificados. Candidata sin aprobación humana.
+## Validación registrada
 
-- [E18: progresión, resultados y límites](Docs/ENTREGA_E18.md).
-- [Guía E18 para Unity/Windows](Docs/GUIA_E18.md), [parámetros de balance](Docs/E18_BALANCE.md) y [hoja de revisión humana pendiente](Docs/Validacion/E18/REVISION_HUMANA.md).
-- [Capturas E18](Docs/Images/E18) y [vídeos reales con audio](Docs/Videos/E18).
+Inventario R7: 48 comprobaciones en Editor con ambas decisiones del convoy mediante clic real, siete pruebas NUnit dirigidas, Windows Core55/Preparation49/guía y 205 comprobaciones del ejecutable portátil con inventario64 más misión. Compilación Windows: cero errores y dos avisos AudioDirector preexistentes. ZIP verificado mediante CRC y SHA de184 archivos. Las pruebas usan copias y conservan las partidas originales.
 
-- [E17: estado técnico y problemas conocidos](Docs/Historial/Etapas/E17_ALFA.md).
-- [Guía de revisión E17](Docs/GUIA_ALFA_E17.md) y [comparación de12tipos de capturas reales](Docs/Historial/Etapas/COMPARATIVA_E17.md).
-- [Pipeline para sustituir los modelos provisionales](Docs/E17_PIPELINE_PERSONAJES.md).
-- [Pulido E16: cambios, capturas y pruebas](Docs/Historial/Etapas/E16_PULIDO_VISUAL.md).
-- [Guía E16: Unity, build y sustitución del arte](Docs/GUIA_E16.md).
-- [Entrega E14–E15 con capturas, vídeos y pruebas](Docs/Historial/Etapas/ENTREGA_E14_E15.md).
-- [Guía actual de compañeros, mazmorra y conquista](Docs/GUIA_EXPEDICIONES.md). [Controles históricos](COMO_JUGAR.md) se conservan.
-- [Checklist e historial de tareas](CHECKLIST.md) y [registro de cambios](REGISTRO_CAMBIOS.md).
-- [GDD original](ProyectoRPGRTS/Assets/05_Docs/GDD_GAMERPGTS.docx) y [lectura consultable](Docs/GDD_LECTURA.md).
-- [Arquitectura](Docs/ARQUITECTURA.md) y [informe E07 con comparación y pruebas](Docs/Historial/Etapas/E07_ALDEA_MEDIEVAL.md).
-- [Flujo de GitHub y ramas](Docs/GITHUB_FLUJO.md).
+La aprobación del autor para publicación no sustituye pruebas de todo el recorrido II–V, revisión de FPS/audio ni corrección de todas las incidencias históricas. Consultar [Inventario64](Docs/INVENTARIO_64.md), [colisiones](Docs/COLISIONES_TODAS_ESCENAS_02.md), [entrega V12.2](Docs/ENTREGA_V122.md) y [estado operativo](Docs/AI_STATE.md).
 
-E18 conserva el registro de regresión174/176: un fallo visual corregido mediante4/4dirigidas posteriores y la tácticaRTS de reserva todavía pendiente. Ocho procesos Windows PASS (seis por las tres clases y dos desde ZIP extraído); ZIP nuevo CRC/SHA y18ZIPanteriores conservados. No es una regresión totalmente verde ni aprobación humana de balance/arte.
+[Documentación](Docs/README.md) · [Checklist](CHECKLIST.md) · [Historial de implementación](Docs/REGISTRO_V112.md) · [Guía de publicación R7](Docs/PUBLICACION_R7.md).
 
-E16 aprobó la regresión global125/125 y verificó presentación a tres resoluciones. Un recorrido dirigido posterior tuvo una derrota del Mago en RTS; el caso aislado volvió a pasar sin cambios. Esa variación y la evaluación humana siguen pendientes; ver evidencia y límites en el informe E16.
-
-La entrega E14–E15 documenta121/121 regresión,11/11 focales,1/1UI final y20procesos Windows aprobados, incluidos reinicios y ZIP extraído. Evaluación humana/arte/balance pendientes. La regresión histórica E07 del 2026-10-31 aprobó67/67 pruebas; E03–E06 tenía 62 y C02 52. Son ejecuciones documentadas, no pruebas nuevas al descargar el repositorio. F2-07 tiene 7/8 comprobaciones humanas informadas por el usuario; falta confirmar el cierre X/ESC tras el ajuste. El arte definitivo sigue pendiente.
-
-## Repetir las comprobaciones
-
-En Windows, con el editor instalado y cerrado sobre este proyecto, ejecutar desde la raíz del repositorio:
-
-```powershell
-.\Tools\Invoke-UnityValidation.ps1 -Mode Vertical -TimeoutMinutes 45
-.\Tools\Invoke-UnityValidation.ps1 -Mode BuildAlpha
-.\Tools\Invoke-DemoSmoke.ps1 -WithGraphics -Executable "$PWD/ProyectoRPGRTS/Builds/AlphaCandidateE17Windows/Aethernia.exe"
-.\Tools\Invoke-ExpeditionSmoke.ps1 -WithGraphics -Executable "$PWD/ProyectoRPGRTS/Builds/AlphaCandidateE17Windows/Aethernia.exe"
-```
-
-Las pruebas/build generan resultados locales en `ProyectoRPGRTS/Logs/` y `ProyectoRPGRTS/Builds/`, excluidos de Git. Los informes y capturas seleccionadas sí se mantienen versionados. No ejecutar los modos de generación de escenarios/UI para abrir o evaluar la entrega existente.
+No se publican cachés Unity, credenciales, partidas personales, respaldos, instalaciones de herramientas, exportaciones originales duplicadas ni experimentos privados de Meshy. Estos archivos permanecen localmente. Los derechos de los recursos de terceros se mantienen bajo sus respectivas licencias; esta publicación no concede una licencia general de redistribución sobre ellos.

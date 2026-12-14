@@ -9,7 +9,7 @@ namespace Aethernia.Editor.Environment
 {
     public static class CoreVillageArt
     {
-        public const string ScenePath="Assets/01_Scenes/AetherniaCoreRefine01.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaCoreRefine01.unity";
         public const string Library="Assets/06_Environment/CoreVillage";
         public const string InnEntrance="Posada_Marquesina_Y_Farol";
         public const string Forecourt="Plaza_Losa_Irregular";

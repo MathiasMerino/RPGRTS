@@ -22,7 +22,20 @@ namespace Aethernia
             var point=UnityEngine.Object.FindObjectsByType<InteractionPoint>().Single(p=>p.FactId==id);
             yield return MoveTo(flow,point.transform.position+Vector3.back*1.1f);
             var commands=UnityEngine.Object.FindAnyObjectByType<PlayerCommands>();
-            Check(commands.RefreshNearby()==point,"focused E target "+id);
+            var focus=commands.RefreshNearby();
+            if(focus!=point && id=="umbral-objective")
+            {
+                // The companion may stop in the first line of sight. Test the same approach a player can take.
+                foreach(var offset in new[]{new Vector3(-.65f,0,-1.20f),new Vector3(.65f,0,-1.20f)})
+                {
+                    var destination=point.transform.position+offset;
+                    if(!UnityEngine.AI.NavMesh.SamplePosition(destination,out var ground,.35f,UnityEngine.AI.NavMesh.AllAreas))continue;
+                    yield return MoveTo(flow,ground.position);
+                    focus=commands.RefreshNearby();
+                    if(focus==point)break;
+                }
+            }
+            Check(focus==point,$"focused E target {id}; current={focus?.FactId??"none"} sight={commands.HasInteractionSight(point)} hero={flow.Director.Hero.transform.position:F2}");
             yield return UxExperienceRoute.Wait(.2f);yield return capture(frame+"-Prompt");
             Check(commands.Interact(),"real interaction "+id);yield return null;
         }
@@ -30,7 +43,7 @@ namespace Aethernia
         {
             var s=flow.Session;var world=flow.GetComponent<WorldExploration>();var beforeGold=s.State.Gold;
             var activities=UnityEngine.Object.FindObjectsByType<VillageNpcActivity>();Check(activities.All(a=>a.Actor.Agent.isOnNavMesh),"all village agents start on real navigation");
-            var guard=activities.Single(a=>a.Route.Length>1);var start=guard.Actor.transform.position;var until=Time.time+6;var hardLimit=Time.realtimeSinceStartup+30;
+            var guard=activities.Single(a=>a.GetComponent<InteractionPoint>()?.FactId=="ux02-guard");var start=guard.Actor.transform.position;var until=Time.time+6;var hardLimit=Time.realtimeSinceStartup+30;
             while(Vector3.Distance(start,guard.Actor.transform.position)<.2f&&Time.time<until&&Time.realtimeSinceStartup<hardLimit)yield return null;
             Check(Vector3.Distance(start,guard.Actor.transform.position)>=.2f,"guard actually patrols existing route");
             var animation=guard.Actor.GetComponentInChildren<HumanoidAnimationDriver>();

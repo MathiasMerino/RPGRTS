@@ -18,18 +18,27 @@ namespace Aethernia
         private void OnEnable()
         {if(Session==null)return;Session.Changed+=Refresh;AcceptButton.onClick.AddListener(Accept);ClaimButton.onClick.AddListener(Claim);CloseButton.onClick.AddListener(CloseDialogue);Refresh();}
         private void OnDisable()
-        {if(Session==null)return;ReleaseDialogue();Session.Changed-=Refresh;AcceptButton.onClick.RemoveListener(Accept);ClaimButton.onClick.RemoveListener(Claim);CloseButton.onClick.RemoveListener(CloseDialogue);}
+        {
+            if (Session != null) Session.Changed -= Refresh;
+            ReleaseDialogue();
+            if (AcceptButton != null) AcceptButton.onClick.RemoveListener(Accept);
+            if (ClaimButton != null) ClaimButton.onClick.RemoveListener(Claim);
+            if (CloseButton != null) CloseButton.onClick.RemoveListener(CloseDialogue);
+        }
+        public bool IsDialogueOpen=>open;
         public void ShowDialogue(){Hud.ClosePanels();open=true;if(Session.Rules.CoreRefine)Session.WorldUiOpen=true;Refresh();}
         public void CloseDialogue(){ReleaseDialogue();Refresh();}
-        private void ReleaseDialogue(){var owned=open;open=false;if(owned&&Session.Rules.CoreRefine)Session.WorldUiOpen=false;}
+        private void ReleaseDialogue(){var owned=open;open=false;if(owned&&Session!=null&&Session.Rules.CoreRefine)Session.WorldUiOpen=false;}
         private void Accept(){Quest.Accept();Refresh();}
         private void Claim(){Quest.Claim();Refresh();}
-        private void Update(){if(open&&Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)CloseDialogue();}
+        private void Update(){if(open&&Keyboard.current!=null&&UiEscapeRouter.LegacyPressed)CloseDialogue();}
         private void LateUpdate()
         {if(Hud!=null)Tracker.SetActive(!Session.Rules.UxExperience&&!open&&!Hud.CompactView.WindowOpen&&!Hud.CompactView.HelpOpen);}
         private void Refresh()
         {
-            if(Session==null)return;if(Session.Mode!=PrototypeMode.Exploration)ReleaseDialogue();
+            if (!isActiveAndEnabled || Session == null || Dialogue == null || ObjectiveText == null ||
+                DialogueText == null || AcceptButton == null || ClaimButton == null) return;
+            if (Session.Mode != PrototypeMode.Exploration) ReleaseDialogue();
             Dialogue.SetActive(open);var stage=LostCargoQuest.Stage(Session.State);
             ObjectiveText.text=LostCargoQuest.Title+" · provisional\n"+LostCargoQuest.Objective(Session.State);
             AcceptButton.gameObject.SetActive(stage==CargoQuestStage.Available);ClaimButton.gameObject.SetActive(stage==CargoQuestStage.Recovered);

@@ -4,7 +4,7 @@ Candidata de desarrollo provisional. No es v1.0; aprobación artística, diversi
 
 ## Abrir en Unity
 
-Unity Hub → Add project from disk → ProyectoRPGRTS. Usar Unity6000.5.8f1, URP17.5.0 ya declarada. Abrir Assets/01_Scenes/AetherniaAlphaCandidate.unity y pulsar Play. No ejecutar generadores sobre los assets existentes. Las escenas anteriores se conservan.
+Unity Hub → Add project from disk → ProyectoRPGRTS. Usar Unity6000.5.8f1, URP17.5.0 ya declarada. Abrir Assets/01_Scenes/01_GAMEPLAY/AetherniaAlphaCandidate.unity y pulsar Play. No ejecutar generadores sobre los assets existentes. Las escenas anteriores se conservan.
 
 ## Ejecutable Windows
 

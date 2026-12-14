@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 622b23ba136f4b4468a8bd3b138c766b, type: 3}
+  m_Name: Library
+  m_EditorClassIdentifier: Aethernia.Runtime::Aethernia.VisualWorld06Library
+  Pieces:
+  - Id: house-pagan
+    Prefab: {fileID: 6210455718271722621, guid: 8a40a8777b1874546b23468002e94500, type: 3}
+    Size: {x: 6.6177015, y: 4.6703844, z: 7.966346}
+  - Id: house-viking
+    Prefab: {fileID: 3862596554543183501, guid: 58620080823597947a5cc03fd61c62bc, type: 3}
+    Size: {x: 10.241885, y: 5.8397098, z: 8.440681}
+  - Id: hall-viking
+    Prefab: {fileID: 8545564885931714623, guid: f05198e2ce220e8449cfcbaa817c1c02, type: 3}
+    Size: {x: 10.570438, y: 9.465614, z: 8.853741}
+  - Id: barrel
+    Prefab: {fileID: 8838893872737439487, guid: 18f3944a9d57f204480f7f0517a50661, type: 3}
+    Size: {x: 0.865824, y: 1.0214833, z: 0.86159277}
+  - Id: bucket
+    Prefab: {fileID: 4719512924233381421, guid: 8852b3f31927528499fa5af3b233d123, type: 3}
+    Size: {x: 2.2728562, y: 1.109533, z: 2.0369873}
+  - Id: logpile
+    Prefab: {fileID: 122962264000125691, guid: 176494cb1c6bcd147bc6bcaa45018ba5, type: 3}
+    Size: {x: 1.1960462, y: 0.8052577, z: 2.613624}
+  - Id: rock
+    Prefab: {fileID: 1810484054418452354, guid: e759e45a49607cc41b7f6e1bc9adb652, type: 3}
+    Size: {x: 3.4651, y: 2.7997253, z: 3.2114944}
+  - Id: rock-small
+    Prefab: {fileID: 5606076089242564645, guid: c80734b4ca7150e4ca3d04de108b89b6, type: 3}
+    Size: {x: 0.8617207, y: 0.6994545, z: 0.80059355}
+  - Id: pillar
+    Prefab: {fileID: 175826255674512183, guid: c8fd39e4d0ef9654fafb10f87141223c, type: 3}
+    Size: {x: 0.36789903, y: 2.998872, z: 0.36490798}
+  - Id: fern
+    Prefab: {fileID: 262893790620889328, guid: c804ab174557af34ba58ffe78c4c5ed1, type: 3}
+    Size: {x: 1.0267525, y: 0.37528586, z: 1.0176475}
+  - Id: bush
+    Prefab: {fileID: 3284176551617849615, guid: 84885d18d53a2eb43b5399197fe5a700, type: 3}
+    Size: {x: 1.3164339, y: 0.912161, z: 1.4940667}
+  - Id: meadow
+    Prefab: {fileID: 3709014103520553486, guid: 2e8fa8681da124a4bb7a83793aabe6e2, type: 3}
+    Size: {x: 0.8943939, y: 0.35302317, z: 0.96253157}
+  - Id: flower
+    Prefab: {fileID: 1891792392189916117, guid: 02160ffa62d35f6459307d275c38358b, type: 3}
+    Size: {x: 0.20410739, y: 0.15717337, z: 0.18709955}
+  - Id: grass
+    Prefab: {fileID: 8968722362299356928, guid: d0fa00f8c4d3bbb45a58a982b1495c2f, type: 3}
+    Size: {x: 0.22204629, y: 0.2802152, z: 0.23297155}
+  - Id: sack
+    Prefab: {fileID: 168092210270912046, guid: 214238602b0a48245865cedc90b79935, type: 3}
+    Size: {x: 0.40963668, y: 0.2836158, z: 0.5428326}
+  - Id: apples
+    Prefab: {fileID: 4559193474287219015, guid: 2647c93a90fb0444f8856a4c2d0df6d6, type: 3}
+    Size: {x: 0.5056603, y: 0.23012751, z: 0.36889285}
+  - Id: wheelbarrow
+    Prefab: {fileID: 8506583996302035105, guid: 8cae7ff8f05b73643bc33258fdb8e250, type: 3}
+    Size: {x: 0.50105834, y: 0.54377186, z: 1.4998205}
+  - Id: fence
+    Prefab: {fileID: 7417343983714208893, guid: a4b3ab50b98c4bb4ead8cb56e320d326, type: 3}
+    Size: {x: 1.0152197, y: 0.67885745, z: 0.24337947}
+  - Id: tree01
+    Prefab: {fileID: 2595377462599600389, guid: 87be4842271767f4ba604402794fbff4, type: 3}
+    Size: {x: 7.4547114, y: 10.1324215, z: 7.09271}
+  - Id: tree03
+    Prefab: {fileID: 5787580426504120557, guid: 427e9d5141c42a444834d289d57f006b, type: 3}
+    Size: {x: 5.407899, y: 8.61679, z: 5.6030664}
+  - Id: bush01
+    Prefab: {fileID: 4606198042901492754, guid: ca089010d2dfd184d90a7c3d1846c9bc, type: 3}
+    Size: {x: 2.1737974, y: 2.553689, z: 2.7963643}
+  MaterialSkins:
+  - Source: {fileID: 2100000, guid: 1b5eab764c3a5fd4297754edbfc2a95c, type: 2}
+    Replacement: {fileID: 2100000, guid: f689c2f5c2f0a31419d5929558fee02c, type: 2}
+  - Source: {fileID: 2100000, guid: f1e4b4e3898868a43aff5fe01aae0f88, type: 2}
+    Replacement: {fileID: 2100000, guid: 78d1f76477a637c428368360d8ebd044, type: 2}
+  Timber: {fileID: 2100000, guid: e2bc456065a6be840970fd5ac2ed6bd3, type: 2}
+  Stone: {fileID: 2100000, guid: 9273094d9d420a944b729cb5f0161694, type: 2}
+  Grass: {fileID: 2100000, guid: 3e81b701a123e464280700b3d6b8527b, type: 2}
+  Dirt: {fileID: 0}
+  SettlementTerrain: {fileID: 15600000, guid: 6ded9874e1d07914eb373e4bcd298e46, type: 2}
+  RusticContainer: {fileID: 8838893872737439487, guid: 18f3944a9d57f204480f7f0517a50661, type: 3}

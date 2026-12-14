@@ -18,6 +18,9 @@ namespace Aethernia
             if(Source==null||Target==null)return;
             if(previous!=Source.text){previous=Source.text;Target.text=previous;}
             Source.enabled=false;Target.extraPadding=true;Target.color=Source.color;Target.fontSize=Mathf.Max(MinimumSize,Source.fontSize);
+            Target.enableAutoSizing=Source.resizeTextForBestFit;
+            if(Source.resizeTextForBestFit)
+            {Target.fontSizeMin=Mathf.Min(MinimumSize,Source.resizeTextMinSize);Target.fontSizeMax=Mathf.Max(Target.fontSizeMin,Source.resizeTextMaxSize);Target.textWrappingMode=TextWrappingModes.NoWrap;Target.overflowMode=TextOverflowModes.Ellipsis;}
             Target.fontStyle=Source.fontStyle==FontStyle.Bold?FontStyles.Bold:FontStyles.Normal;
             Target.alignment=Source.alignment==TextAnchor.MiddleCenter?TextAlignmentOptions.Midline:Source.alignment==TextAnchor.MiddleLeft?TextAlignmentOptions.MidlineLeft:TextAlignmentOptions.TopLeft;
         }

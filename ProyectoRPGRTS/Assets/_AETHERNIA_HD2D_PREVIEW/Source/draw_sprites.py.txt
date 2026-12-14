@@ -1,0 +1,82 @@
+# Copy to a .py file and pass the destination Art directory as argument. Pillow only.
+from pathlib import Path
+from sys import argv
+from PIL import Image, ImageDraw
+
+out = Path(argv[1])
+out.mkdir(parents=True, exist_ok=True)
+ink = "#201e24"
+
+def sprite(name, back=False, step=0, villager=False):
+    im = Image.new("RGBA", (44, 54))
+    d = ImageDraw.Draw(im)
+    def p(points, fill, edge=None):
+        d.polygon(list(zip(points[::2], points[1::2])), fill=fill, outline=edge)
+    def line(points, fill):
+        d.line(list(zip(points[::2], points[1::2])), fill=fill)
+    def rect(x1,y1,x2,y2,c):
+        d.rectangle((x1,y1,x2,y2),fill=c)
+
+    y = 1 if step in (1,3) else 0
+    left = [0,-2,-1,1,2][step]
+    right = [0,2,1,-2,-1][step]
+    cloak = "#36594b" if villager else "#742f35"
+    cloak_high = "#6f8b59" if villager else "#ad5143"
+    steel = "#667985"
+    gleam = "#a6b5ab"
+    brass = "#d4a66a"
+    leather = "#63423c"
+    # Cape and the back arm first; asymmetric silhouettes read even at native size.
+    p([16,16+y,26,15+y,32,22+y,30+left,36,32+left,43,23,40,15+left,43,12,32], cloak,ink)
+    p([16,19+y,20,18+y,18,34,16+left,40,13+left,39,15,29], cloak_high)
+    if not villager:
+        p([31,33,35,34,32,48,29,50,29,44], "#b6c1b9", ink)
+        line([32,37,30,46], "#74867f")
+        p([30,33,36,35,37,33,31,31],brass,ink)
+    # Separate legs, trousers, boots and soles.
+    for x, delta, shade in [(17,left,"#424349"),(23,right,"#53575a")]:
+        p([x-2,33,x+5,34,x+4+delta,44,x+3+delta,48,x-1+delta,49,x-3+delta,44],shade,ink)
+        end = 50 - (1 if delta < 0 else 0)
+        p([x-2+delta,44,x+4+delta,44,x+3+delta,end-2,x+6+delta,end-1,x+6+delta,end+1,x-3+delta,end+1],leather,ink)
+        line([x-1+delta,46,x+2+delta,46], "#a17658")
+    p([16,17+y,25,16+y,30,23+y,27,32+y,29,36,24,39,17,38,14,35,16,29+y,13,23+y],
+      "#80664c" if villager else steel,ink)
+    p([17,20+y,25,19+y,27,23+y,24,29+y,17,27+y],
+      cloak_high if villager else gleam)
+    line([17,27+y,22,28+y,26,27+y],cloak if villager else "#d0cfb0")
+    if not villager:
+        line([19,24+y,22,25+y,26,24+y],"#657583")
+        line([17,30+y,22,31+y,27,30+y],"#383d49")
+    p([15,31+y,26,31+y,28,34+y,16,35+y], leather, ink)
+    rect(20,32+y,22,33+y,brass)
+    # Head, face or hair, and rim lighting.
+    p([17,5+y,23,4+y,26,6+y,27,11+y,25,16+y,22,17+y,18,15+y,16,11+y],
+      "#a2644d" if villager else "#bd8460",ink)
+    if back or villager:
+        p([17,7+y,19,5+y,24,5+y,26,8+y,25,14+y,22,14+y,18,12+y],
+          "#5e4237" if villager else "#3c3634")
+    if not back:
+        p([19,9+y,24,8+y,25,11+y,24,14+y,21,15+y,19,13+y],"#e0ab77")
+        rect(23,10+y,24,10+y,"#3b2931")
+        line([22,14+y,24,13+y],"#825140")
+    if villager:
+        p([14,8+y,16,5+y,18,3+y,24,3+y,27,6+y,29,9+y,24,8+y,20,8+y],cloak_high,ink)
+        if not back: line([15,10+y,22,8+y,28,9+y],brass)
+        line([25,16+y,20,21+y,16,29+y], "#bc925e")
+        p([25,29,30,29,31,35,26,37,24,34], "#ae8054",ink)
+    else:
+        p([13,19+y,17,17+y,20,19+y,19,23+y,12,24+y,10,22+y],steel,ink)
+        line([12,21+y,16,18+y,18,20+y],gleam)
+        # Off-hand heater shield, wrapped in iron and with an umber field.
+        offset = right if back else left
+        p([7+offset,23+y,13+offset,22+y,17+offset,25+y,16+offset,34+y,12+offset,40+y,8+offset,37+y,6+offset,30+y], "#b6af90",ink)
+        p([8+offset,25+y,13+offset,24+y,15+offset,26+y,14+offset,33+y,12+offset,37+y,9+offset,35+y,8+offset,30+y], "#755441")
+        line([12+offset,26+y,12+offset,35+y],"#d8ac68")
+        line([9+offset,29+y,14+offset,29+y],"#bc935b")
+    im.save(out / (name + ".png"))
+
+for facing in ("Front","Back"):
+    for frame in range(5):
+        sprite(f"Warrior_{facing}_{frame}", facing=="Back", frame)
+sprite("Ranger_0",villager=True)
+sprite("Ranger_1",step=2,villager=True)

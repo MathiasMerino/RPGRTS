@@ -1,0 +1,26 @@
+from pathlib import Path
+root=Path(r'C:\Users\Mathy\Desktop\PROYECTO GAME');assert Path.cwd()==root
+r=root/'ProyectoRPGRTS/Assets/03_Scripts/Runtime'
+p=r/'Kingdom/KingdomPanel.Contextual.cs';s=p.read_text(encoding='utf-8')
+s=s.replace('private int recruitmentPage;','private int recruitmentPage;private readonly bool[] contextUsed=new bool[6];')
+s=s.replace('var b=contextButtons[at];b.gameObject.SetActive(true);','contextUsed[at]=true;var b=contextButtons[at];if(!b.gameObject.activeSelf)b.gameObject.SetActive(true);')
+s=s.replace('foreach(var button in contextButtons)button.gameObject.SetActive(false);contextControls.Clear();','Array.Clear(contextUsed,0,contextUsed.Length);contextControls.Clear();')
+s=s.replace('Draw();});return;','Draw();});HideUnusedContextActions();return;')
+s=s.replace('ContextAction(5,"administration","Resumen del reino",Open);return;','ContextAction(5,"administration","Resumen del reino",Open);HideUnusedContextActions();return;')
+s=s.replace('        private void DrawStrategicSummary()','        private void HideUnusedContextActions(){for(int i=0;i<contextUsed.Length;i++)if(!contextUsed[i])contextButtons[i].gameObject.SetActive(false);}\n        private void DrawStrategicSummary()')
+s=s.replace('b.Level==1);\n        }','b.Level==1);\n            HideUnusedContextActions();\n        }')
+# The warehouse branch has a back action at index3; its return must also hide unused buttons.
+s=s.replace('ContextAction(3,"back","Atrás",()=>{page=0;Draw();});return;','ContextAction(3,"back","Atrás",()=>{page=0;Draw();});HideUnusedContextActions();return;')
+p.write_text(s,encoding='utf-8')
+p=r/'Kingdom/KingdomPanel.Management08.cs';s=p.read_text(encoding='utf-8')
+s=s.replace('public void ShowRecruitment(){page=1;if(ContextualEnabled&&!ContextualOpen){var index=State.Buildings.FindIndex(b=>b.Id=="barracks");if(index>=0)OpenBuildingContext(index);}Draw();}','public void ShowRecruitment(){if(ContextualEnabled&&!ContextualOpen){var index=State.Buildings.FindIndex(b=>b.Id=="barracks");if(index>=0)OpenBuildingContext(index);}page=1;Draw();}')
+s=s.replace('public void ShowEconomy(){page=2;if(ContextualEnabled&&!ContextualOpen){var index=State.Buildings.FindIndex(b=>b.Id=="warehouse");if(index>=0)OpenBuildingContext(index);}Draw();}','public void ShowEconomy(){if(ContextualEnabled&&!ContextualOpen){var index=State.Buildings.FindIndex(b=>b.Id=="warehouse");if(index>=0)OpenBuildingContext(index);}page=2;Draw();}')
+p.write_text(s,encoding='utf-8')
+p=r/'UI/ProductionResourceView.cs';s=p.read_text(encoding='utf-8')
+s=s.replace('430,0,392,58','430,0,520,58').replace('new TMP_Text[3]','new TMP_Text[5]')
+s=s.replace('new[]{"gold","wood","ration"}','new[]{"gold","wood","ration","population","military"}').replace('new[]{"ORO","MADERA","ALIMENTO"}','new[]{"ORO","MADERA","ALIMENTO","POBLACIÓN","EJÉRCITO"}')
+s=s.replace('i<3;i++){float x=i*130;','i<5;i++){float x=i*104;').replace('ProductionUiSkin.Item(ids[i])','i==3?ProductionUiSkin.Head("human","warrior"):i==4?ProductionUiSkin.Item("guard"):ProductionUiSkin.Item(ids[i])')
+s=s.replace('x,9,32','x,11,28').replace('x+38,2,88,29,21','x+32,4,70,27,19').replace('x+38,32,88,17,11','x+2,33,100,17,10')
+s=s.replace('values[2].text=s.Food.ToString();','values[2].text=s.Food.ToString();var rules=Flow.Session.Settlement;values[3].text=SettlementOperations.Population(s,rules)+"/"+SettlementOperations.PopulationCapacity(s,rules);values[4].text=s.Army.Count+"/"+KingdomEvolutionOps.MilitaryLimit(s,rules);')
+p.write_text(s,encoding='utf-8')
+print('Stable contextual controls; 5-resource header; service routing')

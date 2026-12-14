@@ -1,3 +1,4 @@
+using UnityEngine.InputSystem;
 using System;
 using UnityEngine;
 using UnityEngine.Events;
@@ -36,7 +37,7 @@ namespace Aethernia
         private PrototypeMode lastMode;
         private bool layoutApplied;
         private bool refreshing,refreshPending;
-        private UnityEngine.InputSystem.InputAction closeAction;
+        private UnityEngine.InputSystem.InputAction closeAction, shortcutAction;
         public ExplorationPage ActivePage { get; private set; }
         public void ConfigureReference(ClassReferenceCard card) { classReference=card; }
         public void Configure(GameSession game, PrototypeDirector control, Text resources, Text info, HudBinding[] actions, InputField input)
@@ -63,7 +64,7 @@ namespace Aethernia
             if (id == "page-overview") SelectPage(ExplorationPage.Overview);
             else if (id == "page-character") SelectPage(ExplorationPage.Character);
             else if (id == "page-inventory") SelectPage(ExplorationPage.Inventory);
-            else if (id == "page-session") SelectPage(ExplorationPage.Session);
+            else if (id == "page-session"){var flow=director.GetComponent<DemoFlow>();if(flow!=null&&flow.Front.Refinement11)flow.Front.ShowPause();else SelectPage(ExplorationPage.Session);}
             else director.Execute(id.StartsWith("mode-") ? id.Substring(5) : id);
         }
         private void OnEnable()
@@ -73,6 +74,10 @@ namespace Aethernia
             {
                 closeAction=new UnityEngine.InputSystem.InputAction("CloseWindows",UnityEngine.InputSystem.InputActionType.Button,"<Keyboard>/escape");
                 closeAction.performed+=ClosePerformed;closeAction.Enable();
+                shortcutAction = new UnityEngine.InputSystem.InputAction("WorldShortcuts", UnityEngine.InputSystem.InputActionType.PassThrough);
+                foreach (var key in new[] { "i", "c", "j", "b" }) shortcutAction.AddBinding("<Keyboard>/" + key);
+                shortcutAction.performed += ShortcutPerformed;
+                shortcutAction.Enable();
             }
             session.Changed += Refresh;
             foreach (var binding in bindings)
@@ -94,6 +99,7 @@ namespace Aethernia
         }
         private void OnDisable()
         {
+            shortcutAction?.Dispose(); shortcutAction = null;
             if(closeAction!=null){closeAction.performed-=ClosePerformed;closeAction.Dispose();closeAction=null;}
             if (session == null) return;
             session.Changed -= Refresh;
@@ -104,7 +110,33 @@ namespace Aethernia
         {
             if (refreshPending || Time.unscaledTime > refreshAt) { refreshPending=false;refreshAt = Time.unscaledTime + 0.5f; Refresh(); }
         }
-        private void ClosePerformed(UnityEngine.InputSystem.InputAction.CallbackContext context) { ClosePanels(); }
+        private void ShortcutPerformed(UnityEngine.InputSystem.InputAction.CallbackContext context)
+        {
+            if (context.ReadValue<float>() < .5f || session.Paused || session.WorldUiOpen || UiInputGuard.IsTyping) return;
+            if (context.control.name == "b")
+            {
+                if (session.Mode == PrototypeMode.Construction) director.Execute("explore");
+                else if (session.Mode == PrototypeMode.Exploration)
+                {
+                    ClosePanels();
+                    director.Execute("construct");
+                }
+                return;
+            }
+            if (session.Mode != PrototypeMode.Exploration) return;
+            var id = context.control.name switch { "i" => "page-inventory", "c" => "page-character", _ => "page-overview" };
+            Dispatch(id);
+        }
+
+        private void ClosePerformed(UnityEngine.InputSystem.InputAction.CallbackContext context)
+        {
+            if(UiEscapeRouter.Active!=null){UiEscapeRouter.Active.Handle();return;}
+            var flow=director.GetComponent<DemoFlow>();
+            if(flow==null||!flow.Front.Refinement11){ClosePanels();return;}
+            if(compactView.WindowOpen||compactView.HelpOpen){ClosePanels();return;}
+            if(session.WorldUiOpen||session.Mode==PrototypeMode.Construction||session.Mode==PrototypeMode.TurnCombat)return;
+            if(flow.IsPlaying&&!session.Paused&&!UiInputGuard.IsTyping)flow.Front.ShowPause();
+        }
         private void Refresh()
         {
             if(!isActiveAndEnabled)return;
@@ -141,7 +173,7 @@ namespace Aethernia
             if (exploring && ActivePage == ExplorationPage.Session)
                 detail.text = Heading("PARTIDA") + "\nGuardado manual.\nF5: guardar · F9: cargar\nPersonaje, equipo, mundo y reloj.\nDisponible fuera de combate.";
             if (session.Mode == PrototypeMode.Construction)
-                detail.text = Heading("CONSTRUCCIÓN") + "\nTaller: 10 oro + 5 madera\nHuella: 3 × 3 metros\nClic der.: colocar en suelo libre.\n10 s: 1 alimento → 1 madera.";
+                detail.text = Heading("CONSTRUCCIÓN") + "\nTaller: 10 oro + 5 madera\nHuella: 3 × 3 metros\nClic izq.: colocar en suelo libre. Esc: cancelar.\n10 s: 1 alimento → 1 madera.";
             if (session.Mode == PrototypeMode.TurnCombat && director.Encounter.Battle != null)
                 detail.text = Heading("COMBATE RPG") + "\nIniciativa: " + director.Encounter.Battle.HeroInitiative + " / " + director.Encounter.Battle.EnemyInitiative + "\nObjetivo: rival · Salud " + director.Encounter.Battle.EnemyHealth + "\nMovimiento: " + director.Encounter.Battle.MovementRemaining.ToString("0.0") + " m\nAcción: " + (director.Encounter.Battle.Finished ? "encuentro finalizado" : director.Encounter.Battle.ActionAvailable ? "disponible" : "usada");
             if (session.Mode == PrototypeMode.Rts) detail.text = Heading("GUERRA RTS") + "\nAliados: " + director.Rts.Allies + " · Rivales: " + director.Rts.Enemies + "\nClic izquierdo: selección\nClic derecho: orden de grupo\nAtaque automático cercano.";
@@ -220,6 +252,7 @@ namespace Aethernia
                     if(session.WorldUiOpen)visible=false;
                 }
                 if(session.Rules.UxExperience&&(id=="mode-combat"||id=="mode-rts"||id=="escalate"||id=="charge"))visible=false;
+                if(id=="mode-construct" && session.SettlementTravel?.InTerritory==false)visible=false;
                 if(session.Rules.UxExperience&&id=="mode-construct"&&session.State.Demo!=null&&session.State.Demo.UxRevision==1&&session.State.Demo.Chapter<DemoChapter.Settlement)visible=false;
                 b.Button.gameObject.SetActive(visible);b.Button.interactable=ready;
             }
@@ -235,14 +268,14 @@ namespace Aethernia
         }
         private static string UxHelp(PrototypeMode mode)
         {
-            if(mode==PrototypeMode.Exploration)return "EXPLORACIÓN\nWASD: caminar\nClic derecho: destino\nE: interacción cercana\nRueda: zoom\nFlechas / botón medio: cámara\nP: pausa · F5: guardar\nX / Escape: cerrar ventanas";
+            if(mode==PrototypeMode.Exploration)return "EXPLORACIÓN\nWASD: caminar\nClic derecho: destino\nE: interacción cercana\nI: inventario · C: personaje · J: registro\nB: construir en tu territorio\nRueda: zoom\nFlechas / botón medio: cámara\nP: pausa · F5: guardar\nX / Escape: cerrar ventanas";
             if(mode==PrototypeMode.Rts)return "PATRULLA Y RTS\nClic: seleccionar aliado\nShift / arrastre: varios\nClic derecho: mover o atacar\nPreparación: sin daño\nSigue los dos hitos\nHéroe: Guardia / Recuperar\nWASD / rueda: cámara";
             return Help(mode);
         }
         private static string Help(PrototypeMode mode)
         {
             if (mode == PrototypeMode.TurnCombat) return "COMBATE RPG\nClic der.: mover (hasta 4 m)\nEspera hasta llegar.\nAtaca con línea libre.\nUna acción por turno.\nFin de turno: actúa el rival.\nWASD / rueda: cámara";
-            if (mode == PrototypeMode.Construction) return "CONSTRUCCIÓN\nTaller: 10 oro / 5 madera\nHuella: 3 × 3 metros\nClic der.: colocar\nSuelo libre, sin solapes.\n10 s: alimento → madera\nExplorar: salir de construcción";
+            if (mode == PrototypeMode.Construction) return "CONSTRUCCIÓN\nTaller: 10 oro / 5 madera\nHuella: 3 × 3 metros\nClic izq.: colocar. Esc: cancelar.\nSuelo libre, sin solapes.\n10 s: alimento → madera\nExplorar: salir de construcción";
             if (mode == PrototypeMode.Rts) return "GUERRA RTS\nClic izq.: elegir aliado\nTodo el grupo: seleccionar\nClic der.: ordenar\nAvanzar: orden de grupo\nAtaque automático cercano\nExplorar al terminar";
             return "EXPLORACIÓN\nClic izq.: seleccionar\nClic der.: caminar\nE: activar objeto cercano\nWASD / flechas: cámara\nRueda: zoom\nPortal gris: mazmorra\nCofre: equipo inicial";
         }

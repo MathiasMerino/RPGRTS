@@ -73,6 +73,18 @@ namespace Aethernia.Editor.Characters
         private static Transform Socket(string name, Transform parent, Vector3 position, Quaternion rotation)
         { var socket = new GameObject(name).transform; socket.SetParent(parent, false); socket.SetPositionAndRotation(position, rotation); return socket; }
 
+        internal static Transform HandFrame(Animator animator, bool right, out Vector3 fingers, out Vector3 palm, out Vector3 thumbSide)
+        {
+            var hand = animator.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            var middle = animator.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
+            var thumb = animator.GetBoneTransform(right ? HumanBodyBones.RightThumbProximal : HumanBodyBones.LeftThumbProximal);
+            fingers = (middle.position - hand.position).normalized;
+            var thumbVector = thumb.position - hand.position;
+            thumbSide = (thumbVector - fingers * Vector3.Dot(thumbVector, fingers)).normalized;
+            palm = Vector3.Cross(fingers, thumbSide) * (right ? 1f : -1f);
+            return hand;
+        }
+
         // Prefab visual privado: cuerpo Tripo + sockets + espada del inventario + escudo original. Sin fisicas ni logica de juego.
         public static void BuildPrefab()
         {
@@ -90,14 +102,9 @@ namespace Aethernia.Editor.Characters
                 Transform Bone(HumanBodyBones bone) => animator.GetBoneTransform(bone);
                 Vector3 forward = root.transform.forward, up = Vector3.up;
                 // Mano derecha: empunadura en la palma, hoja hacia el lado del pulgar.
-                Transform Hand(HumanBodyBones handBone, HumanBodyBones middle, HumanBodyBones thumb, float side, out Vector3 fingers, out Vector3 palm, out Vector3 thumbSide)
-                {
-                    var hand = Bone(handBone); fingers = (Bone(middle).position - hand.position).normalized;
-                    var t = Bone(thumb).position - hand.position; thumbSide = (t - fingers * Vector3.Dot(t, fingers)).normalized; palm = Vector3.Cross(fingers, thumbSide) * side; return hand;
-                }
-                var rightHand = Hand(HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightThumbProximal, 1, out var rf, out var rp, out var rt);
+                var rightHand = HandFrame(animator, true, out var rf, out var rp, out var rt);
                 var right = Socket("Socket_RightHand", rightHand, rightHand.position + rf * .085f + rp * .03f, Quaternion.LookRotation(rt, rf));
-                var leftHand = Hand(HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftThumbProximal, -1, out var lf, out var lp, out var lt);
+                var leftHand = HandFrame(animator, false, out _, out var lp, out _);
                 var forearm = Bone(HumanBodyBones.LeftLowerArm); var along = (leftHand.position - forearm.position).normalized;
                 var left = Socket("Socket_LeftHand", forearm, Vector3.Lerp(forearm.position, leftHand.position, .7f) - lp * .075f, Quaternion.LookRotation(along, -lp));
                 var chest = Bone(HumanBodyBones.UpperChest) ?? Bone(HumanBodyBones.Chest);
@@ -115,6 +122,7 @@ namespace Aethernia.Editor.Characters
                 var wood = EquipmentMaterial("ShieldWood", new Color(.33f, .21f, .12f), 0, .25f); var iron = EquipmentMaterial("ShieldIron", new Color(.42f, .43f, .45f), .9f, .55f);
                 var paint = EquipmentMaterial("ShieldPaint", new Color(.12f, .16f, .27f), 0, .3f);
                 var shield = new GameObject("RoundShield").transform; shield.SetParent(left, false);
+                SetShieldFit(shield);
                 Piece(shield, PrimitiveType.Cylinder, "Rim", new Vector3(0, .012f, 0), new Vector3(.60f, .014f, .60f), iron);
                 Piece(shield, PrimitiveType.Cylinder, "Planks", new Vector3(0, .016f, 0), new Vector3(.56f, .016f, .56f), wood);
                 Piece(shield, PrimitiveType.Cylinder, "Field", new Vector3(0, .02f, 0), new Vector3(.44f, .0165f, .44f), paint);
@@ -133,8 +141,32 @@ namespace Aethernia.Editor.Characters
             finally { Object.DestroyImmediate(root); }
         }
 
+        private static void SetShieldFit(Transform shield)
+        {
+            shield.localPosition = new Vector3(0, .026f, 0);
+            shield.localScale = new Vector3(.90f, 1, .90f);
+        }
+
+        // Adjust only the existing equipment mount; preserve the source model, GUID and bindings.
+        public static void RefineForearmShield()
+        {
+            var root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                var animator = root.GetComponentInChildren<Animator>(true);
+                var forearm = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.LeftLowerArm) : null;
+                var shield = forearm != null ? forearm.Find("Socket_LeftHand/RoundShield") : null;
+                if (shield == null) throw new InvalidOperationException("P2_FAIL existing forearm shield not found");
+                SetShieldFit(shield);
+                if (PrefabUtility.SaveAsPrefabAsset(root, PrefabPath) == null)
+                    throw new InvalidOperationException("P2_FAIL could not save the forearm shield fit");
+                Debug.Log("P2_SHIELD adjusted existing forearm mount (0.54 m)");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         public static void AuthorAll() { WarriorAnimationAuthor.Author(); BuildPrefab(); WarriorAnimationAuthor.CaptureClips(); }
-        private static void ConfigureTexture(string path, bool srgb, bool normal, int size)
+        internal static void ConfigureTexture(string path, bool srgb, bool normal, int size)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) throw new InvalidOperationException("P2_FAIL missing texture " + path);
@@ -145,52 +177,42 @@ namespace Aethernia.Editor.Characters
         }
 
         // URP Lit: metal en R, suavidad (1-rugosidad) en A.
-        private static void BuildMask()
+        internal static void BuildMask(string root = Root, string maskPath = MaskPath)
         {
-            if (File.Exists(MaskPath)) return;
+            if (File.Exists(maskPath)) return;
             var metal = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
             var rough = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
             try
             {
-                metal.LoadImage(File.ReadAllBytes(Root + "/Textures/Metallic.jpg"));
-                rough.LoadImage(File.ReadAllBytes(Root + "/Textures/Roughness.jpg"));
+                metal.LoadImage(File.ReadAllBytes(root + "/Textures/Metallic.jpg"));
+                rough.LoadImage(File.ReadAllBytes(root + "/Textures/Roughness.jpg"));
                 if (metal.width != rough.width || metal.height != rough.height) throw new InvalidOperationException("P2_FAIL mask sizes differ");
                 var m = metal.GetPixels32(); var r = rough.GetPixels32(); var o = new Color32[m.Length];
                 for (var i = 0; i < m.Length; i++) o[i] = new Color32(m[i].r, m[i].r, m[i].r, (byte)(255 - r[i].r));
                 var mask = new Texture2D(metal.width, metal.height, TextureFormat.RGBA32, false, true);
-                mask.SetPixels32(o); mask.Apply(); File.WriteAllBytes(MaskPath, mask.EncodeToPNG()); Object.DestroyImmediate(mask);
+                mask.SetPixels32(o); mask.Apply(); File.WriteAllBytes(maskPath, mask.EncodeToPNG()); Object.DestroyImmediate(mask);
             }
             finally { Object.DestroyImmediate(metal); Object.DestroyImmediate(rough); }
-            AssetDatabase.ImportAsset(MaskPath);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(MaskPath);
+            AssetDatabase.ImportAsset(maskPath);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(maskPath);
             importer.sRGBTexture = false; importer.alphaSource = TextureImporterAlphaSource.FromInput; importer.alphaIsTransparency = false;
             importer.maxTextureSize = 2048; importer.textureCompression = TextureImporterCompression.CompressedHQ; importer.SaveAndReimport();
         }
 
-        private static Material BuildMaterial()
+        internal static Material BuildMaterial(string root = Root, string materialPath = MaterialPath, string maskPath = MaskPath)
         {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
-            if (material == null) { material = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(material, MaterialPath); }
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/BaseColor.jpg"));
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null) { material = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(material, materialPath); }
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(root + "/Textures/BaseColor.jpg"));
             material.SetColor("_BaseColor", Color.white);
-            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/Normal.jpg"));
+            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(root + "/Textures/Normal.jpg"));
             material.SetFloat("_BumpScale", 1f); material.EnableKeyword("_NORMALMAP");
-            material.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(MaskPath));
+            material.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath));
             material.EnableKeyword("_METALLICSPECGLOSSMAP"); material.SetFloat("_Smoothness", .85f); material.SetFloat("_Metallic", 1f);
             material.enableInstancing = true; EditorUtility.SetDirty(material); return material;
         }
 
-        public static Bounds WorldBounds(GameObject instance)
-        {
-            var first = true; var bounds = new Bounds();
-            foreach (var s in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                var baked = new Mesh(); s.BakeMesh(baked, true); var matrix = s.transform.localToWorldMatrix;
-                foreach (var v in baked.vertices) { var p = matrix.MultiplyPoint3x4(v); if (first) { bounds = new Bounds(p, Vector3.zero); first = false; } else bounds.Encapsulate(p); }
-                Object.DestroyImmediate(baked);
-            }
-            return bounds;
-        }
+        public static Bounds WorldBounds(GameObject instance) => HumanoidImportPipeline.MeasureSkinnedBounds(instance);
 
         private static float MeasureHeight()
         {

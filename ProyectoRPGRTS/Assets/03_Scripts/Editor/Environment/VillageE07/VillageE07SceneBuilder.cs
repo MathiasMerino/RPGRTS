@@ -17,7 +17,7 @@ namespace Aethernia.Editor.Environment
 {
     public static class VillageE07SceneBuilder
     {
-        public const string ScenePath="Assets/01_Scenes/AetherniaVillageDemo.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaVillageDemo.unity";
         public const string RootName="E07 Medieval Village";
         private static Camera camera;
         private static Transform hero;

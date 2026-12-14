@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace Aethernia
@@ -6,10 +7,10 @@ namespace Aethernia
     {
         private float start,duration;
         private Vector3 origin,destination;
-        private TextMesh label;
+        private TMP_Text label;
         private Transform view;
         private bool travel;
-        public void Configure(float life,TextMesh text=null,Transform camera=null)
+        public void Configure(float life,TMP_Text text=null,Transform camera=null)
         {start=Time.time;duration=life;origin=transform.position;label=text;view=camera;}
         public void Projectile(Vector3 target,float life)
         {Configure(life);destination=target;travel=true;}

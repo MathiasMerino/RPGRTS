@@ -14,7 +14,7 @@ namespace Aethernia.Editor
 {
     public static class ProductionVillageBuilder
     {
-        public const string ScenePath="Assets/01_Scenes/AetherniaVillageDemo.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaVillageDemo.unity";
         public const string Prefabs="Assets/02_Prefabs/Quests";
         private static MedievalUiTheme theme;
         public static void Create()

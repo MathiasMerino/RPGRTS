@@ -1,0 +1,8 @@
+using System;using System.Linq;using UnityEngine;using UnityEditor;using UnityEditor.Animations;using Aethernia;using Aethernia.Editor.Characters;using Object=UnityEngine.Object;
+public static class MasterV8Gait{
+ public static object Run(){if(Application.isPlaying)throw new Exception("Edit only");float scale;using(var rig=new HumanoidPoseRig(AssetDatabase.LoadAssetAtPath<GameObject>(TripoWarriorPipeline.FbxPath))){scale=rig.Animator.humanScale;}if(scale<.1f)throw new Exception("Invalid author Avatar scale");
+ var paths=new[]{"Assets/LocalOnly/Tripo/MasterV8/OrcWarrior/Animation/OrcWarrior.asset","Assets/LocalOnly/Tripo/MasterV8/SharedAnimations/mage.asset","Assets/LocalOnly/Tripo/MasterV8/SharedAnimations/monk.asset"};
+ foreach(var path in paths){var p=AssetDatabase.LoadAssetAtPath<HumanoidAnimationProfile>(path);p.RetargetStride=true;p.UseGaitRate=true;p.ReferenceHumanScale=scale;p.WalkReferenceSpeed=WarriorAnimationAuthor.WalkSpeed;p.RunReferenceSpeed=WarriorAnimationAuthor.RunSpeed;p.RunSpeed=p.RunReferenceSpeed;
+ var c=(AnimatorController)p.Controller;var state=c.layers[0].stateMachine.states.Select(s=>s.state).Single(s=>s.name=="Locomotion");state.speedParameter="GaitRate";state.speedParameterActive=true;EditorUtility.SetDirty(c);EditorUtility.SetDirty(p);}
+ AssetDatabase.SaveAssets();return new{profiles=paths.Length,referenceHumanScale=scale,nativeMoveSpeedChanged=false};
+ }}

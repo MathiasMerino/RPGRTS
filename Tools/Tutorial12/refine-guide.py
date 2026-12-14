@@ -1,0 +1,20 @@
+from pathlib import Path
+import subprocess
+b=Path('ProyectoRPGRTS/Assets/03_Scripts/Runtime')
+paths=['CampaignMasterV8/CampaignGuidance.cs','Demo/GuidedIntroduction.cs','Tutorial12/TutorialLessons.cs','World/PrototypeDirector.cs']
+subprocess.run(['python','Tools/aeth-local.py','backup',*[str(b/p) for p in paths]],check=True)
+p=b/'Chapter01/Chapter01CampActors.cs';s=p.read_text(encoding='utf-8-sig').replace('ProductionAutomation.Paused(s,b)','ProductionAutomation.Paused(state,b)');p.write_text(s,encoding='utf-8')
+p=b/paths[0];s=p.read_text(encoding='utf-8-sig').replace('return $"SOMBRAS SOBRE EL REINO\\nProduce','return ProductionAutomation.Enabled(s)?"SOMBRAS SOBRE EL REINO\\nGranja o Taller con trabajadores, 3 guardias y 5 madera/3 alimento para el enlace.":$"SOMBRAS SOBRE EL REINO\\nProduce');p.write_text(s,encoding='utf-8')
+p=b/paths[1];s=p.read_text(encoding='utf-8-sig');s=s.replace('bool replay,chapterOneAtStart;','bool replay,chapterOneAtStart,gridRequested;')
+s=s.replace('if(observed==null||observed!=flow.Session.State||','if(signal=="grid-request"){gridRequested=true;combatWalked=0;return;}\n            if(observed==null||observed!=flow.Session.State||')
+s=s.replace('!TutorialLessons.ChapterOne(flow)&&!(signal=="chapter-end"&&chapterOneAtStart)','!TutorialLessons.ChapterOne(flow)&&!chapterOneAtStart')
+s=s.replace('Mode<2&&TutorialLessons.ChapterOne(flow)','Mode<2&&(TutorialLessons.ChapterOne(flow)||chapterOneAtStart)')
+s=s.replace('if(combatWalked>=.5f)ObserveAction("combat-move");','if(gridRequested&&combatWalked>=.5f){ObserveAction("combat-move");gridRequested=false;}')
+s=s.replace('buildings=s.Buildings.Count;','buildings=s.Buildings.Count;\n            if(s.Army.Count>recruits)ObserveAction("recruit");recruits=s.Army.Count;')
+s=s.replace('if(flow.Director.Rts.Active&&flow.Director.Rts.SelectedAllies>=2)','if(s.Facts.Contains("ch01:formation"))ObserveAction("rts-order");\n            if(flow.Director.Rts.Active&&flow.Director.Rts.SelectedAllies>=2)')
+s=s.replace('if(sample.Kind=="command"&&sample.Selected)ObserveAction("rts-order");','')
+s=s.replace('if(r.Kind==CombatActionKind.Guard)ObserveAction("guard");','if(r.Kind==CombatActionKind.Guard)ObserveAction("guard");if(r.Healing>0)ObserveAction("recover");')
+p.write_text(s,encoding='utf-8')
+p=b/paths[2];s=p.read_text(encoding='utf-8-sig');s=s.replace('new("guard",','new("recover","RECUPERACIÓN TÁCTICA","Con heridas y una acción disponible, usa Recuperar. Consulta el resultado real de curación.","recover","recover",LessonContext.Combat),\n            new("guard",');s=s.replace('new("workers",','new("recruit","ENTRENA TU GUARNICIÓN","Selecciona el Cuartel y encarga un soldado. Su entrenamiento consume los recursos indicados y una plaza de población.","recruit","recruit",LessonContext.Building,f=>Land(f)&&f.Session.State.Buildings.Any(b=>b.Id=="barracks")),\n            new("workers",');p.write_text(s,encoding='utf-8')
+p=b/paths[3];s=p.read_text(encoding='utf-8-sig').replace('if (session.Mode == PrototypeMode.TurnCombat) return primary ? encounter.TrySelect(collider) : encounter.Move(point);','if (session.Mode == PrototypeMode.TurnCombat){bool accepted=primary?encounter.TrySelect(collider):encounter.Move(point);if(accepted&&!primary)session.NotifyLearning("grid-request");return accepted;}');p.write_text(s,encoding='utf-8')
+print('Applied guide event fixes and campaign copy')

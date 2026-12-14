@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "checks": [
+    "actual small payload per-user installation",
+    "new directory normalization",
+    "shortcut target and working directory",
+    "quoted uninstall registration",
+    "actual uninstall",
+    "preserved user file",
+    "rejection of unrelated nonempty directory"
+  ],
+  "rejectedFullBuildSHA256": "308b0ce977796a33211244a3536cf8967a7f25a42d35f151a23792b276776f9a",
+  "reason": "First NSIS path helper rejected nonexistent directories; replaced with Win32 canonicalization before checking existing content."
+}

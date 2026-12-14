@@ -1,0 +1,10 @@
+using System;using System.IO;using System.Linq;using System.Collections.Generic;using UnityEngine;using UnityEditor;using Aethernia;
+public static class MasterV8UpgradeExisting{
+ public static object Run(){if(Application.isPlaying)throw new Exception("Edit only");var cat=AssetDatabase.LoadAssetAtPath<CharacterVisualCatalog>("Assets/LocalOnly/Tripo/PresentationFix27/ClassVisualsClean.asset");var rows=new List<object>();
+ foreach(var race in new[]{"human","elf"})foreach(var cls in new[]{"warrior","mage","monk"}){if(race=="human"&&cls=="mage")continue;var name=race.ToUpperInvariant()+"_"+char.ToUpper(cls[0])+cls.Substring(1);var dir="Assets/LocalOnly/Tripo/MasterV8/Characters/"+name;var dest=dir+"/"+name+"_Playable.prefab";if(File.Exists(dest))continue;
+ var original=cat.Find(cls,race);Directory.CreateDirectory(dir);AssetDatabase.Refresh();var root=PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(original));try{root.name=name+"_Playable";var d=root.GetComponent<HumanoidAnimationDriver>();var profile=AssetDatabase.LoadAssetAtPath<HumanoidAnimationProfile>(cls=="warrior"?"Assets/LocalOnly/Tripo/MasterV8/OrcWarrior/Animation/OrcWarrior.asset":"Assets/LocalOnly/Tripo/MasterV8/SharedAnimations/"+cls+".asset");d.Configure(d.Rig,profile);
+ var id=root.GetComponent<RacialVisualIdentity>()??root.AddComponent<RacialVisualIdentity>();id.RaceId=race;id.ClassId=cls;id.HeightMeters=race=="human"?1.8f:1.86f;id.PreserveNativeScale=true;id.DerivedFromExisting=true;id.ProvisionalFallback=false;
+ if(!CharacterVisualContract.CanUse(root,true,out var why,true))throw new Exception(name+why);var p=PrefabUtility.SaveAsPrefabAsset(root,dest);AssetDatabase.SetLabels(p,new[]{"MASTER_V8","QA_CANDIDATE","ORIGINAL_MODEL_PRESERVED"});rows.Add(new{name,prefab=dest,source=AssetDatabase.GetAssetPath(original),modelsRegenerated=false});
+ }finally{PrefabUtility.UnloadPrefabContents(root);}}
+ AssetDatabase.SaveAssets();File.WriteAllText("Logs/MasterV8/existing-animation-upgrades.json",Newtonsoft.Json.JsonConvert.SerializeObject(rows,Newtonsoft.Json.Formatting.Indented));return rows;
+ }}

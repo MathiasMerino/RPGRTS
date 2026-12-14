@@ -1,0 +1,32 @@
+# Aethernia — Alfa0.3R2 · 2026-12-04
+Candidata técnica jugable; aceptación artística, balance humano y FPS interactivos pendientes.
+
+- MAIN: Assets/01_Scenes/01_GAMEPLAY/Aethernia_Chapter01_Gameplay.unity; abierta, limpia y seleccionada.
+- Windows: Builds/AetherniaAlpha03Windows/Aethernia.exe.
+- ZIP: Builds/Aethernia-Alfa-0.3-Windows-x64-R2.zip,942501982bytes,CRC PASS.
+- SHA-256:396a97d7655238ff5a3141439141c2645bfd23bc19c5f06daa346aeb17a33e5b.
+- ZIP R1 conservado como respaldo: no distribuirlo, falla el arranque desde guardado forestal.
+- Bosque/frontera/cripta/bastión/santuario:5escenas aditivas reales. Aldea y territorio originales conservados.
+- Cripta/bastión/santuario muestran decorados exclusivos en coordenadas remotas nativas; accesos permiten volver.
+- Catálogo23encargos:18cadenas existentes y5actividades persistentes nuevas.
+- Actividades: sendero,compuerta/producción,sellos/puerta/reliquia,reconocimiento einscripciones.
+- Arte:7módulos Blender,roble curvo ypavimento biselado;2recursosTripo PBR/LOD entregados antes.
+- Tripo:≈110créditos documentales anteriores,cargo no verificable; sin generaciones nuevas en esta continuación.
+- Arte legado remoto oculto reversiblemente. Personajes/equipo/física/sistemas preservados.
+- RTS corregido: Centro junto al borde dejaba anclajes fuera de NavMesh; búsqueda acotada y tropas separadas.
+- R2: navegación forestal registrada en Awake antes de Continuar; único propietario y NavMesh existente.
+- Bosque29checks iniciales,actividades72 tras R2,UI/audio67; Production2 18/18dirigidas antes del ajuste de arranque.
+- Campaña NUEVA I–V completada con GuerreroHumano; linaje de guardado comprobado por SHA.
+- Costes/producción/descanso/combate/recompensas nativos; sin recursos/hechos/salud/victorias inyectados.
+- QA usa warps para alcanceNPC y órdenes automatizadas; no sustituye recorrido humano ni todas las clases.
+- IV/V1/1NUnit desde ese mismoIII. Registros de fallos y reanudaciones conservados.
+- WindowsR2:193checks/12identidades,5regiones,salida0 y arranque desde guardado REAL del bosque.
+- R1:193build y193portable,después falló el caso adicional de bosque; fallo conservado.
+- BuildR2:0errores/2avisos antiguos de AudioDirector.FindFirstObjectByType.
+- Audio: autoridad única,fuentes reproduciéndose yRMS0.03042355; no certifica altavoces.
+- Capturas auténticas:ProyectoRPGRTS/Logs/WorldV10. Revisión visual:V10_REVIEW.html.
+- BatchRTX3050Laptop/i5-12450H,D3D12,1920x1080:0callbacks de cámara normales; FPS NO medidos.
+- ZIP incluye controles,guía,problemas conocidos yformulario de feedback.
+- Sin Git ni modificaciones del otro proyectoUnity.
+- Eliminación de extracciónQA rechazada por revisión automática; conservada. R2 incremental con R1ZIP/SHA verificado.
+- Pendientes: arte/balance humano,otras rutas/clases,oclusiones/encuadres extremos y rendimiento interactivo.

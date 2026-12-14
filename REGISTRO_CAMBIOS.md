@@ -825,3 +825,370 @@ Rama `feature/core-refine-01-rpg-rts-ux` desde ART-ENV-01 `3d21012`. Se añadió
 Se añadieron la marquesina y el pavimento modular de la posada con materiales URP existentes. La firma física, NavMesh y puntos de interacción coinciden con ART. Dirigidas 6/6, layout de Mara y duelo comprobado a tres resoluciones. Build Windows `b64b12a` con ZIP íntegro. El informe distingue el perfilado URP, los recorridos Windows, la regresión general y la aprobación humana.
 
 La revisión R2 `f805fcc` oculta los datos repetidos en combate y construcción y distingue a ambos guardianes. Dirigidas 6/6 y Windows 6/6 desde el ZIP R2, con 224 capturas de la ruta automatizada. El perfilado R2 completó 18 combinaciones. La regresión R1 registró 242 aprobadas, cero fallos y una omitida de arte privado. PR #19 borrador sobre #18. La evaluación humana continúa pendiente.
+
+## 2026-11-11 — Production 2.0, integración local
+
+Se conservó la escena de Claude y se verificaron el Guerrero Tripo, su rig, materiales URP y las animaciones en Play Mode. El volumen de ambiente ya controla las fogatas. Se añadieron las zonas de aldea y mazmorra con bosque por defecto. La comparación del YAML confirmó un solo bloque de escena modificado, el de AudioDirector.
+
+Se sustituyó la comprobación fija de cinco obstáculos por comprobaciones del tallado y las rutas reales. El recorrido largo previo registró 14/15 y agotó el tiempo de marcha tras completar RPG, patrulla RTS y mazmorra. La ejecución desde el checkpoint completó las dos marchas, ganó la conquista y mantuvo el dueño del puesto al cargar. Después del ajuste de la prueba de arranque de audio, la última ejecución pasó 2/2. Resultados y capturas enlazados desde `Docs/AI_STATE.md`.
+
+## 2026-11-11 — Production 2.0, continuación local
+
+El importador Humanoid mide la malla skinned y crea candidatos privados con anclajes para bastón, grimorio y accesorios. Se probó con el Guerrero real sin reemplazar su prefab ni el catálogo. La fogata que interfería con la obra quedó inactiva; se asentó la restante sobre la malla de terreno con suelo y luz refinados. NavMesh horneado y GUID de escena conservados.
+
+AudioDirector conserva una voz que todavía se desvanece al volver a una zona y reintenta el loop si se detiene. Los dos OGG de combate mantienen sus muestras y GUID y ahora se cargan comprimidos en memoria. Dirigidas 5/5; recorrido completo de gameplay aprobado, con una aserción de audio negativa en el XML de lote. El capturador de Unity produjo señal en las cuatro transiciones, 1/1. Recibos, capturas y audición pendiente en `Docs/AI_STATE.md`.
+
+## 2026-11-11 — Production 2.0, tres personajes Tripo
+
+El Guerrero existente coincide con la carpeta TRIPO MONJE; el visual de TRIPO GUERRERO corresponde al Monje. Se importaron Monje y Mago en LocalOnly con mapas URP y el perfil Humanoid existente. Catálogo y selección activados con respaldo anterior. El báculo del Mago se mantiene en su malla para no abrir la capa ni duplicarlo. Dirigidas 14/14; capturas y XML en AI_STATE.
+
+## 2026-11-11 — Production 3.0 — Primer guardián
+
+Se añadió la directiva local a AGENTS. El Mago conserva el báculo unido a la capa y dispone de dos anclajes y un prefab alternativo. Se importó Skeleton_Base desde el ZIP local verificado, con mapas URP y el rig Humanoid compartido. Skeleton_Warrior añade una espada oxidada, un escudo y placas al prefab base.
+
+Production3Authoring asigna la variante al primer encuentro de Ruinas del Umbral. Solo cambiaron dos propiedades del DungeonExpedition en la escena. El guardián usa la ficha, alcance y acciones existentes. La regresión de los tres héroes y el recorrido de conquista desde checkpoint aprobaron. Fuentes originales y GUID de escena comprobados.
+
+Se integraron el Arquero óseo con arco, carcaj y protección de cuero y el Mago óseo con báculo modular y vestimenta provisional. Comparten la malla y el Avatar de Skeleton_Base. El arquero acompaña al guardián inicial y el mago ocupa el puesto a distancia del segundo encuentro. Usan la navegación y los turnos existentes, con pasos defensivos y un impacto secundario en el hechizo.
+
+Regresión 19/19 con evidencia de persecución, flecha, proyectil arcano, impacto secundario, recompensa y recarga. También se probaron tres héroes y conquista RTS. Se diferenciaron los nombres en iniciativa y los sonidos de impacto, con 3/3 pruebas dirigidas después del ajuste. Resultados y capturas en AI_STATE.
+
+## 2026-11-11 — Production 3.0, audio local
+
+Seis pistas pasaron de Streaming en segundo plano a CompressedInMemory con precarga. AudioDirector conserva la voz anterior mientras espera que la pista solicitada alcance Loaded. Se mantuvieron los OGG, sus GUID, el mixer y la escena. Unity aprobó 6/6, incluidos diez ciclos de música, RMS de 0,030590–0,047819 al terminar los fundidos y conquista real. La audición humana sigue pendiente. XML y CSV en AI_STATE.
+
+## 2026-11-11 — Organización local de escenas
+
+Se reubicaron 20 escenas con AssetDatabase.MoveAsset en 00_MAIN, 01_GAMEPLAY y 02_SUPPORT. Se actualizaron rutas de autoría, pruebas, herramientas y guías. AetherniaProduction2 abre desde Tools → Aethernia → Open Main Scene y encabeza el perfil Aethernia Windows. Se conservaron el contenido y los GUID, incluido el respaldo de rutas originales. El estudio privado MeshyReview sigue en LocalOnly. Unity 36/36 tras el cambio.
+
+## 2026-11-12 — Production 2.0 unificada
+
+La escena principal usa Cinzel para títulos, Source Sans 3 para texto de interfaz y TMP 3D para el daño. Se corrigieron alturas de textos, marcador de orden, ajuste a píxel y superposición del aviso de derrota. Los recursos tipográficos antiguos siguen como respaldo. Se verificaron cinco fuentes estáticas, siete materiales y glifos españoles.
+
+AudioDirector recibe los resultados de duelo, RTS y Ruinas y deja el sonido previo como respaldo. El ambiente de fogata se silencia en el menú. Puerta, obra y orden usan los efectos existentes. La ruta de campaña verificó 85 rótulos de impactos, recompensa, conquista y guardado. Pruebas, 18 capturas y pendientes en AI_STATE. Respaldo LocalBackups/20261112T040453Z-manual-c43e6f.
+
+## 2026-11-12 — Refinamiento visual y jugable 2.0
+
+AetherniaProduction2 incorpora navegación por modo, selección Tripo con ficha calculada desde la partida nueva y HUD de combate con información contextual. La victoria RTS queda fijada antes de volver a exploración y la preparación acepta seleccionar un grupo al inicio.
+
+El piloto de la aldea toma de Tripo sus materiales mates, juntas visibles y variación de color. Se añadieron pizarra con relieve, mampostería, uniones de madera, un sendero de borde irregular y sotobosque con raíces, ramas y plantas de baja altura. El conjunto reutilizable está en `Assets/23_Production2/Environment/RefinementVillage`. Los dos FBX originales de aldeanos permanecen en la carpeta de fuentes, con copias privadas preparadas en Unity. El comerciante conserva su interacción y se mueve por el NavMesh. La aldeana conserva el diálogo del cargamento.
+
+Comparación a 1920×1080 con el Guerrero y el mismo encuadre, rotación, zoom e iluminación. [Antes](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-051149-f295e8/Refinement-Village.png) · [Después](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-070213-3ffac0/Refinement-Village.png) · [Aldeana y acción contextual](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-064245-e094cb/Refinement-Villagers.png). La comparación mide cambios del piloto, no de toda la aldea.
+
+La cuadrícula RPG combina movimiento por casillas de D&D con lectura de movimiento y reacciones documentadas por Larian. La variante de Aethernia usa casillas ortogonales de 1 m y el presupuesto de movimiento existente. La reacción se resuelve al salir de alcance cuerpo a cuerpo. Destrabarse gasta la acción y protege hasta el final del turno. [Reglas de D&D](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game) · [Alcance y reacciones en Larian](https://docs.baldursgate3.game/index.php?title=IsInDangerOfAttackOfOpportunity) · [Movimiento en las notas de Larian](https://baldursgate3.game/news/the-final-patch-new-subclasses-photo-mode-and-cross-play_138).
+
+[Cuadrícula y HUD en Play Mode](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-065929-f10ad9/UI-Cuadricula-1920x1080.png). El duelo y el combate de grupo comprobaron las reacciones y el coste. La prueba del dispositivo virtual no entregó la pulsación a PlayerCommands. Se comprobó la orden de puntero, el bloqueo de UI y la llegada al destino en Play Mode. Queda comprobar el clic físico.
+
+La validación final de Unity aprobó las tres pruebas de la aldea y el recorrido completo desde una partida nueva. Incluye RPG, RTS, comercio, construcción, ruinas, audio, guardado y Continuar. [Resultados XML](ProyectoRPGRTS/Logs/LocalTools/20261112T070135Z-b9ddbd-results.xml) · [Recorrido](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-070222-3824cb/PASS.txt).
+
+## Combat & World Overhaul
+
+Production 2.0 conserva su escena, audio y recursos Tripo. La derrota bloquea las órdenes y permite cargar el último guardado o volver al título. En RTS, la muerte del héroe termina la batalla; una victoria ya resuelta queda fijada. El descanso del campamento consume 2 alimentos, cura hasta el 35 % de la vida máxima y persiste los dos cambios. La configuración es provisional.
+
+La iniciativa usa el estado real de duelo y grupo. Las rutas continuas del HUD muestran metros navegables y comparten plan con la orden; la cuadrícula opcional mantiene Destrabarse y las reacciones. RTS centraliza el clic derecho y sigue las órdenes de preparación aunque se deseleccionen los soldados. El escudo del Guerrero se ajustó sobre el montaje existente. El báculo unido a la capa se conserva.
+
+[HUD 1366×768](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-155922-fae493/UI-Iniciativa-Ruta-1366x768.png) · [HUD 1920×1080](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-155922-fae493/UI-Iniciativa-Ruta-1920x1080.png) · [Escudo en ataque](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-160834-c4b838/Warrior-Attack.png). La autoría de entorno se probó con una malla existente; el piloto Tripo espera originales. Ver `Docs/TRIPO_ENTORNO.md`.
+
+[Regresión 7/7](ProyectoRPGRTS/Logs/LocalTools/20261112T160649Z-513159-results.xml): incluye ruta completa, conquista, muerte en duelo y RTS, música, descanso, orden del primer hito tras deseleccionar y cuatro animaciones del Guerrero. [Recorrido aprobado](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-160906-4ee86a/PASS.txt). El clic físico, la audición y el rendimiento interactivo siguen pendientes.
+
+La prueba adicional de derrota de grupo y recarga pasó (161600Z). La primera verificación del rótulo falló en la preparación del test tras el cambio a Play Mode; se reutilizó el capturador de tipografía que se inicia dentro de Play Mode. [Prueba final 1/1](ProyectoRPGRTS/Logs/LocalTools/20261112T162201Z-47c53f-results.xml): se comprobó el botón de descanso corto, consumo, progreso, persistencia, límites y el descanso normal conservado. Capturas [1366×768](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-162236-766226/UI-Descanso-1366x768.png) y [1920×1080](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-162236-766226/UI-Descanso-1920x1080.png).
+
+## Environment Integration 01
+
+Casa 1 reemplaza la vista de la parcela de piedra de la aldea. El prefab mantiene un solo material URP con los mapas Tripo y una caja reutilizable. En la escena se usan la caja y el obstáculo originales. El piloto combina tierra, césped y relieves con piedras, matas y flores. El ajuste de la base deja visibles las piedras de Tripo y mantiene el nivel de paso. Los dos aldeanos de la misión y comercio conservan su rig y sus interacciones.
+
+[Antes](ProyectoRPGRTS/Logs/ENVIRONMENT01/20261112-202625-Before/Exploracion-1920x1080.png) · [Después](ProyectoRPGRTS/Logs/ENVIRONMENT01/20261112-203457-After/Exploracion-1920x1080.png) · [Guerrero y entrada](ProyectoRPGRTS/Logs/ENVIRONMENT01/20261112-203457-After/Guerrero-y-puerta-1920x1080.png) · [Vista RTS](ProyectoRPGRTS/Logs/ENVIRONMENT01/20261112-203457-After/RTS-1920x1080.png). Las carpetas contienen la segunda resolución, distancia media, encuadres y estadísticas de una muestra de 45 fotogramas en el Editor. Respaldos puntuales en `LocalBackups/20261112T202125Z-manual-401b0e` y `LocalBackups/20261112T203244Z-manual-9c8a54`.
+
+La [regresión 4/5](ProyectoRPGRTS/Logs/LocalTools/20261112T203430Z-7d278d-results.xml) aprobó el [recorrido de campaña](ProyectoRPGRTS/Logs/PRODUCTION2/Integration/20261112-203553-8b44a5/PASS.txt), incluida la recarga. Una excepción al salir de Play Mode con el diálogo de la aldeana abierto motivó la corrección del orden de suscripción en `LostCargoView`. El [retest dirigido](ProyectoRPGRTS/Logs/LocalTools/20261112T204321Z-fe3b4d-results.xml) de aldeanos y misión aprobó 2/2. El ratón físico y el perfilado interactivo siguen pendientes.
+
+## 2026-11-13 ? Gameplay Evolution 01
+
+`Aethernia_Chapter01_Gameplay` reutiliza Tripo 03, personajes, NavMesh, Registro, diálogos, progresión, combate, economía y guardado. Cinco misiones con recompensas ligadas a hechos. Elia acepta recuperar la carga por combate o mediante un acuerdo de dos alimentos. Darien dirige la defensa RTS con una oleada y un hito vulnerable. Tarek abre las Ruinas del Umbral después del molino. Los edificios y las unidades conservan sus costes y persistencia. Se corrigió el guardado cerca de edificios y se eliminó un punto de interacción duplicado que ocultaba las acciones de los NPC nuevos.
+
+Técnicas activas del capítulo: Golpe poderoso, Proyectil arcano y Palma impactante. Guardia usa la acción común y el Guerrero obtiene más reducción. Extensiones de diseño: Grito de guerra para apoyar a la tropa, Runa de inmovilización y Explosión elemental para control y área, Paso veloz y Disciplina interior para movilidad y apoyo. Las extensiones necesitan reglas y balance antes de implementarse.
+
+[Prueba final 4/4](ProyectoRPGRTS/Logs/LocalTools/20261113T181931Z-54474b-results.xml). Guerrero, Mago y Monje completaron las cinco misiones, recargaron la partida y entraron en Ruinas del Umbral. El Mago probó pérdida del puesto y reintento. Se verificaron guarnición, trabajador y las interacciones por proximidad. [Ejecución anterior](ProyectoRPGRTS/Logs/LocalTools/20261113T174823Z-52d70a-results.xml): dos timeouts en el capítulo y dos regresiones anteriores aprobadas. La repetición completa del capítulo pasó. [Captura 1366×768](ProyectoRPGRTS/Logs/Chapter01/monk-20261113-182033/Nivel-1366x768.png) y [captura 1920×1080](ProyectoRPGRTS/Logs/Chapter01/warrior-20261113-182343/Capitulo-1920x1080.png).
+
+## 2026-11-14 — Building System Fix 01
+
+La colocación libre solo respondía al clic derecho. Seleccionar un edificio muestra el prefab 3D verde o rojo. Clic izquierdo construye y Esc cancela sin coste. Activar inicia la producción después de construir. `PlayerCommands` controla el puntero y Escape. `WorldConstruction` comparte la validación con `SettlementOperations` y `ConstructionPreview` muestra el prefab. `DemoSettlementPanel` despeja el terreno mientras se coloca. [Unity 8/8](ProyectoRPGRTS/Logs/LocalTools/20261115T031420Z-12a630-results.xml), incluido el recorrido completo del Guerrero y la economía de la primera demo.
+
+## 2026-11-15 — Player Settlement 01
+
+La salida de Construcción devuelve el control al héroe y E ignora la posición del ratón mientras no haya ventanas abiertas. I/C/J abren inventario, personaje y registro, B cambia a construcción en territorio propio y Esc cancela o vuelve a explorar. Tras Provisiones, Tarek concede una carta y 12 de oro, 14 de madera y 6 de alimento una sola vez. `PlayerSettlementTravel` carga el terreno como escena aditiva y conserva partida y héroe. Las parcelas se guardan en coordenadas locales. El Centro aporta 4 plazas y cada Vivienda otras 4. La Vivienda usa provisionalmente el prefab del Almacén. Se conserva el tope RTS de 6 soldados. [Unity 9/9](ProyectoRPGRTS/Logs/LocalTools/20261115T193404Z-4d174b-results.xml): flujo de entradas con dispositivos virtuales, viajes, construcción, producción, reclutamiento, recarga con la escena cerrada, primera demo y Capítulo I completo con Guerrero.
+
+## 2026-11-19 — Kingdom Foundation 01
+Se reutilizan Capítulo I, Tierra Prometida, los seis planos, roles RTS y expediciones. El reino tiene nivel independiente, ascenso con requisitos, mejoras de edificio y marcador II; civiles persistentes producen al trabajar y entregar, y el cuartel utiliza cola, reservas de población y tiempos configurables. K abre la administración; seleccionar una construcción abre sus datos. El NavMesh recorta las parcelas ocupadas. Ilan se incorpora hablando con Tarek y utiliza el seguimiento, reserva y combate grupal existentes. La primera expedición conserva las victorias antiguas y paga al regresar a la base; experiencia mediante el libro de hechos existente. No se utilizan Git, paquetes, nuevas escenas ni modelos.
+
+Batería inicial de integración: 16/17; el fallo antiguo de carga identificó una colisión entre Level del reino y Level del edificio. El campo nuevo es KingdomLevel con migración del primer formato local. Comprobación final 9/9: Logs/LocalTools/20261120T012722Z-a3e280-results.xml. Los primeros fallos de compilación y montaje de prueba se conservan en los logs y no se cuentan como aprobados. Introducción/defensa/molino se probaron con tres clases; las pruebas del reino parten de una fixture posterior al capítulo. Capturas a 1080p y 768p en Logs/KingdomFoundation01. Producción civil pausada fuera del territorio; pendientes revisión humana, perfilado, arte de mejoras y nivel 3.
+
+Revisión visual adicional 1/1: Logs/LocalTools/20261120T013245Z-dbc0d6-results.xml. Capturas finales a 1080p/768p en Logs/KingdomFoundation01/Play-20261120-013347; modelos y materiales originales reutilizados.
+
+
+## Kingdom Evolution 02 — 2026-11-20
+Se amplían Foundation y el mismo Capítulo I: nivel 3 configurable, Centro con ocho plazas, ejército hasta ocho, cola/costes/población y empalizada libre. Seis variantes arquitectónicas y detalles fortificados reutilizan prefabs/materiales existentes, conservando objetos y colisiones. Tácticas y asistencia opcional para dos compañeros; Brann reutiliza un espadachín provisional. La defensa del Centro usa el RTS existente, órdenes básicas, bajas, derrota recuperable y victoria. La producción regional usa intervalos de juego con comida, carga ya pagada, almacenamiento y fracciones persistentes, sin progreso offline.
+Tres misiones posteriores a la primera expedición enlazan Tarek, administración, señales, defensa, pista en Ruinas, combate grupal, regreso e informe con recompensas únicas. HUD, J y K reflejan el progreso. Se corrigió un bloqueo de asistencia que reintentaba una ruta rechazada: ahora el compañero hace Guardia y termina el turno.
+Unity: batería inicial 23/24 (Capítulo I 4/4, economía 6/6, Foundation 8/8, Evolution 5/5). El recorrido de Evolution parte explícitamente de un fixture posterior al Capítulo I y comprueba derrota/reintento/victoria, entrenamiento de ocho, dos compañeros, combate real, tres misiones, economía regional y carga sin duplicados. La prueba de construcción antigua usaba ahora un acceso protegido; se conserva el rechazo y se actualiza su parcela. Repetición dirigida final 1/1 (placement-final-results.xml): acceso rechazado sin coste, parcela válida, controles, producción, entrenamiento y recarga. La cancelación espera un fotograma del panel antes de seleccionar otro plano. Los 24 casos quedan comprobados en dos tandas; no se repitió la batería completa. Los fallos previos de montaje/aserciones permanecen en los XML.
+Evidencias: Logs/KingdomEvolution02/regression-initial-results.xml y Play-20261120-024303, siete capturas auténticas a 1080p/768p y traza de turnos. Comprobación SHA-256: 50 archivos de escenas y 102 de HD-2D intactos. Respaldos puntuales LocalBackups/20261120T015112Z-manual-5431b8 y posteriores; parches de autoría únicos archivados en LocalBackups/KingdomEvolution02. Sin Git, nuevas escenas, paquetes ni modelos regenerados. Guía: Docs/GUIA_KINGDOM_EVOLUTION_02.md. Pendientes controles físicos, balance, perfilado y arte definitivo de módulos/Brann; máximo de nivel del héroe anterior conservado.
+
+Revisión de capturas: antes/después arquitectónico, panel de compañeros y carga legibles. En Ruinas se observa ocultación parcial de piernas por el entorno; causa no confirmada, registrada como KE02-VIS pendiente. No se han modificado cotas, NavMesh ni modelos para ocultarla.
+
+### 2026-11-22 · WORLD & GAMEPLAY EXPANSION 03 · A–C
+Respaldos locales, sin Git. A: terreno oriental visual ocultaba Ruinas; copia con abertura y suelo continuo sin alterar NavMesh/colisión. B: seis habilidades compartidas, órdenes/equipo de compañeros, percepción acotada, arquetipos y Guardián anunciado. C: doctrinas, formación línea/compacta, patrulla y asalto de dos oleadas sobre RTS existente. Evidencias XML/PNG en ProyectoRPGRTS/Logs/WorldExpansion03. No equivalen a revisión humana ni cierre de D–F.
+
+### 2026-11-22 · WORLD & GAMEPLAY EXPANSION 03 · D–E y validación F
+Mapa de tres regiones y accesos físicos; cinco POIs, explorador provisional y cuatro misiones de Las cenizas de la frontera. Convoy con elección excluyente y efectos reales, dos oleadas del Centro, santuario/Guardián y cierre con equipo; entregas/amenazas acotadas. Crecimiento/XP y guardado aditivos, sin reautorizar escenas. Prevalidación de compañeros cercanos evita comenzar la misión dejando atrás el grupo. EF final 7/7 con tres clases y acciones reales de compañeros; fixture de Capítulo II explícito, tras baseline de recorrido solo conservada. Partida histórica, campo Campaign03 ausente, UI y amenaza real verificados. Medianas render/readback 7,90–14,38 ms, no FPS interactivos; 53 registros escenas/metas y 102 HD2D intactos. Regresión previa aún en curso y revisión humana pendiente.
+
+### 2026-11-23 · WORLD & GAMEPLAY EXPANSION 03 · cierre técnico
+Regresión inicial 56/57: el Monje perdió defensa con 16 PV, también en repetición aislada 0/1. Ambos XML conservados. Se prepara la ruta QA mediante dos raciones del inventario (16→24), sin tocar PV, daño, enemigos ni criterios de victoria; se añade aviso de salud a Darien. Capítulo I posterior 4/4: Monje termina cinco misiones con 8 PV. Son 57 casos cubiertos entre tandas, no una nueva global 57/57. Se conserva reclutamiento tardío de Brann tras Capítulo II; prueba de interacción/mapa 1/1. EF con equipo 7/7 permanece documentado. 53 registros de escenas/metas y 102 HD2D intactos; 29 GUID nuevos válidos. 26 parches únicos archivados fuera de Assets; herramientas reutilizables permanecen en Tools. CHECKLIST A–F técnicos cerrados, HUM pendiente; sin nueva macrofase, Git ni build Windows.
+
+
+### 2026-11-23 · VISUAL WORLD EVOLUTION 06 · integración técnica local
+Cuatro cachés inspeccionadas sin descargas; importación dirigida de arte, sin scripts/demos/settings. 43 prefabs medidos, 33 con malla; 18 adaptados y materiales compartidos URP. Se conservan casas/Tripo y árboles funcionales: Viking no cabe en parcelas de 3,1 m, Nature contiene diez prefabs sin malla y la demo principal no aporta viviendas utilizables. Comparación aislada con R1/R2/R3 descartadas visualmente; R4 1/1 y capturas revisadas. Revertidos cambio de suelo, sustitución amplia de madera/follaje y base de tejado; color original conservado.
+Aldea con detalle de madera, accesorios, vegetación y luz de escena; territorio libre con suelo original, retirada de follaje por parcela y accesorios por nivel real; Ruinas con sotobosque periférico discreto. Presentación opcional mediante VisualWorld06Context/Library y hook BuildingLevelMarker, sin reemplazar economía, navegación o guardado. Respaldos .meta fuera de Assets, principal previo al despliegue 20261123T182002Z-manual-1d8a89.
+Regresión final de campaña 3/3: construcción/cursor, trabajadores, niveles, reclutamiento, movimiento/combate RTS, RPG de Ruinas, tres rigs Tripo, carga/viajes y Shift/MMB sintético. Dos tandas de territorio 1/1 y diagnóstico cercano 1/1; evidencias en Logs/VisualWorld06. R4 equivalente 13,90→15,56 ms mediana y 1001→1090 MB; offscreen/readback, nunca FPS interactivos. 52 registros históricos y 102 HD2D intactos, una escena autorizada; física idéntica. Acabado comercial y revisión humana pendientes; modelos faltantes en CSV, guía/estado/checklist/AI_STATE actualizados. Sin Git, build Windows, regeneración o ProjectSettings globales.
+
+
+### 2026-11-23 · WINDOWS PLAYABLE BUILD 01
+Perfil Windows x64 Mono no Development, nombre Crónicas de Aethernia, referencia/valores nuevos 1920×1080 y ventana redimensionable. Chapter I como entrada con menú integrado y Tierra Prometida aditiva; escenas originales/HD2D conservadas. La primera prueba real falló: la lista de escenas del perfil no se había persistido. SetDirty/SaveAssetIfDirty y precondición de escenas corrigen el arranque; R1 recuperable en LocalBackups y resultado fallido conservado. Build final Succeeded, 0 errores/2 avisos CS0618 previos de AudioDirector; sin tocar shaders, arte o gameplay.
+Tres procesos del ejecutable final aprobados: Nueva partida/tres clases, Capítulo I por misiones, preview/cursor/costes/producción/reclutamiento, defensa RTS, combate RPG y Ruinas; Continuar en proceso nuevo; compatibilidad de partida QA avanzada con reino 3/seis edificios/dos compañeros/equipo. Inputs inyectados y API de cursor, no revisión física. Guardados personales intactos, probes opt-in y evidencia en Logs/WindowsPlayable01. Muestra estática normal del player 103,86 FPS a 1080p/RTX3050, 330 MB Unity y pico proceso 1053,8 MB; límites en guía.
+Carpeta completa Builds/Aethernia_Windows_Test_01, exe CronicasDeAethernia.exe, ZIP 194 archivos CRC/SHA PASS y acceso directo de escritorio. Exe normal abierto sin argumentos. Capturas auténticas y comparación Editor/Windows en galería; ENTREGA_WINDOWS_PLAYABLE_01/AI_STATE/CHECKLIST actualizados. Pendientes físicos/fullscreen/audio/sesiones largas y repetición completa II/III. Nombre nuevo usa ubicación persistente nueva; partidas anteriores no migradas ni sobrescritas. Sin Git ni nuevos capítulos.
+
+
+### 2026-11-24 · VISUAL ASSET INTEGRATION & KINGDOM EVOLUTION 07
+Suelo activo identificado como Terrain Refinement 02 (no el mesh antiguo desactivado). Copias propias con mapas Viking mudslide/wetmud 2048 px y normales, repetición métrica y mezcla dentro del trazado original; alturas/huecos y capas de hierba/piedra conservadas. Primera copia reinició alphamaps al crearse el asset: R1 funcional pasó pero se rechazó visualmente; creación antes de SetAlphamaps corrige la pintura, protegida por prueba de preservación.
+BuildingLevelMarker usa el reino para la presentación del Centro sin cambiar BuildingRecord.Level, costes ni guardado. Sede de dos plantas y fortificación compuestas de prefabs existentes; viviendas/cuartel solo mejoran al comprarlos. Diez prefabs propios y materiales compartidos, 44 árboles con mallas Nature precalculadas recuperadas; la inspección 06 había omitido estos subassets. Fuente original, escenas históricas y HD2D preservados; no Git/descargas/regeneración Tripo/ProjectSettings/build Windows.
+Baseline 1/1, comparación R2/render 2/2, producción 9/9. Median render Editor 1080p 13,67→14,06 ms, p95 17,69→18,44 y 1098→1129 MB, no FPS jugables. Corrigido en autoría un acceso a componente Unity nulo durante ajuste de accesorios; log fallido conservado. Último refinamiento 3/3: accesorios visibles, escala coherente y paso real junto a ellos; no fallo nuevo del gameplay anterior. 241 registros físicos originales conservados +3 accesorios declarados, 52 históricos y 102 HD2D intactos. Encuadres finales de vivienda/cuartel ampliados y comprobados 1/1. Inventarios de uso real, capturas/galería, entrega y AI_STATE actualizados; revisión artística humana/props anteriores pendientes.
+
+
+### 2026-11-25 · MEGAPROMPT 08 — GESTIÓN, ECONOMÍA Y PROGRESIÓN
+Integración local sobre Chapter I, sin Git ni reconstrucción de sistemas. Seis configuraciones copiadas; catálogo de cinco perfiles habilitados ampliado a ocho mediante tres perfiles culturales ya preparados. Catálogo histórico, modelos Tripo y arte 07 conservados. E/clic selecciona edificios desde exploración usando sus colliders hijos y render visible; panel Kingdom único con contexto, economía, cola y navegación cultural corregida.
+Trabajos opcionales de recuperación/entrega con tres pagos únicos; ventas de producción con cooldown persistente y reservas protegidas. Mantenimiento militar ligero, advertencia/entrenamiento reducido/pausa gradual sin muertes; casas mejoradas permiten más habitantes y los ociosos pasean por NavMesh. Soldados culturales ahora usan cola, costes y población comunes, guardando raza/cultura. Progresión usa límites reales de XP/rangos; avisos de nivel de héroe/compañeros, efecto breve y sonido existente, sin repetición al cargar. Historia I/II/III, habilidades, combate, misiones y órdenes reutilizadas; trabajos conectados al registro.
+Primera tanda 5/6 (E nueva buscaba collider raíz), compilación del paseo corregida por colisión de nombre local; recorrido API R3 1/1. Regresión R4 13/14 y R5 7/8, único fallo de inyección E en Game View; helper existente de entrada fiable reutilizado, R6 final 1/1. R8 selección/carrera/cultura 1/1 con captura real dentro del campamento; fallo previo del iterador de prueba al recargar dominio archivado. No nueva general 57/57 ni resolución del balance histórico del Monje. Capturas, guía/sistemas/AI_STATE/checklist locales; build Windows 08 cerrada abajo; revisión humana pendiente.
+
+Cierre Windows 08: R1/R2 fallan en tecla sintética; R3 recibe entrada tras ajustar helper QA pero exige render continuo en ventana oculta. InputSystem 1.20 consulta editorInputBehaviorInPlayMode en player; QA lo restaura sin cambiar controles normales. R4 registra NOT_MEASURED si la ventana oculta no renderiza; aserción normal conservada. Primer R4 interrumpido sin resultado, causa no confirmada, no contado como aprobado.
+Build independiente R4 con cero errores/dos avisos previos; Windows Test 01 intacto. Dos procesos PASS/salida 0: 153,22 s menú/clases/rigs/Capítulo I/entrada/construcción/producción/reclutas/RPG/victoria RTS/ruinas/guardar-Continuar; 10,76 s Continuar en proceso distinto con identidad, recursos, edificios, ejército, compañeros y misiones exactos. Seis capturas de ruta y una de Continuar, partidas QA aisladas. Galería/índices incluyen fallos e interrupciones; FPS, teclado físico, audición, balance y arte humano pendientes. Respaldos adicionales caf00b/68c396/ad2052 con .meta cuando corresponde.
+
+### 2026-11-25 · TRANSFORMACIÓN VISUAL 1.0 — PRIMER SECTOR
+Escena nueva Assets/01_Scenes/02_SUPPORT/Aethernia_Visual_Transformation_10, copia de campaña para revisar 28 m junto a CASA 1; main y su meta respaldados, hash de main idéntico final. Terrain/capas y NavMesh propios, terraza de ~0,9 m con rampa, cultivo 3D, muro, pasarela, drenaje, accesorios y borde forestal. Cinco modelos originales por Python (3352 triángulos), cinco prefabs/once materiales, recursos y robles existentes; sin Blender/Tripo nuevo, créditos, compras o descargas. Menú nuevo solo Editor abre el sector y prepara Play con Guerrero y slot propio; no cambios Runtime/Build Profile ni expansión del resto del mundo.
+Primer probe falló por plazo fijo de frames; corregido con espera acotada. Conteo de triángulos provocó 135 errores en mallas no legibles: conteo descartado y sustituido por GetIndexCount sin tocar originales. Primer después navegaba pero se rechazó por oclusión/coste: 56 cultivos combinados en dos materiales; copas volumétricas y segunda especie, originales desactivados solo en copia. Búsqueda posterior por nombre de Terrain falló antes de modificarlo; corregida con ruta del asset. Logs conservados. Reinicio de Editor durante sesión, sin cerrar forzosamente ni crear segunda instancia.
+Recorrido final puente/terraza/retorno PASS; comprobación final PASS de entrada Play, relieve, colisiones, materiales, tres rigs/clases, desplazamiento real y guardado/carga. Compilación del menú y autorías sin errores; dos errores de conexión/token de UnityCloud en caché Pipeline al cierre, separados de las pruebas locales y archivados en final-console.json. Treinta muestras por pasada, Editor: CPU mediana 32,224→26,399 ms, GPU 3,173→2,905 ms, envíos 755→954 y triángulos 1046906→1139976; primera versión descartada 1195 envíos. Reinicio/cachés/actividad del Editor impiden atribuir aceleración causal o afirmar FPS Windows. 52 históricos y 102 HD2D conservados; 45 GUID nuevos sin problemas estáticos. Galería/entrega, memoria y checklist actualizados. Aprobación humana y perfilado Windows pendientes; detenerse en este sector.
+
+### 2026-11-25 · ART AUTONOMY 01 — CAMPAÑA Y NITIDEZ
+Nuevo alcance autónomo: comprobación breve de herramientas y mejoras sobre recursos existentes. Pipeline1.0.1 operativo en7800, UnityBridge1.0.14 servidor activo sin clienteStudio; CLIbalance0, sin créditos ni compras. Automatización gráfica no disponible, Edge sinCDP; Blender5.3 abierto y ejecutableStore negó ejecución directa, sin tocar trabajo sin guardar ni elevar permisos. Agent independiente no identificado; no reinstalaciones.
+Candidata Art_Autonomy_01 conservada para A/B. 47 .meta de entorno respaldadas/ajustadas a anisotropía8/trilineal/mips; dos mapasAO Viking corregidos a lineal, normales ya correctas, sin remuestrear ni descomprimir fuentes. Nuevo ClearWarm y menor bloom/viñeta, sin alterar políticaRuntime: el FXAA serializado no era efectivo; MSAA/AA None siguen vigentes. Cámara a45m y sombrasMedio40m explicaban falta de contacto: Medio70/Alto90, generador/aserciones actualizados con prueba de cobertura útil.
+Sector validado de28m transferido realmente a Chapter01_Gameplay: prefab modular, Terrain/NavMeshData propios, recomposición de15árboles en escena y elementos agrícolas. GUID/meta del main conservado y528componentes lógicos con configuración idéntica. Ningún Runtime.cs editado, originales/escenas previas conservados. Integración y cambios reversibles con respaldos ArtAutonomy-* y ArtAutonomyMain-*.
+Calidad3/3, construcción1/1, CapítuloII1/1 (derrota/reintento/fortificaciones/roles/economía/carga) PASS; adicionalMAIN con tresTripo/movimiento/guardar-cargar y puente/terraza/colisión/exclusiónNavMesh PASS. No nueva regresión global ni resolución del balance históricoMonje. Medianas45framesEditor: CPU8,362→8,394ms, GPU2,693→2,732ms, llamadas951→1204 y triángulos1140282→1488813; memoria de50texturas227716760bytes igual. Batches no disponible, flagsLOD/instancing no equivalen a optimización efectiva ni FPSWindows. Compilación/consola sin errores al cierre, capturas auténticas antes/después y deMAIN; incidencias de scripting inicial corregidas y no atribuidas al juego. Nuevas arquitecturas singulares, revisión humana y perfiladoWindows pendientes; no build nuevo ni gasto de créditos.
+
+### 2026-11-25 · AETHERNIA 2.1 — ALDEA, NAVEGACIÓN Y UI
+MAIN recibe2casas reutilizadas/6decoraciones/2senderos texturados y Nav privado, sin rehacer sistemas. Colliders ausentes detectados/corregidos antes de guardar.754/756componentes anteriores idénticos, solo referenciasNav/Skeleton_Warrior; .meta/GUID conservados. Cuatro aldeanos con tono por instancia y funciones intactas.
+RTS buscaba y=0 sobre terraza1.45–1.50m: raycast físico antes del muestreo corto, obstáculos/ruta/preflight conservados. Libre/bloqueado, agentesNav/llegada PASS. Primer RPG con Skeleton real animado; movimiento elevado/presupuesto/destino inválido PASS; humanos Tripo intactos.
+CONSTRUIR/B,7tarjetas con miniaturas,5categorías, recursos tempranos, skin128px compartida y minimapa esquemático reutilizando mapa. Tutorial5acciones, omitir/repetirAyuda y facts aditivos; costes, carga y botones comprobados. Recortes/etiquetaOmitir y cierreAyuda corregidos.
+Cuatro NUnit distintas aprobadas(construcción1+tácticas3); construcción repetida1/1 trasUI. QAPlay por bloques/capturas1920/1366; fixtures fallidos conservados y corregidos, sin general nueva. MAIN abierta/limpia/parada, compilación sin errores y0scripts ausentes.
+A/B45muestrasEditor/cámara dentro1mm: CPU8.4126→8.4246ms,GPU2.6696→2.7382ms,llamadas1034→1646,triángulos1440292→1652240. Arte agrega coste; sin afirmar FPSWindows/optimización. Mediciones iniciales de zoom distinto no comparables.
+Tripo: elfo/enano×Guerrero/Mago/Monje; aldea humana predominante, otras bases después. Studio no operable y Bridge sin cliente al inspeccionar;0modelos/0créditos gastados por la tarea. Saldo~1580 del usuario/no verificado; CLI antiguo no usado como saldoStudio. Acción/prompts en Docs/TRIPO_AETHERNIA21.md. Sin compras/instalaciones/publicaciones/commits, solo statusGit de lectura autorizado.
+Entrega/galería/memoria actualizadas. Revisión humana, seis modelos y rendimientoWindows pendientes. Autorías aplicadas no repetir; audio, originales y escenas anteriores conservados.
+
+### 2026-11-26 · FULL POWER26 — COLISIONES, MOLINO, RTS Y RAZAS
+Carreta antes sin collider/obstacle por autoría: ambos activos y generador corregido sin reejecutarlo. La regresión encontró marcador de misión dentro del carro: Chapter01Flow referencia ahora un acceso lateral serializado, sin cambiar objetivos/recompensas. Primer lote CapítuloI1/4; repetición4/4 tras corrección. Movimiento directo/clic, interacción y exclusiónNav comprobados.
+Molino Tripo incorrecto conservado/desactivado. Prefab nuevo con torre3.4m, puerta1.05×2m, cubierta/velas, suelo de aproximación y Nav propios; recolocado para no solaparse visualmente con la casa. Caras invertidas de cubierta corregidas; material PBR de arcilla reutilizado sin modificarlo.
+RTS: barra de formación inferior con skin común, estados/botones anteriores conservados; foco inicial del héroe y mensajes de despliegue específicos. Libre/bloqueado atómico, órdenes/llegada y layout1920/1366 PASS.
+Siete derivados Blender locales sobre humanos Tripo: elfo/enano×Guerrero/Monje/Mago y guardia aldeano. Cambian proporciones/malla y reposo del esqueleto coherentemente, añaden orejas/barbas/casco/coleto/broquel, comparten PBR/UV/pesos/perfil y sockets. Catálogo privado26 solo MAIN, factory y preview consultan raza/clase con fallback previo. Tres guardias y reclutador sustituyen visuales antiguos desactivados; IDs/reglas/colisiones originales conservados.
+Piloto élfico deformado y orientaciones incorrectas detectados en capturas y corregidos; orejas/barbas revisadas. Seis selecciones, desplazamiento, persistencia y ataques reales en MAIN PASS;105muestras de malla animada sin NaN/explosiones. Nuevas NUnit8/8: CapítuloI4, construcción1 y tácticas3, sin general nueva. Tácticas incluye escena heredada; los bloques Play raciales sí usan MAIN.
+Blender portable4.5.17 oficial verificado SHA; Store5.3 deniega ejecución directa. No instalación global/plugins, Git, publicaciones ni consumoTripo. CUA no disponible por módulo ausente; saldoStudio del usuario no verificado. Privados/originales/ZIP y escenas anteriores conservados; respaldos puntuales con .meta. Build nueva en curso, QA Windows aún no declarada aprobada.
+
+#### Cierre FULL POWER26 R4
+Siete Avatars reconstruidos conservando los metadatos de escala del importador de destino; copiar HumanDescription del origen1.84 causaba miniaturización al animar.147muestras finales7×7×3 con alturaIdle/suelo PASS; seis variantes Walk/Run/ataques/guardar-cargar y capturas actualizadas.
+BuildR4 Succeeded0errores/2avisos antiguos AudioDirector,797175391bytes/37.0s con caché; primerbuild2774.7s recuperado de BuildReport tras timeoutCLI15min. R1/R2/R3 conservadas.2avisos no se presentan como errores ni se modifica AudioDirector fuera de alcance.
+R4 Windows8procesos funcionales PASS: campaña nueva, reapertura y6fixturesraciales; estos últimos compruebanFBX/Avatar/materiales/altura animada/persistencia, no campañas completas. Teclado virtual QA reforzado tras falloR1; inspección QA temporal AlwaysAnimate/offscreen tras medida inválidaR3Monje oculto. Culling/controles normales intactos, ajustes QA restaurados; fallos previos conservados.
+Sin FPS nativos: jugador oculto0frames automáticos. MAIN limpia/parada,0scripts ausentes; autoTick/backgroundfalse.34archivos nuevos conmeta válido/sin GUID repetido en ese alcance. Retratos, animaciones específicas, aceptación artística y acabado BG3 pendientes.
+
+### 2026-11-26 — PRESENTACIÓN27
+Corrección visual acotada sobre MAIN. Guardias derivados human_guard tenían manos dentro del torso; tres instancias usan copia limpia del Guerrero original. Aldeanos originales sí contienen manos/pesos. SieteNPC comprobados en juego, fotos de guardia/campesino/Mara desde ambos lados.
+Catálogo privado nuevo: guerreros raciales rechazados desactivados y conservados; elfo/enano/orco usan humano provisional explícito, sin afirmar identidad visual racial resuelta. Guerrero base sin escudo cosmético y espada ligada a inventario/contexto; los prefabs originales y sus políticas permanecen.
+Un evento de nivel alimentaba dos presentadores: Chapter01Flow cede ese aviso al banner KingdomManagementWorld; otros avisos/fallback conservados. EnemyCombatVisual ahora alimenta Speed del BlendTree además de Locomotion/GaitRate, reutilizando clips y controlador.
+Play sobre MAIN: cuatro selecciones, sieteNPC, un banner, ataqueRPG, equipo enRPG/RTS y guardar/Continuar PASS;191muestras esqueleto y fotosIdle/Walk/Run. RTS despliegue bloqueado/libre/Nav PASS. Compila sin errores; ChapterArrival1/1; Production2Tests17/18 con fallo de perfil antiguo frente a Windows_Test_01 actual, conservado abierto. Sin general nueva ni nueva build; R4 previa no incluye estos cambios.
+Studio/Edge inaccesible por módulos de control ausentes; Bridge receptor activo, sin cliente conectado a este Editor.0generaciones/0créditos;7prompts preparados, modelos raciales y evaluación humana pendientes. Sin Git ni originales modificados; respaldos con.meta y guía/galería en Docs/ENTREGA_PRESENTATION_FIX27.md.
+### 2026-11-27 — RACIAL V3, piloto en desarrollo
+Inspección real de tres humanos, cámara/luz/escala común y guía élfica derivada mediante imagegen; guía diferenciada de capturas de modelos. Tripo Studio OAuth: una generación P2, remesh, textura/PBR/rig y una corrección de textura/PBR del mismo modelo; siete tareas aceptadas. Cargo/saldo no verificables, no inventar consumo ni reserva cumplida.
+Retopo remota perdió rostro/orejas; resultado rechazado. Blender recupera malla inicial, reduce conservadoramente, conserva/proyecta UV y transfiere pesos; corrige centrado, poseT y fuga de pierna contraria. Prueba posterior de cuatro paneles de cuero con grosor comparte UV/material. Sigue fallando el faldón visualmente: NO APROBADO ni añadido al catálogo.
+FBX/Humanoid67huesos, mapasPBR4Kfuente/2KsecundariosUnity, staging y escena comparativa aislada.42muestras numéricas y Play de cuatro modelos con siete movimientos, PNG auténticas; no equivalen a aprobación visual. Contrato humano1/1/compilación PASS. Descarga HTTP403 resuelta conHTTP2; cabecera identificóFBX pese al enlace. Fallos de fixtures/importación/pesos preservados y documentados, no generan personajes extra.
+MAIN/humanos/reglas/slots conservados; sin Git, build ni instalación adicional. Ocho raciales/guardia pendientes. Ledger LocalProduction/RacialV3/Private y múltiples respaldos.meta. Informe Docs/RACIAL_V3_PILOT.md, cola y galería; siguiente paso corregir faldón existente antes de ampliar producción.
+## 2026-11-27 — Racial V3, producción acelerada
+- Elfo Guerrero corregido sin regenerar: saneado de pesos, costuras centrales y malla de49.849tri, PBR/rig conservados.
+- Nuevos Elfo Mago/Monje mediante cuerpo/ropa/rig existentes y cabeza élfica modular; catálogo compartido publicado tras prueba real.
+-12muestras básicas finales y54checks MAIN: UI,3clases,movimiento,guardado/carga privados,RPG y RTS del Guerrero. Dos errores iniciales del fixture se conservan registrados; no eran regresiones del juego.
+- Usuario autorizó dos bases Enano/Orco≈120 orientativos: generación+PBR y rig SUCCESS para ambas, sin reintentos. GLB Meshopt incompatible con Blender directo: conversión FBX solicitada. Cargo real desconocido.
+- Sin Git, sin escena sobrescrita ni cambios de reglas, sin nueva build. Pulido avanzado y seis variantes restantes pendientes.
+
+### Racial V3 — hito nueve combinaciones
+- Dos bases nativas Enano/Orco importadas PBR/Humanoid, seis vestuarios adaptados con pesos preservados y calzado/manos raciales; sin nuevas generaciones.
+- Catálogo principal9/9 tras54+112checks Play dirigidos y12+24poses finales; humanos y MAIN sin reescritura. Guardados QA aislados.
+- Costuras/cuffs/calzado corregidos; arte provisional y revisión humana pendientes. Dos exportaciones FBX oficiales compatibles; cargo real no consultable.
+
+### Racial V3 acelerado — estructuras integradas y cierre básico
+- Se conserva el catálogo9/9 ya publicado y los humanos. Nueva Herrería reutiliza ArtEnv01/materiales y recetas existentes; Aserradero mantiene ID workshop, economía y compatibilidad antigua.
+- Smithy/base-mejorada/yunque, icono real y módulos piedra/estandartes compartidos en ProductionFastRacialV3. Originales/escenas no reescritos; respaldos.meta locales.
+- Ayuntamiento/Cuartel muestran3tiers usando BuildingRecord1–2 y nivel3 existente del reino; detalles nuevos sin colisiones adicionales. Costes/reclutamiento/población/guardado existentes.
+- Bug comprobado: panel de forja solo admitía coordenadas del campamento antiguo. Ahora admite territorio propio con Centro; inventario reconoce Herrería y conserva taller.
+- Archivos: SettlementRules,WorldConstruction,EquipmentOperations,KingdomVisualLibrary,BuildingLevelMarker,KingdomPanel.Management08,DemoSettlementPanel,ProgressionInventoryView;2assets y KingdomEvolutionTests.
+- Unity6000.5.8f1:124/124comprobaciones finales Play de edificios,15/15NUnit dirigidas;36poses/166checks de personajes del hito previo, no regresión global.
+- Intentos previos preservados: búsqueda de botón en jerarquía errónea y fixture sin llegada (guardado rechazado correctamente); pasada nueva corregida limpia. Lanzamiento de tests solapado interrumpido, sustituido por ejecuciones dirigidas secuenciales.
+- Capturas auténticas/slotQA privado Logs/RacialV3/BuildingsFinal; revisión visual humana, costuras y animaciones avanzadas pendientes. Sin Git/build nueva/créditos adicionales de estructuras. Cargo real Tripo no consultable;≈120 solo referencia autorizada.
+
+### Corrección y pulido V4 — integración local
+- Elia patrullaba sobre el mercado nuevo; antiguo collider cubría solo mostrador pequeño. MAIN guarda nueva posición lateral/rutas, mostrador sólido y carving. Interacción preferida del puesto apunta a Elia; se conserva Examinar mediante diálogo.
+- Reino utilizaba coordenadas absolutas sobre Construir. Anclajes de esquina separan Construir/Reino/Descanso y mantienen accesibilidad según desbloqueo/territorio. Cabecera con raza y autoajuste TMP; estados de formación más claros.
+- Monje V4 deriva de recursos existentes: cabeza/orejas más legibles, tela ámbar, PBR/UV/rig preservados; retrato real Unity opcional en catálogo. Originales y otras8variantes conservados.
+- Revisión visual detectó intersección de faldón heredada durante ataque. Dos ensayos locales de vértices/pesos fueron rechazados y restaurados exactamente. Solución final: perfil/controller derivado y máscara de brazos/cabeza para Attack/Hit; locomoción/pelvis/piernas originales. Se volvió a probar antes de republicar.
+- 161comprobaciones Play dirigidas,15poses candidato+15baseline y3NUnit únicas PASS. UI3resoluciones, RPG/RTS, construcción2edificios, comercio, carro, guardado/Continue y nueva apertura. No campaña completa ni aprobación artística humana.
+- Scripts:InteractionPoint,PlayerCommands,WorldExploration,DemoSettlementPanel,KingdomPanel,MedievalHudView,CampaignFormationView,LegacySdfPresenter,CharacterVisualCatalog. MAIN yClassVisualsClean; nuevos recursos LocalOnly/Tripo/PolishV4/ElfMonk.
+- Backups.meta locales; cierre previo del Editor sin causa confirmada, reabierto correctamente. Sin Git/build/Tripo;0generaciones/0créditos nuevos. Evidencias auténticas Logs/PolishV4; galería Docs/POLISH_V4_REVIEW.html.
+
+## Polish V5 — corrección visual y equipamiento · 2026-11-28
+Minimapa/ficha y retratos provisionales corregidos;4Guerreros con espada/escudo Blender y grip de dedos que preserva cuerpo; ElfoMonje con tinte moderado, sin tocar rig/pesos.
+5sacos/2carretas originales, tejido+normal, alineación a sólidos/carving y4aros abiertos; geometría de equipo/props agrupada por material conservando triángulos.
+Fix ItemCatalog.Visual y bindings alternativos por vista. Catálogo conserva12personajes; solo5representaciones sustituidas por derivados, originales retenidos.
+225checks dirigidos de Play (24+85+69+28+19), no pruebas unitarias independientes;1/1NUnit capítulo completo Guerrero131,08s;12Avatars/0scripts perdidos;compilación y Console final sin errores.
+Bastón modular preparado,4Magos candidatos RECHAZADOS por capa; nunca publicados. Experimentos conservados y separados; continuar limpieza real en Blender antes de integrarlos.
+Respaldos con.meta en LocalBackups. Sin Git/build/descargas ni llamadas Tripo;0créditos. Escena MAIN limpia en EditMode. Detalles/capturas en Docs/ENTREGA_POLISH_V5.md y POLISH_V5_REVIEW.html.
+
+
+## VisualProduction06 — interfaz unificada y producción gráfica local · 2026-11-29
+- Skin de carbón/bronce, inventario3ranuras con bolsa/arrastre y detalle, retratos reales, recursos, presupuesto de combate, selección RTS/minimapa y diario por misiones. Costes, estadísticas base, formato de guardado y reglas RPG/RTS conservados.
+- Producción:1talismán Tripo PBR revisado en Blender/11cm5912tri;10props originales para renders;53sprites(16iconos,24retratos,8miniaturas,5skin). Prefabs/materiales en LocalOnly/Production06; fuentes originales/ZIP/.blend fuera de Assets. No regeneraciones de personajes/edificios.
+- Accesorio sigue torso Humanoid y superficie de la ropa. Bolsa física conecta recompensa existente de mazmorra, espacio y recogida única. No nuevo drop general por enemigo.
+- Correcciones verificadas: gamma de capturas RGBA, orientación/escala FBX, ranuras vacías, tildes mixtas y recortes RTS/cuadrícula. Errores iniciales de arneses y CS1503 de Window.transform corregidos; rastro retenido. No se borró Console.
+-304aserciones dirigidas de Play:26inventario+33combate/UI+145personajes+19diario+69construcción+12finales.1/1NUnit actual WarriorCompletesFiveMissions PASS131,19s. No sumar reintentos ni presentar como regresión global/aprobación humana.
+- MAIN/GUID conservados, un adaptador añadido;12Avatars válidos,12prefabs nuevos sin scripts perdidos,19materiales URP. Sin Git/build/instalaciones. Estimación Tripo≈30créditos, cargo/saldo real no consultables;1generación+1exportación del mismo modelo.
+- Pendientes: Mago modular/capa, ranuras extra, drops generales, arquitectura/perfilado Windows y aprobación humana. Entrega/capturas en Docs/ENTREGA_VISUAL_PRODUCTION_06.md y galería local. AI_STATE actualizado, respaldos con.meta en LocalBackups.
+
+
+## Master V5.0 — hito de interfaz, botín y tres elfos nuevos · 2026-11-29
+- Guía de seis pasos con recursos reales; cofre ya no progresa. Reino compacto, gestión no modal por edificio y cinco indicadores. Minimap URP en caché y contexto de defensa corregido; iniciativa evita su área.
+- Ocho ranuras mediante enum append-only/campos aditivos, conservando equipo anterior y bolsa8. Cinco objetos iniciales, cuatro iconos originales de Blender, arrastre/venta/stats/save. Botín finito configurable sobre victorias RPG reales, con E, validación de espacio y posición/recogida persistidas.
+- Tres elfos de Studio totalmente nuevos, integrados en el catálogo tras321checks de poses y64de gameplay privado. Guerrero28k/Mago24.115k/Monje25.998k; UV/PBR2K/Humanoid54,1.86m. Seis retratos nuevos para selección/HUD.
+- Blender recupera unidades/transforms/4pesos y Tpose real. El GLB exigía doubleSided; materiales URP corregidos. Bastón fusionado de Mago retirado, mano reparada con original opuesta y UV/pesos conservados; HumanoidStaffGrip impide inversión del bastón modular. No nuevos movimientos de pago.
+- Tripo:18tareas SUCCESS,3modelos/3remesh/3texturas/3PBR/3rig/3export;≈180créditos DOCUMENTALES. Saldo1240 aportado por el usuario; cargo real/saldo posterior no consultables. No compras, API comercial ni regeneraciones.
+- Pruebas finales al registrar:101contexto+32tutorial+23mapa+30inventario+29loot+321poses+64gameplay+12revisión RPG/RTS, separadas por bloque y fixture. NUnit9/9equipo y4/4capítulo; cierre gestión/creación/RTS aún en curso. No sumar reintentos ni datos históricos V6.
+- Fallos de QA iniciales retenidos: escala de FBX, orientación, Apose, material de una cara, bastón fusionado y texto de ayuda recortado; corregidos antes de la publicación. ConstructionPreview.Dispose tolera objetos destruidos al cerrar Play. Fuentes/ZIP, gameplay y archivos de escenas originales preservados.
+- Pendientes explícitos: magos humano/enano/orco con bastón de espalda, bloque D de mundo/NPC y aceptación humana. Hito entregable no equivale a terminar todo MasterV5. Evidencia/galería en Docs/ENTREGA_MASTER_V5.md y MASTER_V5_REVIEW.html.
+- Backups puntuales con.meta; sin Git ni nueva build. Dependencia HTTP2 pequeña aislada en LocalTools/TripoHttp para descargar entregas oficiales; sin cambios globales de Python/Unity.
+
+### Cierre del checkpoint Master V5 (no cierre del megaprompt)
+- Kit inicial corregido: bastón Mago/vendas Monje en Chapter01, mismo +1daño; guardados viejos y otras escenas conservan IDs válidos. Icono de bastón renderizado en Unity;27checksPASS.
+- Repetición posterior:64gameplay y33selector/RTS para las tres clases PASS. No se repitió campaña completa tras este ajuste; NUnit previo Chapter01 4/4 y equipo9/9 se distinguen.
+- Gestión: último NUnit1/1PASS63,63s tras fallo callback E sintético; diagnóstico recibe E, causa intermitente abierta. No se modificaron controles para ocultar el fallo.
+- MAIN abierta/limpia, GUID conservado;9variantes raciales válidas/3elfos MasterV5/0scripts perdidos en raíces. Estático124entradas/62GUID/0problemas, alcance limitado.
+- Galería/informe/AI_STATE actualizados. Bloques C magos antiguos, D mundo/NPC y revisión humana continúan pendientes. Sin Git ni nueva build.
+
+
+## Character V6 — corrección de calidad · 2026-11-29
+- Producción masiva detenida. Ocho referencias iniciales y OrcoGuerrero añadido; PM-3 confirmado ElfoGuerrero. Copias de referencias sin tocar originales.
+- Diagnóstico Elfo:96.052→35k(-63,56%)sinbake,2K y preview mal iluminado; recursos preservados/no publicados. Nuevo Orco único H3.1detailed/4KPBR,950.724tri.
+- Candidato70ktri con UV nativas/shrinkwrap/bake real high→low;CUDA202,8s para reducción+bakes en la pasada final. Errorp95.787mm/max1.477mm en8491muestras, no Hausdorff global.
+- Quadriflow no completó; se detuvo proceso propio>15min sin borrar checkpoint. Se conserva reducción triangular, no se declara quadretopo.
+- ImportaciónMCP corregida al declarar application/octet-stream; mismo idempotency_key. Rig67/54Humanoid, cuatro pesos normalizados y UV restauradas en70kcaras tras cuantización; sin otra generación.
+- Se rechazó el primer bind por brazos elevados pese a finitud113checks. Bindforward+Z y ModelFacing180 separados corrigen poses;113checks finales y28checks Play nativo con catálogo/slots privados.
+- Materiales compartidos URP calibrados sin pintar mapas; espada/escudo existentes como objetos únicos independientes. Ningún recurso nuevo reemplaza selección jugable.
+- PreviewDPI125% recortaba ReadPixels; EndStaticPreview lo resuelve. Rótulos revisión con Transformpadre evitan resetRectTransform;7checks/3capturas finales. Evidencia fallida previa conservada.
+- MAIN/Production2/catálogo iguales por SHA;12contratos originales válidos,0scripts perdidos. Metadatos58entradas/29GUID/0problemas. Sin Git/build/cambios de gameplay.
+- Solo Orco≈75créditos documentales después de directiva;V6 previoElfo+staff85,total160; cargos/saldo real no consultables. No compras/regeneraciones.
+- Entrega Docs/ENTREGA_CHARACTER_V6_CALIDAD.md, galería interactiva CHARACTER_V6_QUALITY_REVIEW.html y escena aislada LocalOnly/Tripo/CharacterV6/QualityPilot. Aprobación humana/tandas siguen pendientes.
+
+
+## Master V8 ? bloque personajes/equipo/UI ? 2026-11-30
+- Publicadas doce combinaciones tras QA: cuerpos originales humanos/elfos conservados y cinco nuevos con PBR4K/baking/Humanoid. OrcoV6 reutilizado, sin nueva generaci?n.
+- Cadencia por escala del Avatar, animaciones por clase y contextos opcionales; no modifica estad?sticas/velocidad. HumanMageV3 elimina b?culo fusionado y repara capa; dos intentos locales rechazados retenidos.
+- Escudos ligados a Offhand, no a espada; ocho slots de presentaci?n.81 checks reales/4razas y9/9 NUnit de equipo.
+-302 checks reales sobre cat?logo publicado/12combinaciones;2088 poses aprobadas; no equivalen a victoria ni revisi?n humana.
+- Open Main Scene corregido al Cap?tuloI, MAIN_SCENE y prueba actualizada al perfil Windows vigente.17/18 anterior y fallo de etiqueta conservados;18/18 final.
+- Men? limpia etiquetas E19 y usa retrato real V8.19 checks/capturas Unity1920/1366 antes/despu?s; selecci?n sin overflow final. Galer?a Docs/MASTER_V8_REVIEW.html.
+- Lote autorizado:25tareas terminalSUCCESS, cinco cuerpos,375 cr?ditos documentales generaci?n+rig; saldo910 comunicado antes del lote, saldo/cargo actual no verificable.
+- Backups puntuales con .meta; sin Git. Campa?a IV/V, evaluaci?n humana y Windows alfa siguen pendientes.
+
+
+## Master V8 ? continuaci?n IV/V y candidata Windows ? 2026-11-30
+- MasterCampaignRules/Arc a?aden objetivos persistentes IV/V, producci?n efectiva, patrulla/vig?as/jefe RPG, defensa RTS, recompensa ?nica y elecci?n final. Reutilizan servicios y ?reas; no escenas nuevas, cambios de modelos ni migraci?n destructiva de guardado.
+- RtsKingdomDefense comparte su implementaci?n bajo contexto MasterDefense; KingdomEvolutionChapter omite este contexto para evitar doble resoluci?n. WorldExpansionChapter/Operations y CampaignGrowth enlazan objetivos y recompensas.
+- Rutas dirigidas I,II,III aprobadas por separado;2/2 MasterCampaignV8Tests desde guardado III real. Primera0/2 retenida: error de fixture Demo nulo y producci?n sin asignaci?n; corregidas condiciones de prueba, sin debilitar el objetivo ni regalar recursos.
+- Resoluci?n detect? t?tulo/bot?n cortados; textos acortados y nombres localizados.37checks finales: ocho ranuras v?a eventos Drop, retorno a bolsa y persistencia; capturas reales1920/1366.
+- Candidata Windows iniciada en carpeta nueva MasterV8Alpha01Windows; no afirmar ?xito hasta build.json y prueba real del proceso. Probe solo se instala con argumento expl?cito.
+- Revisi?n humana, iconos, balance12variantes y recorrido I?V desde partida nueva continuo siguen pendientes.
+
+- Windows R3: Builds/MasterV8Alpha01WindowsR3/Aethernia.exe,0errores/2avisos AudioDirector obsoleto existente,1.33GB;193checks nativos/exit0. Sin excepciones administradas finales.
+- R1/R2 conservadas. Solo corregidas esperas de carga aditiva, entrada normal por menu y fundido del verificador; gameplay no alterado para aprobarlo. Capturas finales revisadas.
+- Editor MAIN limpio,Play parado,autoTick/backgroundfalse,0errores actuales; historicos retenidos. V8 sigue con revision humana, balance y recorrido continuo pendientes.
+
+## 2026-11-30 — REFINEMENT09
+- Tres elfos rehechos desde las referencias correctas: PBR4K, 70k/65k/60k triángulos, 1.88m, Humanoid54 huesos mapeados, armas independientes; fuentes originales preservadas. 15 tareas Tripo, ≈225 créditos documentales; cargo no verificable.
+- Visibilidad táctica contextual sin alterar físicas, NavMesh ni línea de ataque; placa superior medieval y nueva distribución de inventario con vista3D reutilizada.
+- Guía/diario/marcador continúan después de I mediante hechos existentes; 40 comprobaciones con guardados reales y reclutamiento/suministros nativos.
+- Evidencias y límites: Logs/Refinement09; no declarar campaña continua I–V ni aceptación artística humana. Sin Git ni reautoría de escenas.
+
+- R09-QA: 305 checks/12 identidades publicadas; UI inventario36 y selección17. EquipmentLoot primero8/9 por Animator.Play de estado inexistente en controlador antiguo; corregido con HasState, repetición9/9. Production2 18/18. Capturas finales con aspecto correcto y luz de estudio local, sin tocar cámaras jugables.
+
+- R09-WINDOWS: R2 compilada0errores/2avisosAudioDirector previos;193checks nativos/exit0. R1 preservada, R2 incorpora corrección de glifos/títuloII. Main limpia sin Play; ENTREGA_REFINE09.md y REFINE09_REVIEW.html. Aceptación artística y campaña continua I–V pendientes.
+
+## 2026-11-30 — REFINEMENT10
+- Reproducida mezcla visual: el estudio oculto del inventario seguía activo, en el mismo espacio/layer de selección. Se veía un HUMAN_Warrior encima del MonjeEnano y del GuerreroElfo.
+- RuntimeClassPreview ahora nace apagado, apaga cámara al ocultarse, usa ubicaciones aisladas liberables y luz/Idle/encuadre correctos. No se cambiaron cuerpos, rigs, estadísticas ni texturas; sin Tripo.
+-128checks de previews/12,52gameplay/2 y19inventario/2. Comparación real antes/después y giro conservado.
+- Continuación propia desde I: descanso/suministros pagados, Ilan y RPG, recompensa, II/defensaRTS/pista/cierre y primera misiónIII; guardado/carga sin premios repetidos. Fallos iniciales del driver conservados: descanso en aldea y turno manual de Ilan omitido.
+- GuíaIV ahora explica el requisito existente de reinoNv3 y apunta al Centro; NPC aclara control manual/Asistencia del compañero. No se alteran condiciones ni recompensas. IV/V2/2 repetidas desde guardadoIII.
+- Respaldos +meta en LocalBackups/20261130T164546Z-manual-479e48 y165725Z-manual-cbeef2; originales/escenas conservados. Entrega Unity local, sin nueva build solicitada.
+
+- R10-FINAL: guía43 y reglas14PASS; Production2 18/18, EquipmentLoot9/9 y MasterCampaignV8 2/2. Previews128/12 repetidos tras ajuste final. MAIN limpia y sin Play; no nueva build. ENTREGA_REFINE10.md y REFINE10_REVIEW.html contienen resultados/límites; revisión humana pendiente.
+
+## 2026-12-03 — V10 ambiental: recursos completos, integración bloqueada por disco
+- Proyecto Desktop correcto, sin Git/subagentes. Unity6000.5.8f1 existente mantenido; no tocar proyecto Forestal paralelo.
+- Blender background:7módulos originales/UV/FBX/.blend,8208tri. TripoPortal yStatueSUCCESS,PBR4096,LOD0/1/2 y renders auténticos conservados. Aproximación110créditos documentales,cargo real no verificable,saldo comunicado390. Ledger con IDs sinURLs firmadas.
+- Preparados5archivosruntime yautoría de5regiones/5actividades persistentes. NO escenas creadas ni integración/Play/build validadas. Unity bloqueado por modal Low disk space:530MB al detectar,425MB al checkpoint. Usuario avisado de liberar≥10GB y cerrar aviso.
+- Para no dejar integración parcial:AudioDirector,ProductionJournalView yRegionalMiniMap restaurados byte a byte;2clasesnuevas conservadas fuera deAssets junto a copiaspreparadas enTools/WorldV10/Staged. MAIN sin cambio porSHA. No se borró trabajo previo.
+- offline_validate.py26checksPASS CRC,mapas4K,packing,kit,SHA ybaseline; NO pruebasUnity/FPS. apply_staged.py valida disco,SHAyrespalda antes de aplicar. Reanudación exacta enTools/WorldV10/RESUME.md yAI_STATE.
+- Alfa0.3,recorrido nuevoI–V,20misiones ybuildWindows permanecen pendientes; buildR2anterior conservada. No declarar V10terminada.
+
+## 2026-12-04 — V10 Alfa 0.3 R2 integrada y validada
+- Trabajo exclusivamente Desktop, sin Git/subagentes ni nuevas generaciones Tripo. Respaldos puntuales preservados.
+- Cinco regiones aditivas reales: bosque,frontera,cripta,fortaleza,santuario. Cinco actividades persistentes conectadas con campaña,23encargos en catálogo; personajes y sistemas anteriores conservados.
+- Reutilizados 7 módulos Blender y 2 assets Tripo anteriores; roble curvo,pavimento biselado y decorados exclusivos. Ocultación reversible de arte remoto legado; físicas intactas.
+- RTS: corregidas reservas fuera de NavMesh al construir Centro junto al borde. R2: navegación forestal en Awake antes de Continuar; Surface forestal desactivada deliberadamente para evitar duplicación.
+- QA: actividades72,UI/audio67,Production2 18/18dirigidas; campaña nueva I–V GuerreroHumano y linaje SHA; WindowsR2 193checks/12identidades,exit0 desde guardado forestal real. R1falló ese arranque adicional y se conserva evidencia.
+- Build R2 0errores/2avisos antiguos. ZIP R2 CRC/SHA PASS,942501982bytes; SHA396a97d7655238ff5a3141439141c2645bfd23bc19c5f06daa346aeb17a33e5b. R1ZIP histórico no distribuir.
+- Eliminación de nuestra extracciónQA rechazada por revisión automática; no se borró ni se intentó eludir. Alternativa incremental con ZIPR1 previamente verificado completada.
+- Unity con MAIN abierta/limpia,Play detenido. Docs/AI_STATE,ENTREGA_V10,V10_REVIEW yTools/WorldV10/RESUME actualizados. FPS interactivos,arte/balance humano y otras rutas/clases pendientes; no afirmar fase artística final.
+
+
+## 2026-12-04 — V11-LOCAL-REFINEMENT (en desarrollo)
+Implementación local en MAIN:menú/pausa,preview,kit y descanso,Mover/auxilio,talentos pasivos,mercado,mina,Elia,halo de botín,compañeros y casa reutilizada. Sin Git/Tripo/compras. Respaldos con SHA fuera de Assets; originales preservados.
+Pruebas dirigidas reales: {"front": 35, "camp": 30, "group": 21, "integration": 23, "visual": 38, "mine": 24, "shop": 22, "companions": 28};NUnit18/18. No sumar como regresión global. I nuevo PASS;II–V/build pendientes.
+Fallos QA conservados:icono SpriteMultiple y localización de PartyWorld corregidos;Escape virtual no certificado;consulta de reclutamiento incluía otro panel oculto, filtro acotado;texto de plazas vacías recortaba, abreviado y comprobado. Selección de edificio ya no se sustituye al refrescar contador.
+
+
+## V11-CHECKPOINT-CAMPAIGN-VERIFIED — 2026-12-04
+Cadena nueva I–V Guerrero enano PASS;II67/III104checks,IV–V1/1 nativa. SHA enlaza checkpointIII;inputs históricos restaurados. Notice15checks:retrato ydestino correctos héroe/compañero. Build/Windows/ZIP consultar Docs/ENTREGA_V11.md y reportes actuales;revisión humana y alcance V11 restante abiertos.
+
+
+## V11-CANDIDATE-WINDOWS-VERIFIED — 2026-12-04
+BuildAlfa0.4 candidata:Succeeded,0errores/2avisosCS0618preexistentesAudioDirector;7escenas.Windows original193PASS yZIPextraído193PASS,código0ambos.CRC/SHA/x64 verificados;V10conservada.MAINlimpia,Playdetenido,MAIN_SCENE y7escenas activas.
+Cadena I–V nuevaGuerreroEnano verificada;alcance V11 completo yrevisión humana siguen abiertos:ESC real,FPS,balance otras clases/ramas,arte yprofundidad talentos/acciones propias de aliados.Ver Docs/ENTREGA_V11.md;AI_STATE actualizado.
+
+
+## V111-PHASE0-USER-SAVE — 2026-12-04
+15archivos originales respaldadosSHA;copiarealElfoGuerrero4 elegida por usuario yHumano2 conservan datos;baseline56PASS;partida nueva CapI nativoPASS.Cargar=Continuar era bug de acceso real,sin selector.BUILDV11confirmada porPlayer.log,no atribuira ejecutableantiguo.Diagnóstico Docs/DIAGNOSTICO_V111.md.Nuevacelebración3clases porXPnativo en pruebas;fallovisual deMeshLegacy/TMP retenido/corregido,renderpendienteverificación.No buildV11.1 todavía.
+
+### 2026-12-04 — V111-INTEGRATION
+Selector de aventuras seguro, LevelCelebrationView/FantasyOrnamentGraphic, progresión activa compatible, CampRestSystem recupera Ilan antiguo sin borrar muerte permanente, CampaignSkillsView respeta actor. Menú/preview medieval y versión0.4.1. Pruebas y límites en Docs/AI_STATE.md y Logs/Refinement111. Originales protegidos; sin Git/Tripo/compras.
+
+### 2026-12-04 — V111-R2-WINDOWS
+ResidentNavigationRecovery acota recuperación de bloqueo de evasión en trabajadores;no cambia tareas,carga,recursos ni NavMesh global. Caso real del elfo4 reproducido antes ycorregido después. Build0.4.2 separada yZIP verificados en procesos originales/extraídos. Conservadas pruebas fallidas previas ytodos los guardados originales. Matriz y33capturas registradas;V11.1 no se da porcompleto.
+
+## V11.2 R3 · 2026-12-08
+Estado: avances verificados; fase completa pendiente. Centro/Defensa/guíaK reparados; caminos visuales URP desde rutas nativas, sin física nueva. Archivos: KingdomPanel.Contextual, CampaignKingdomOperations, WorldCampaignOperations, WorldExpansionChapter, WorldConstruction, WorldV10, SettlementApproachPaths, shader/materialcopiado, AssaultGuidanceTests ydiagnósticosopt-in; Tools/Refinement112R3. Backups puntuales con .meta.
+Pruebas: NUnit3/3;Editorasalto44/caminos41/Guardián50;Windows0.4.4asalto44/caminos41,pista39/UI30/nav31/driver62,regresión193raw+193portable;ZIPCRC/x64/211SHA;18originales yR2ZIP SHA intactos;MAINlimpia. Recibos/capturas Logs/Refinement112R3.
+Incidencia abierta P1: Ilan murió permanentemente enGuardiánIII QA; IV briefing/producción/suministrosreales, pero patrulla exigeacompañantevivo yKingdom bloquea reclutamientoRPG alternativo. No modificar losoriginales ni resucitar. Reanudar enotra copia dechapter4-ready.json sinrepetir gastos; luegoIV/V ypulido restante.
+
+## Instalador Aethernia044 — 2026-12-10
+NSIS3.13portable oficial, español/perusuario/Inicio/escritorio opcional/desinstalador. Archivo PARA_COMPARTIR/Instalar_Aethernia_0.4.4_Windows.exe,934199260bytes;SHA256 E5D18DB0CD9FCDCD180E055255B1D95D017DE42B14BAAA5B0C0A019FBDDE49C5. Compresiónzlib,212archivos idénticos; sin partidas/proyectoUnity. Fallo inicial de normalización de rutas nuevas corregido mediante Win32 ypreflight7PASS; intentos fallidos retenidos. QA final19checks+193deljuego;18guardados originales ycanarios personales conservados al desinstalar. Sin Git/Unity/credenciales/compras. Recibo Logs/Installer044/result.json. Sin firma digital ni validación visual del asistente.
+
+## V12 · primer bloque en desarrollo
+GuidedIntroduction ampliado sin nuevo sistema narrativo; Tutorial12 añade28definiciones, guía/repaso/opciones, senderoPSpooled128/NavMeshcompleto yD20de20caras conrenderdela resoluciónreal. Hooksdeaprendizaje solo trasaccionesaceptadas. Compilación y4NUnit inicialesPASS; QArealruta/Mara pasó, ctorNavMeshPath temprano corregido; recortesbotones/VFX refinados, adapterinventario actualizado. Prueba completa aún pendiente; sinnewbuild ni cambiosmodelos/escenas. Backupfuentes+meta y18partidasactuales; Logs/Tutorial12/Tools/Tutorial12.

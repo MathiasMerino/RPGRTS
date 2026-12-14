@@ -11,7 +11,7 @@ namespace Aethernia.Tests.Editor
 {
     public class VerticalIntegrationTests
     {
-        [SetUp] public void Open() { if (!EditorApplication.isPlaying) EditorSceneManager.OpenScene("Assets/01_Scenes/PlayablePrototype.unity"); }
+        [SetUp] public void Open() { if (!EditorApplication.isPlaying) EditorSceneManager.OpenScene("Assets/01_Scenes/01_GAMEPLAY/PlayablePrototype.unity"); }
         [Test] public void FinalSceneHasNoMissingSerializedReferences() { EnvironmentValidationTests.AssertSceneReferences(UnityEngine.SceneManagement.SceneManager.GetActiveScene()); }
         [UnityTest]
         public IEnumerator ClassesConstructionDungeonAndSaveShareOneState()

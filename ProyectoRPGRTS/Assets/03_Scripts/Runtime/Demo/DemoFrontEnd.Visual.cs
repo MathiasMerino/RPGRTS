@@ -9,7 +9,7 @@ namespace Aethernia
         public VisualPresentationProfile Presentation;
         private readonly Dictionary<string,ClassCardView> classCards=new Dictionary<string,ClassCardView>();
         private void PolishTitle(Transform p,string name,string title,float x,float y,float width,float height,float size)
-        {var text=ui.Text(p,name,title,x,y,width,height,size);text.color=Presentation.Gold;text.fontStyle=FontStyles.Bold;text.characterSpacing=1;}
+        {var text=ui.Text(p,name,title,x,y,width,height,size,size>=36?TypographyRole.Title:TypographyRole.Heading);text.color=Presentation.Gold;if(Typography==null){text.fontStyle=FontStyles.Bold;text.characterSpacing=1;}}
         private void BuildPolishedMain()
         {
             var main=Panel(DemoScreen.Main,"Main menu");
@@ -23,7 +23,7 @@ namespace Aethernia
             Add(main,"quit","Salir del juego",82,538,556,Quit);
             ui.Text(main,"Demo label","EXPLORA · REÚNE TU COMPAÑÍA · ELIGE TU DESTINO",82,606,556,36,16).color=Presentation.Gold;
             var art=Presentation.Find("monk");var feature=Instantiate(Presentation.CardPrefab,main,false);var r=(RectTransform)feature.transform;r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(776,-86);r.sizeDelta=new Vector2(368,462);
-            var card=feature.GetComponent<ClassCardView>();card.Bind(art,()=>{});card.Select(false);card.Button.enabled=false;card.GetComponent<Image>().raycastTarget=false;card.Selection.text="ILUSTRACIÓN PROVISIONAL";
+            var card=feature.GetComponent<ClassCardView>();card.Bind(art,()=>{},Typography);card.Select(false);card.Button.enabled=false;card.GetComponent<Image>().raycastTarget=false;card.Selection.text="ILUSTRACIÓN DE CLASE";
             ui.Text(main,"World invitation","Una frontera de aldeas, ruinas y caminos por descubrir.",764,568,440,64,22).color=Presentation.Text;
         }
         private void BuildPolishedCharacter()

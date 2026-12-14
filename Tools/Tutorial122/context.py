@@ -1,0 +1,5 @@
+from pathlib import Path
+b=Path('ProyectoRPGRTS/Assets/03_Scripts/Runtime')
+p=b/'CampaignMasterV8/CampaignGuidance.cs';s=p.read_text(encoding='utf-8-sig').replace('public static Vector3 Target(DemoFlow f)\n        {','public static Vector3 Target(DemoFlow f)\n        {\n            if(Tutorial122Context.TryTarget(f,out var contextual))return contextual;');p.write_text(s,encoding='utf-8')
+p=b/'Demo/DemoSettlementPanel.Catalog.cs';s=p.read_text(encoding='utf-8-sig').replace('private string category = "";','private string category = "";public string SelectedCategory=>category==""?"":category=="ADMIN"?"townhall":category=="POBLACIÓN"?"house":category=="MILITAR"?"barracks":"farm";');p.write_text(s,encoding='utf-8')
+p=b/'Demo/GuidedIntroduction.cs';s=p.read_text(encoding='utf-8-sig').replace('var selected=candidates.OrderBy(Priority).FirstOrDefault();','var selected=candidates.OrderBy(Priority).FirstOrDefault();var contextual=Tutorial122Context.Lesson(flow);if(contextual!=null&&reviewId==null)selected=TutorialLessons.Omitted(observed,contextual.Id)?null:contextual;');p.write_text(s,encoding='utf-8')

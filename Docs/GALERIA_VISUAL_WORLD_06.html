@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aethernia · comparación visual 06</title>
+<style>
+body{margin:0;background:#141714;color:#e6decc;font:16px system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:24px}h1{font-family:Georgia,serif;color:#dcc08b}p{line-height:1.55}a{color:#e6c886}section{margin:28px 0;padding:16px;background:#20261f;border:1px solid #55513c}h2{margin:0 0 12px;font-size:20px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}img{width:100%;display:block;cursor:zoom-in}figcaption{padding:8px;background:#101310;color:#d4cbb8}.note{color:#bdbaa7;font-size:14px}@media(max-width:750px){.pair{grid-template-columns:1fr}main{padding:12px}}
+</style><main>
+<h1>Crónicas de Aethernia · Visual World Evolution 06</h1>
+<p>Capturas auténticas de Unity en Play Mode, 1920 × 1080. Comparación con encuadres equivalentes. Pulsa una imagen para abrirla a resolución completa.</p>
+<p>Mejora visual acotada: arquitectura, suelo y caminos conservados; detalle de madera, accesorios y vegetación. El acabado comercial de referencia y la aprobación artística humana siguen pendientes.</p>
+<p><a href="GUIA_VISUAL_WORLD_06.md">Guía y escena para Play</a> · <a href="ESTADO_VISUAL_WORLD_06.md">Pruebas, rendimiento y límites</a> · <a href="RECURSOS_FALTANTES_VISUAL_06.csv">Modelos pendientes</a></p>
+<div id="gallery"></div>
+<p class="note">Los números 1/2/3 de las imágenes del reino representan su evolución, no el nivel del héroe mostrado en el HUD. Los trabajadores pueden desplazarse entre capturas. Los tiempos offscreen del Editor no son FPS interactivos.</p>
+<script>
+const base="../ProyectoRPGRTS/Logs/VisualWorld06/";
+const pairs=[["Aldea · revisión R4","r4-before.png","r4-after.png"],["Reino nivel 1 · campamento","kingdom-1-before-1080.png","kingdom-1-after-1080.png"],["Reino nivel 2 · aldea","kingdom-2-before-1080.png","kingdom-2-after-1080.png"],["Reino nivel 3 · fortificación","kingdom-3-before-1080.png","kingdom-3-after-1080.png"],["Ruinas · vegetación periférica discreta","ruins-before-1080.png","ruins-after-1080.png"]];
+for(const [title,before,after] of pairs){
+ const section=document.createElement("section"),h=document.createElement("h2"),row=document.createElement("div");h.textContent=title;row.className="pair";
+ for(const [caption,file]of[["Antes",before],["Después",after]]){const figure=document.createElement("figure"),link=document.createElement("a"),img=document.createElement("img"),label=document.createElement("figcaption");link.href=base+file;link.target="_blank";img.src=link.href;img.alt=title+" · "+caption;img.loading="lazy";label.textContent=caption;link.append(img);figure.append(link,label);row.append(figure);}
+ section.append(h,row);document.getElementById("gallery").append(section);
+}
+</script></main></html>

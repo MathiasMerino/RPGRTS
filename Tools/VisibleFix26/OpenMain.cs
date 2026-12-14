@@ -1,0 +1,2 @@
+using System;using UnityEngine;using UnityEditor.SceneManagement;using UnityEngine.SceneManagement;using Aethernia;
+public static class V26OpenMain{public static object Run(){if(Application.isPlaying||SceneManager.GetActiveScene().isDirty)throw new Exception("Save/stop owned QA before switching");EditorSceneManager.OpenScene(Chapter01Flow.ScenePath);return Chapter01Flow.ScenePath;}}

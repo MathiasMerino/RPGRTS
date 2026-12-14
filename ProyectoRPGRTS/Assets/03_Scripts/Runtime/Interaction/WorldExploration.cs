@@ -28,6 +28,7 @@ namespace Aethernia
         private TMP_Text body, title, focusLabel, neutralPortrait;
         private Image portrait;
         private Action confirm;
+        private bool convoyChoice;
         private InteractionPoint speaker;
         private float nextScan;
         private PlayerCommands commands;
@@ -40,7 +41,7 @@ namespace Aethernia
         private void Start()
         {
             commands = FindAnyObjectByType<PlayerCommands>();
-            var ui = new DemoWidgets(Flow.Front.Font, Flow.Front.Theme.ButtonSprite, Flow.Front.Presentation);
+            var ui = Flow.Front.CreateWidgets();
             dialogue = DemoWidgets.Rect(Flow.ExistingHud.transform, "World conversation", 0, 0, 650, 288);
             dialogue.anchorMin = dialogue.anchorMax = dialogue.pivot = new Vector2(.5f, .5f);
             dialogue.anchoredPosition = Vector2.zero; ui.Surface(dialogue, new Color(.06f, .06f, .045f, .98f));
@@ -49,8 +50,8 @@ namespace Aethernia
             if(Flow.Session.Rules.CoreRefine)
                 neutralPortrait=ui.Text(dialogue,"Neutral identity","",18,18,82,110,28);
             if(neutralPortrait!=null)neutralPortrait.alignment=TextAlignmentOptions.Center;
-            title = ui.Text(dialogue, "Speaker", "", 120, 18, 510, 36, 23);
-            body = ui.Text(dialogue, "Dialogue", "", 120, 62, 510, 152, 18);
+            title = ui.Text(dialogue, "Speaker", "", 120, 18, 510, 36, 23, TypographyRole.Heading);
+            body = ui.Text(dialogue, "Dialogue", "", 120, 62, 510, 152, 18, TypographyRole.Dialogue);
             ConfirmButton = ui.Button(dialogue, "World confirm", "Continuar", 120, 230, 300, 40, Confirm);
             CloseButton = ui.Button(dialogue, "World close", "Cerrar · Esc", 440, 230, 190, 40, Close);
             AlternativeButton = ui.Button(dialogue, "World alternative", "", 288, 230, 166, 40, () => ConfirmChoice(alternative));
@@ -89,7 +90,7 @@ namespace Aethernia
         private void Update()
         {
             if(observedState!=Flow.Session.State){observedState=Flow.Session.State;Close();nextScan=0;}
-            if (DialogueOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
+            if (DialogueOpen && Keyboard.current != null && UiEscapeRouter.LegacyPressed) Close();
             if (!Flow.IsPlaying || Flow.Session.Paused || Flow.Session.Mode != PrototypeMode.Exploration) { if (DialogueOpen) Close(); return; }
             if (DialogueOpen || Flow.Session.WorldUiOpen || Time.unscaledTime < nextScan) return;
             nextScan = Time.unscaledTime + .25f;
@@ -118,7 +119,7 @@ namespace Aethernia
         {
             if (dialogue != null) dialogue.gameObject.SetActive(false);
             if (Flow != null && speaker != null) Flow.Session.WorldUiOpen = false;
-            speaker = null; confirm = null; alternative = null;
+            speaker = null; confirm = null; alternative = null; convoyChoice = false;
         }
         public void Confirm() => ConfirmChoice(confirm);
         private void ConfirmChoice(Action action)
@@ -127,6 +128,11 @@ namespace Aethernia
             var s = Flow.Session;
             if (s.Mode != PrototypeMode.Exploration || s.Paused || Vector3.Distance(speaker.transform.position, Flow.Director.Hero.transform.position) > speaker.Reach || !commands.HasInteractionSight(speaker))
             { Close(); s.Say("La conversación terminó: acércate de nuevo."); return; }
+            if(convoyChoice)
+            {
+                var error=WorldCampaignOperations.ConvoyChoiceError(s.State,"aid");
+                if(error!=null){body.text=error+"\nEsc: cerrar · I: inventario. Puedes vender objetos en tu reino.";s.Say(error);return;}
+            }
             Close(); action?.Invoke();
         }
         public bool TalkCaptain()
@@ -150,9 +156,15 @@ namespace Aethernia
                 : "Primero devuelve las provisiones al habitante. Puedes reconocer el sendero y las ruinas mientras tanto.",
                 DemoFlow.CanVisitPatrol(Flow.Session) ? "Preparar patrulla" : null, () => Flow.BeginPatrol(), "warrior");
         }
-        private bool Show(InteractionPoint point, string name, string message, string action, Action callback, string classId, string alternativeText=null, Action alternativeCallback=null)
+        internal bool Show(InteractionPoint point, string name, string message, string action, Action callback, string classId, string alternativeText=null, Action alternativeCallback=null)
         {
             if (DialogueOpen || Flow.Session.WorldUiOpen || dialogue == null) return false;
+            if(alternativeCallback==null&&point!=null&&point.FactId==Chapter01Log.Merchant)
+            {
+                alternativeText="Examinar el puesto";
+                alternativeCallback=()=>{Close();Show(point,"Mercado de Elia","Un toldo de lona protege el mostrador, los cestos y las provisiones. Habla con Elia para conocer sus encargos o comerciar.",null,null,"monk","Volver con Elia",()=>{Close();Flow.Session.CompleteInteraction(point.FactId,point.DisplayName);});};
+            }
+            ResetDialogueLayout();
             Flow.ExistingHud.ClosePanels(); Flow.Director.Hero.Stop(); speaker = point; confirm = callback;
             title.text = name; body.text = message; ConfirmButton.gameObject.SetActive(action != null);
             ConfirmButton.GetComponentInChildren<TMP_Text>().text = action ?? "Continuar";
@@ -168,8 +180,23 @@ namespace Aethernia
             Flow.Session.WorldUiOpen = true; dialogue.gameObject.SetActive(true); dialogue.SetAsLastSibling();
             return true;
         }
+        private static void Place(RectTransform rect,float x,float y,float width,float height){rect.anchoredPosition=new Vector2(x,-y);rect.sizeDelta=new Vector2(width,height);}
+        private void ResetDialogueLayout(){convoyChoice=false;dialogue.sizeDelta=new Vector2(650,288);Place(title.rectTransform,120,18,510,36);Place(body.rectTransform,120,62,510,152);body.gameObject.SetActive(true);portrait.gameObject.SetActive(true);if(neutralPortrait!=null)neutralPortrait.gameObject.SetActive(true);Place((RectTransform)ConfirmButton.transform,120,230,300,40);Place((RectTransform)AlternativeButton.transform,288,230,166,40);}
+        internal bool ShowConvoyChoice(InteractionPoint point,Action aid,Action keep)
+        {
+            if(!Show(point,"LOS SUMINISTROS DEL CONVOY","Elige el destino de la carga recuperada. La decisión se guardará una sola vez.","AYUDAR A TODOS",aid,"","GUARDAR PARTE",keep))return false;
+            convoyChoice=true;
+            var error=WorldCampaignOperations.ConvoyChoiceError(Flow.Session.State,"aid");
+            if(error!=null)body.text=error+"\nEsc: cerrar · I: inventario. Puedes vender objetos en tu reino.";
+            dialogue.sizeDelta=new Vector2(740,408);Place(title.rectTransform,24,20,692,42);Place(body.rectTransform,24,72,692,60);portrait.gameObject.SetActive(false);if(neutralPortrait!=null)neutralPortrait.gameObject.SetActive(false);
+            Place((RectTransform)ConfirmButton.transform,24,146,334,172);Place((RectTransform)AlternativeButton.transform,382,146,334,172);Place((RectTransform)CloseButton.transform,24,346,692,42);
+            void Card(Button button,string text){var t=button.GetComponentInChildren<TMP_Text>();t.text=text;t.fontSize=20;t.enableAutoSizing=true;t.fontSizeMin=16;t.fontSizeMax=20;t.alignment=TextAlignmentOptions.Center;}
+            Card(ConfirmButton,"AYUDAR A TODOS\n\n20 oro · 10 madera · 8 alimento\n+4 reputación\n1 fragmento");Card(AlternativeButton,"GUARDAR PARTE\n\n30 oro · 12 madera · 2 alimento\n−2 reputación\n1 fragmento");return true;
+        }
         private bool? Interact(string id, string name)
         {
+            var chapter = Flow.Session.Chapter01?.Interact(id);
+            if (chapter.HasValue) return chapter;
             var item = Interactions.FirstOrDefault(i => i != null && i.GetComponent<InteractionPoint>().FactId == id);
             if (item == null) return null;
             var s = Flow.Session; var point = item.GetComponent<InteractionPoint>();
@@ -193,7 +220,7 @@ namespace Aethernia
                     s.Say(item.Kind == WorldInteractionKind.Chest ? "Alijo encontrado: +8 oro. Recompensa única." : "Ramas secas recogidas: +3 madera. Recurso único."); return true;
                 case WorldInteractionKind.Door:
                     return Show(point, name, item.Description, "Pedir provisiones · una vez", () =>
-                    { if (s.HasFact(id)) { s.Say("Ya recibiste las provisiones del almacén."); return; } s.State.Facts.Add(id); s.State.Food = Math.Min(1000000, s.State.Food + 2); s.Say("Almacén abierto: +2 alimento. Entrega única registrada."); }, "monk");
+                    { if (s.HasFact(id)) { s.Say("Ya recibiste las provisiones del almacén."); return; } s.State.Facts.Add(id); s.State.Food = Math.Min(1000000, s.State.Food + 2); var audio=AudioDirector.Instance; audio?.Play(audio.Library?.Door,point.transform.position); s.Say("Almacén abierto: +2 alimento. Entrega única registrada."); }, "monk");
                 case WorldInteractionKind.Store:
                     return Show(point, name, "Recursos compartidos con construcción y ejército: " + s.State.Gold + " oro, " + s.State.Wood + " madera, " + s.State.Food + " alimento. El centro y el taller habilitan la producción existente.", null, null, "monk");
                 default: return Show(point, name, item.Description, null, null, "mage");

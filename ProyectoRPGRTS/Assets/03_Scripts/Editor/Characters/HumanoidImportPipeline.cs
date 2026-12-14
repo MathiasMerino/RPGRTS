@@ -37,7 +37,9 @@ namespace Aethernia.Editor.Characters
             if(renderers.Length==0) errors.Add("Falta geometría visual; la plantilla vacía no es un personaje importado.");
             else
             {
-                var bounds=renderers[0].bounds; foreach(var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+                var bounds = MeasureSkinnedBounds(model);
+                if (bounds.size.sqrMagnitude < .0001f)
+                { bounds = renderers[0].bounds; foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds); }
                 if(bounds.size.y<1.70f || bounds.size.y>1.90f) errors.Add("Talla piloto fuera de 1,70–1,90 m; objetivo 1,80 m, sin escalar el controlador.");
                 if(Mathf.Abs(bounds.min.y-model.transform.position.y)>.05f) errors.Add("El pivote debe situar los pies a Y=0 (tolerancia 5 cm).");
                 foreach(var renderer in renderers) foreach(var material in renderer.sharedMaterials)
@@ -46,31 +48,79 @@ namespace Aethernia.Editor.Characters
             }
             return errors.Distinct().ToList();
         }
-        public static GameObject CreateCandidate(GameObject fbx, HumanoidAnimationProfile profile, Material overrideMaterial, string path)
+        public static Bounds MeasureSkinnedBounds(GameObject instance)
         {
-            var source=AssetDatabase.GetAssetPath(fbx);
-            if(fbx==null || !source.EndsWith(".fbx",StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Selecciona un FBX real importado.");
-            if(!path.StartsWith(HumanoidPipelineBuilder.Prefabs+"/",StringComparison.Ordinal) || !path.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase) || path.Contains(".."))
-                throw new InvalidOperationException("Guardar el candidato dentro de la carpeta de prefabs Humanoid.");
-            if(AssetDatabase.LoadMainAssetAtPath(path)!=null) throw new InvalidOperationException("No sobrescribir un prefab existente.");
+            var first = true; var bounds = new Bounds();
+            foreach (var skin in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (skin.sharedMesh == null) continue;
+                var baked = new Mesh();
+                try
+                {
+                    skin.BakeMesh(baked, false); // LocalToWorld applies the renderer scale once.
+                    var matrix = skin.transform.localToWorldMatrix;
+                    foreach (var vertex in baked.vertices)
+                    {
+                        var point = matrix.MultiplyPoint3x4(vertex);
+                        if (first) { bounds = new Bounds(point, Vector3.zero); first = false; }
+                        else bounds.Encapsulate(point);
+                    }
+                }
+                finally { Object.DestroyImmediate(baked); }
+            }
+            return bounds;
+        }
+        public static string CandidateDirectory(GameObject fbx)
+        {
+            var source = AssetDatabase.GetAssetPath(fbx);
+            if (fbx == null || !source.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase) || PrefabUtility.GetPrefabAssetType(fbx) != PrefabAssetType.Model)
+                throw new InvalidOperationException("Selecciona un FBX real importado.");
+            return source.StartsWith("Assets/LocalOnly/", StringComparison.OrdinalIgnoreCase)
+                ? System.IO.Path.GetDirectoryName(source).Replace('\\', '/') : HumanoidPipelineBuilder.Prefabs;
+        }
+        private static Animator PrepareBody(GameObject fbx, Material material, Transform root, float yaw = 0)
+        {
+            var body = (GameObject)PrefabUtility.InstantiatePrefab(fbx, root);
+            body.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            var animator = body.GetComponentInChildren<Animator>(true);
+            if (animator != null)
+            {
+                animator.enabled = false; animator.applyRootMotion = false; animator.fireEvents = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
+            }
+            if (material != null)
+                foreach (var renderer in body.GetComponentsInChildren<Renderer>(true))
+                {
+                    renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                }
+            return animator;
+        }
+        public static List<string> AuditCandidate(GameObject fbx, Material material)
+        {
+            CandidateDirectory(fbx);
+            var root = new GameObject("Humanoid audit");
+            try { PrepareBody(fbx, material, root.transform); return Audit(root); }
+            finally { Object.DestroyImmediate(root); }
+        }
+        public static GameObject CreateCandidate(GameObject fbx, HumanoidAnimationProfile profile, Material overrideMaterial, string path, float bodyYaw = 0)
+        {
+            var directory = CandidateDirectory(fbx);
+            if (System.IO.Path.GetDirectoryName(path)?.Replace('\\', '/') != directory ||
+                !path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) || path.Contains(".."))
+                throw new InvalidOperationException("Guardar junto al FBX privado o en la carpeta Humanoid de fuentes aprobadas.");
+            if (AssetDatabase.LoadMainAssetAtPath(path) != null) throw new InvalidOperationException("No sobrescribir un prefab existente.");
             var root=new GameObject(System.IO.Path.GetFileNameWithoutExtension(path));
             try
             {
-                var body=(GameObject)PrefabUtility.InstantiatePrefab(fbx,root.transform);
-                var animator=body.GetComponentInChildren<Animator>(true);
-                if(animator!=null) { animator.enabled=false; animator.applyRootMotion=false; animator.fireEvents=false; }
-                if(overrideMaterial!=null)
-                    foreach(var renderer in body.GetComponentsInChildren<Renderer>(true))
-                    {
-                        renderer.sharedMaterials=Enumerable.Repeat(overrideMaterial,renderer.sharedMaterials.Length).ToArray();
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
-                    }
+                var animator = PrepareBody(fbx, overrideMaterial, root.transform, bodyYaw);
                 var errors=Audit(root); if(errors.Count>0) throw new InvalidOperationException(string.Join("\n",errors));
                 var rig=root.AddComponent<HumanoidVisualRig>(); rig.Configure(animator);
                 root.AddComponent<HumanoidAnimationDriver>().Configure(rig,profile);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
-                var bindings=HumanoidPipelineBuilder.CreateSockets(root.transform,animator);
-                root.AddComponent<CharacterVisualModel>().ConfigureBindings(bindings);
+                var model = root.AddComponent<CharacterVisualModel>();
+                model.ConfigureBindings(HumanoidPipelineBuilder.CreateSockets(root.transform, animator, out var weaponAnchor));
+                model.ConfigureAnchor(weaponAnchor);
                 return PrefabUtility.SaveAsPrefabAsset(root,path);
             }
             finally { Object.DestroyImmediate(root); }

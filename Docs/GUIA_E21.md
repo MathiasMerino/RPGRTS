@@ -1,6 +1,6 @@
 # E21 — Guía para probar la campaña
 
-Extrae el ZIP de E21, abre **Aethernia.exe** y elige **Nueva partida**. En Unity 6000.5.8f1, abre `Assets/01_Scenes/AetherniaE21Campaign.unity` y pulsa Play.
+Extrae el ZIP de E21, abre **Aethernia.exe** y elige **Nueva partida**. En Unity 6000.5.8f1, abre `Assets/01_Scenes/01_GAMEPLAY/AetherniaE21Campaign.unity` y pulsa Play.
 
 1. Usa WASD y habla con Mara con **E** o el botón de interacción. Completa y entrega **El cargamento perdido**. Con Mago, comprueba el alcance antes de usar Acercarse.
 2. Lee la señal del cruce y pulsa **Anotar pista**. Busca a Elia y elige **Entregar informe** o **Reparar**. El **Registro** muestra el resultado.

@@ -1,0 +1,286 @@
+{
+  "status": "three_elf_models_integrated_after_gameplay_qa",
+  "submitted_operations": 18,
+  "verified_charge": null,
+  "reference_budget_ceiling": 330,
+  "reference_estimate_per_character": 60,
+  "reference_estimate_batch": 180,
+  "price_source": "Installed Tripo Studio skill credit-rules.md; reference only, not account quote or enforceable actual spending cap",
+  "requirements": [
+    "Confirm available Studio balance per V5 section16",
+    "Use only Studio OAuth; no commercial API",
+    "Inspect and validate each result before replacing old characters",
+    "Do not generate new animations; reuse Unity Humanoid clips",
+    "Stop before reference budget330; unknown-cost optional operations require verification"
+  ],
+  "stages": [
+    {
+      "operation": "HD untextured geometry",
+      "reference_credits": 15
+    },
+    {
+      "operation": "triangle retopology",
+      "reference_credits": 5
+    },
+    {
+      "operation": "2K texture",
+      "reference_credits": 10
+    },
+    {
+      "operation": "human material style reference",
+      "reference_credits": 5
+    },
+    {
+      "operation": "PBR maps",
+      "reference_credits": 5
+    },
+    {
+      "operation": "Unity biped rig",
+      "reference_credits": 20
+    }
+  ],
+  "characters": [
+    {
+      "class": "warrior",
+      "height_m": 1.86,
+      "key": "aethernia-masterv5-elf-warrior-base-20261129-v1",
+      "reference": "Assets/LocalOnly/Production06/Resources/AetherniaProduction06/Portraits/human_warrior.png",
+      "prompt": "Original adult male high elf warrior for Aethernia, dark medieval semi-realistic 3D fantasy RPG. Distinct angular elven face, modest pointed ears clearly visible, narrow elegant athletic proportions and long limbs. Original refined leaf-shaped articulated steel armour over dark forest-green padded leather, restrained bronze clasps, short segmented hip plates ending well above the knees, practical boots. Clearly lighter and more agile than a human veteran. No copied human costume. Complete body, neutral symmetrical relaxed A-pose, open separated fingers, feet shoulder-width apart. Anatomically believable hands and face. No cape, no long loose skirt, no base, no weapons or shield attached: independent sword and shield will be equipped later. Clean silhouette, coherent realistic metal/leather/cloth surfaces."
+    },
+    {
+      "class": "mage",
+      "height_m": 1.86,
+      "key": "aethernia-masterv5-elf-mage-base-20261129-v1",
+      "reference": "Assets/LocalOnly/Production06/Resources/AetherniaProduction06/Portraits/human_mage.png",
+      "prompt": "Original adult male high elf mage for Aethernia, dark medieval semi-realistic 3D fantasy RPG. Refined angular intelligent elven face, natural proportions, small clearly pointed ears, swept-back silver hair. Slender vertical silhouette. Original layered dark teal and muted violet arcane tunic, discrete engraved runic metal clasps, fitted leather waist belt and small component pouches, split garment ending above knees over practical trousers and soft boots. Distinct costume from a human mage, no copied human robe. Full body, neutral relaxed symmetrical A-pose, separated open fingers, legs shoulder-width apart. Believable anatomy and cloth construction. No hood hiding ears, no cape, no floor-length robe, no base, no integrated staff or books. Staff will be a separate equipped prop. Clear isometric silhouette."
+    },
+    {
+      "class": "monk",
+      "height_m": 1.86,
+      "key": "aethernia-masterv5-elf-monk-base-20261129-v1",
+      "reference": "Assets/LocalOnly/Production06/Resources/AetherniaProduction06/Portraits/human_monk.png",
+      "prompt": "Original adult male high elf monk for Aethernia, dark medieval semi-realistic 3D fantasy RPG. Distinct angular elven face with clearly pointed ears, short swept-back dark blond hair, natural healthy skin, calm disciplined expression. Lean agile athletic believable build with long limbs. Original asymmetrical martial linen wrap over one shoulder in muted ochre and deep moss green, broad dark cloth sash, functional loose trousers, fitted forearm wraps and ankle bands, light closed martial shoes. Tiny discreet wooden monastic accessory. No reused human costume, no heavy armour, no weapon, no cape or long skirt. Complete body in a neutral relaxed symmetrical A-pose, palms open and all fingers clearly separated. Clean readable isometric silhouette, believable materials and anatomy. Unarmed fighting animations will be retargeted in Unity."
+    }
+  ],
+  "reference_estimate_submitted": 180,
+  "operations": [
+    {
+      "operation": "tripo_text_to_model",
+      "idempotency_key": "aethernia-masterv5-elf-warrior-base-20261129-v1",
+      "task_id": "01a227fb-4379-7b4a-ba08-4cba88918cfb",
+      "status": "success",
+      "reference_credits": 15,
+      "actual_credits": null,
+      "model_id": "01a227fb-b331-7471-a7fd-8e901e606c96"
+    },
+    {
+      "operation": "tripo_remesh_model",
+      "task_id": "01a227fd-a120-7279-8b03-4429dc27c4d9",
+      "idempotency_key": "aethernia-masterv5-elf-warrior-remesh-20261129-v1",
+      "status": "success",
+      "reference_credits": 5,
+      "actual_credits": null,
+      "model_id": "01a227fd-b223-7090-88c6-bd3314ebd93b"
+    },
+    {
+      "operation": "tripo_texture_model",
+      "task_id": "01a227ff-9467-78f9-88a0-a81edc0a15d5",
+      "idempotency_key": "aethernia-masterv5-elf-warrior-texture-20261129-v1",
+      "status": "success",
+      "reference_credits": 15,
+      "actual_credits": null,
+      "model_id": "01a22800-17ff-7774-8c35-149ea1631f9c"
+    },
+    {
+      "operation": "tripo_generate_pbr",
+      "task_id": "01a22801-5986-7ecb-ad24-68fa2cfcfe25",
+      "idempotency_key": "aethernia-masterv5-elf-warrior-pbr-20261129-v1",
+      "status": "success",
+      "reference_credits": 5,
+      "actual_credits": null,
+      "model_id": "01a22801-b350-70ee-be66-b41889ed236f"
+    },
+    {
+      "operation": "tripo_rig_model",
+      "task_id": "01a22802-fa33-7f11-9599-751635983156",
+      "idempotency_key": "aethernia-masterv5-elf-warrior-rig-20261129-v1",
+      "status": "success",
+      "reference_credits": 20,
+      "actual_credits": null,
+      "model_id": "01a22805-6ed2-7763-ac60-eeaad176336d"
+    },
+    {
+      "operation": "tripo_export_model",
+      "task_id": "01a22806-4ff2-719f-89fa-ee3366f36f4c",
+      "idempotency_key": "aethernia-masterv5-elf-warrior-fbx-20261129-v1",
+      "status": "success",
+      "reference_credits": 0,
+      "quota_remaining": null,
+      "actual_credits": null,
+      "export_id": "01a22806-d310-7de5-b957-cb4b74190e53"
+    },
+    {
+      "class": "mage",
+      "operation": "tripo_text_to_model",
+      "idempotency_key": "aethernia-masterv5-elf-mage-base-20261129-v1",
+      "task_id": "01a22820-3bfa-72d8-80b4-8e35e6164e8e",
+      "status": "success",
+      "reference_credits": 15,
+      "actual_credits": null,
+      "model_id": "01a22820-c83b-75d2-bae7-e18dd990f548"
+    },
+    {
+      "class": "monk",
+      "operation": "tripo_text_to_model",
+      "idempotency_key": "aethernia-masterv5-elf-monk-base-20261129-v1",
+      "task_id": "01a22820-4088-7293-a4b1-6b8898ba5a6f",
+      "status": "success",
+      "reference_credits": 15,
+      "actual_credits": null,
+      "model_id": "01a22820-d9cf-7dcb-be01-3e1b2a6c713c"
+    },
+    {
+      "class": "mage",
+      "operation": "tripo_remesh_model",
+      "idempotency_key": "aethernia-masterv5-elf-mage-remesh-20261129-v1",
+      "task_id": "01a22822-1d1a-7d77-952f-fb2d30d90277",
+      "reference_credits": 5,
+      "actual_credits": null,
+      "status": "success",
+      "model_id": "01a22822-a083-761c-bb67-784c39503a02"
+    },
+    {
+      "class": "monk",
+      "operation": "tripo_remesh_model",
+      "idempotency_key": "aethernia-masterv5-elf-monk-remesh-20261129-v1",
+      "task_id": "01a22822-214b-7cc2-9226-c176f7d47930",
+      "reference_credits": 5,
+      "actual_credits": null,
+      "status": "success",
+      "model_id": "01a22822-464d-79c9-b550-a84f74b9b0fd"
+    },
+    {
+      "class": "mage",
+      "operation": "tripo_texture_model",
+      "idempotency_key": "aethernia-masterv5-elf-mage-texture-20261129-v1",
+      "task_id": "01a22825-7212-75a0-bc42-9c5e4302eb50",
+      "reference_credits": 15,
+      "actual_credits": null,
+      "status": "success",
+      "model_id": "01a22825-f597-7c12-bc34-dbf04f67efb8"
+    },
+    {
+      "class": "monk",
+      "operation": "tripo_texture_model",
+      "idempotency_key": "aethernia-masterv5-elf-monk-texture-20261129-v1",
+      "task_id": "01a22825-7e62-7836-a584-cc8625a73cd4",
+      "reference_credits": 15,
+      "actual_credits": null,
+      "status": "success",
+      "model_id": "01a22825-f614-7d6c-8af7-46d42157b9bb"
+    },
+    {
+      "class": "mage",
+      "operation": "tripo_generate_pbr",
+      "idempotency_key": "aethernia-masterv5-elf-mage-pbr-20261129-v1",
+      "task_id": "01a22828-3a68-705c-aa10-976ecf2ce44d",
+      "reference_credits": 5,
+      "actual_credits": null,
+      "status": "success",
+      "model_id": "01a22829-6792-76de-8bb3-22229d5891fb"
+    },
+    {
+      "class": "monk",
+      "operation": "tripo_generate_pbr",
+      "idempotency_key": "aethernia-masterv5-elf-monk-pbr-20261129-v1",
+      "task_id": "01a22828-4118-7d94-b348-a0fb6f73170b",
+      "reference_credits": 5,
+      "actual_credits": null,
+      "status": "success",
+      "model_id": "01a22828-8e48-71af-b7cb-3531264bdfdc"
+    },
+    {
+      "class": "mage",
+      "operation": "tripo_rig_model",
+      "idempotency_key": "aethernia-masterv5-elf-mage-rig-20261129-v1",
+      "task_id": "01a2282a-48bb-75f2-a1a6-232eda6ee6ee",
+      "reference_credits": 20,
+      "actual_credits": null,
+      "status": "success",
+      "model_id": "01a2282a-751f-73fd-93e7-a328ab05b7c6"
+    },
+    {
+      "class": "monk",
+      "operation": "tripo_rig_model",
+      "idempotency_key": "aethernia-masterv5-elf-monk-rig-20261129-v1",
+      "task_id": "01a2282a-4f54-706e-b8b9-57d69753766d",
+      "reference_credits": 20,
+      "actual_credits": null,
+      "status": "success",
+      "model_id": "01a2282a-8177-76ef-be67-3fdd08dfa578"
+    },
+    {
+      "class": "mage",
+      "operation": "tripo_export_model",
+      "idempotency_key": "aethernia-masterv5-elf-mage-fbx-20261129-v1",
+      "task_id": "01a2282c-5b8d-7175-8d11-b32de2951512",
+      "reference_credits": 0,
+      "actual_credits": null,
+      "status": "success",
+      "export_id": "01a2282c-add8-738c-9c61-71e7bf25c04b"
+    },
+    {
+      "class": "monk",
+      "operation": "tripo_export_model",
+      "idempotency_key": "aethernia-masterv5-elf-monk-fbx-20261129-v1",
+      "task_id": "01a2282c-635a-7cb6-a3cc-b6ba5cd02417",
+      "reference_credits": 0,
+      "actual_credits": null,
+      "status": "success",
+      "export_id": "01a2282c-89e1-7b33-80a2-0c37878cded6"
+    }
+  ],
+  "pilot": {
+    "prefab": "Assets/LocalOnly/Tripo/MasterV5/ElfWarrior/ElfWarrior_Forward_Candidate.prefab",
+    "height_m": 1.86,
+    "triangles": 28000,
+    "humanoid_bones": 54,
+    "source_bones": 67,
+    "uv_layers": 1,
+    "sampled_clips": 7,
+    "samples_per_clip": 9,
+    "visual_facing_wrapper_pending": false,
+    "published": false,
+    "gameplay_checks_passed": 23
+  },
+  "actual_charge": null,
+  "balance_reported_by_user": 1240,
+  "balance_source": "User confirmation in this chat; not MCP query",
+  "published_models": [
+    {
+      "class": "warrior",
+      "prefab": "Assets/LocalOnly/Tripo/MasterV5/ElfWarrior/ElfWarrior_Equipped_Candidate.prefab",
+      "triangles": 28000
+    },
+    {
+      "class": "mage",
+      "prefab": "Assets/LocalOnly/Tripo/MasterV5/ElfMage/ElfMage_Final_Equipped_Candidate.prefab",
+      "triangles": 24115,
+      "modular_staff": true
+    },
+    {
+      "class": "monk",
+      "prefab": "Assets/LocalOnly/Tripo/MasterV5/ElfMonk/ElfMonk_Clean_Equipped_Candidate.prefab",
+      "triangles": 25998,
+      "unarmed": true
+    }
+  ],
+  "validation": {
+    "studio_checks": 321,
+    "studio_samples_per_motion": 13,
+    "motions": 7,
+    "gameplay_checks": 64,
+    "human_art_approval": "pending",
+    "production_catalog_updated": true
+  }
+}

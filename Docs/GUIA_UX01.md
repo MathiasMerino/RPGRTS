@@ -2,7 +2,7 @@
 
 Candidata de desarrollo provisional; evaluación humana pendiente. Los resultados ejecutados se registran en ENTREGA_UX01.md cuando estén disponibles.
 
-En Unity **6000.5.8f1**, abre `ProyectoRPGRTS` y la escena `Assets/01_Scenes/AetherniaUx01Demo.unity`; pulsa Play. No ejecutes los generadores de escenas. E19 y las escenas anteriores se conservan para comparar.
+En Unity **6000.5.8f1**, abre `ProyectoRPGRTS` y la escena `Assets/01_Scenes/01_GAMEPLAY/AetherniaUx01Demo.unity`; pulsa Play. No ejecutes los generadores de escenas. E19 y las escenas anteriores se conservan para comparar.
 
 La build prevista es `ProyectoRPGRTS/Builds/Ux01Windows/Aethernia.exe`. Arranca en el menú principal. Nueva partida permite escoger las cuatro razas y Guerrero, Mago o Monje. La introducción es breve y se puede omitir.
 

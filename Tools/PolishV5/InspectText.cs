@@ -1,0 +1,2 @@
+using System.Linq;using UnityEngine;using Aethernia;using Object=UnityEngine.Object;
+public static class V5InspectText{public static object Run(){var f=Object.FindAnyObjectByType<DemoFlow>();var sheet=f.ExistingHud.CompactView.Window.transform.Find("Progression character sheet");return sheet.GetComponentsInChildren<TMPro.TMP_Text>().Where(t=>t.isTextOverflowing).Select(t=>new{t.name,t.text,t.fontSize,rect=t.rectTransform.rect.size.ToString()}).ToArray();}}

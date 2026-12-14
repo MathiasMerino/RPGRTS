@@ -1,0 +1,8 @@
+using System;using System.IO;using System.Linq;using System.Collections.Generic;using UnityEngine;using UnityEditor;using Aethernia;
+public static class MasterV8Inspect{
+public static object Run(){
+if(Application.isPlaying)throw new Exception("Edit only");var c=AssetDatabase.LoadAssetAtPath<CharacterVisualCatalog>("Assets/LocalOnly/Tripo/PresentationFix27/ClassVisualsClean.asset");
+var rows=new List<object>();foreach(var race in new[]{"human","elf","dwarf","orc"})foreach(var cls in new[]{"warrior","mage","monk"}){
+var p=c.Find(cls,race);var skins=p.GetComponentsInChildren<SkinnedMeshRenderer>(true);var id=p.GetComponent<RacialVisualIdentity>();var d=p.GetComponent<HumanoidAnimationDriver>();
+rows.Add(new{race,cls,prefab=AssetDatabase.GetAssetPath(p),height=id==null?0:id.HeightMeters,fallback=id!=null&&id.ProvisionalFallback,derived=id!=null&&id.DerivedFromExisting,triangles=skins.Sum(s=>s.sharedMesh.triangles.Length/3),meshes=skins.Select(s=>AssetDatabase.GetAssetPath(s.sharedMesh)).Distinct().ToArray(),profile=AssetDatabase.GetAssetPath(d.Profile),controller=AssetDatabase.GetAssetPath(d.Profile.Controller),materials=skins.SelectMany(s=>s.sharedMaterials).Where(m=>m!=null).Select(m=>AssetDatabase.GetAssetPath(m)).Distinct().ToArray(),valid=CharacterVisualContract.CanUse(p,true,out var reason,true),reason});}
+var data=new{rows,main="Assets/01_Scenes/01_GAMEPLAY/Aethernia_Chapter01_Gameplay.unity",timestamp=DateTime.UtcNow};File.WriteAllText("Logs/MasterV8/characters-before.json",Newtonsoft.Json.JsonConvert.SerializeObject(data,Newtonsoft.Json.Formatting.Indented));return data;}}

@@ -1,6 +1,6 @@
 # Guía de prueba E22 · Mundo vivo
 
-Extrae la build Windows x64 completa y abre `Aethernia.exe`. Para probar en Unity 6000.5.8f1, abre `Assets/01_Scenes/AetherniaE22LivingWorld.unity` y pulsa Play. Ambos arrancan en el menú. Selecciona **Nueva partida**, raza y clase, y completa la introducción.
+Extrae la build Windows x64 completa y abre `Aethernia.exe`. Para probar en Unity 6000.5.8f1, abre `Assets/01_Scenes/01_GAMEPLAY/AetherniaE22LivingWorld.unity` y pulsa Play. Ambos arrancan en el menú. Selecciona **Nueva partida**, raza y clase, y completa la introducción.
 
 1. Camina con WASD o clic derecho. Usa **E** cuando aparezca el indicador junto a un personaje u objeto. La cámara sigue al héroe.
 2. Busca el **Tablón de encargos** en el borde occidental de la aldea, junto a la salida al bosque. **Siguiente** recorre las tres fichas. Acepta un encargo y cierra la ventana con Esc.

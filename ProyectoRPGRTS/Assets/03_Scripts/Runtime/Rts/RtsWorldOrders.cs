@@ -21,30 +21,33 @@ namespace Aethernia
             var selected=soldiers.Where(s=>s.Team==0&&Health(s)>0&&s.Unit.IsSelected).ToArray();
             if(selected.Length==0){session.Say("Selecciona aliados antes de dar una orden.");return false;}
             var target=collider==null?null:soldiers.Find(s=>s.Team==1&&Health(s)>0&&s.Unit.gameObject.activeInHierarchy&&collider.transform.IsChildOf(s.Unit.transform));
-            if(collider!=null&&collider.GetComponentInParent<ExplorationUnit>()!=null&&target==null)return false;
+            if(collider!=null&&collider.GetComponentInParent<ExplorationUnit>()!=null&&target==null){session.Say("Da la orden sobre el terreno o un enemigo visible.");return false;}
             var destinations=new Vector3[selected.Length];
             var path=new NavMeshPath();
             for(var i=0;i<selected.Length;i++)
             {
                 if(PatrolCombat&&target!=null)continue;
-                var requested=target!=null?AttackPosition(selected[i],target):point+new Vector3((i%3-1)*1.2f,0,(i/3)*1.2f);
+                var requested=target!=null?AttackPosition(selected[i],target):point+CampaignKingdomOperations.FormationOffset(KingdomOperations.Enabled(session.State)?session.State.Campaign03.Formation:0,i,selected.Length,KingdomDefense);
                 if(!NavMesh.SamplePosition(requested,out var hit,.6f,NavMesh.AllAreas)||!NavMesh.CalculatePath(selected[i].Unit.transform.position,hit.position,NavMesh.AllAreas,path)||path.status!=NavMeshPathStatus.PathComplete)
                 {session.Say("Destino de formación inaccesible; orden conservada.");return false;}
                 destinations[i]=hit.position;
             }
             if(Preparing&&target!=null&&!EngagePrepared())return false;
+            var accepted=0;
             for(var i=0;i<selected.Length;i++)
             {
-                var s=selected[i];
+                var s=selected[i];if(KingdomDefense){s.FollowHero=false;s.HoldPost=false;s.PatrolPost=false;}
                 if(PatrolCombat&&target!=null)OrderPatrolAttack(s,target);
                 else
                 {
+                    if(!s.Unit.TryMoveTo(destinations[i]))continue;
                     s.OrderedTarget=target;s.MoveOrder=target==null;s.OrderedUntil=target==null?Time.time+3:Time.time;
-                    s.Unit.TryMoveTo(destinations[i]);
+                    s.MoveAnchor=point;
                 }
-                Trace("command",s,target);
+                accepted++;Trace("command",s,target);
             }
-            LastOrderText=(target==null?"Mover formación":"Atacar objetivo")+" · "+selected.Length;
+            if(accepted==0){session.Say("No se pudo iniciar la orden; comprueba el terreno.");return false;}
+            LastOrderText=(target==null?"Mover formación":"Atacar objetivo")+" · "+accepted;
             LastOrderPosition=point;LastOrderAt=Time.unscaledTime;session.Say(LastOrderText);return true;
         }
     }

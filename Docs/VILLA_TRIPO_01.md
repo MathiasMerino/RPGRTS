@@ -1,0 +1,9 @@
+# Villa Tripo · entrega local
+
+Abre **Tools → Aethernia → Open Villa Tripo Test**, pulsa **Play** y elige **Comenzar una aventura**. Escena `Assets/01_Scenes/01_GAMEPLAY/Aethernia_World_Test_01.unity`. Guardado `villa-tripo-test-v1.json`. Para volver a la escena principal usa **Open Main Scene**.
+
+El FBX tiene 153 mallas de una ranura, 95.174 vértices y 83.524 triángulos. Sus 153 pares de mapas JPG miden entre 64 y 2048 px. Unity conserva UV y normales. El color se importa en sRGB y los normales como Normal Map. La fuente no aporta mapas metálicos ni de rugosidad. La referencia completa, escalada ×65, mide aproximadamente 44 × 63 m. El suelo original presenta huecos y queda como referencia desactivada. Casa 1 mide 5 m de alto. La capilla mide 7,49 × 5,29 × 5,00 m y la casa agrícola 4,30 × 4,41 × 4,22 m. Las puertas horneadas en textura no admiten medición exacta.
+
+Se crearon la escena, la biblioteca `Assets/Art/Environments/Aethernia/VillaTripo`, los scripts `VillaTripo*.cs` de Editor y `VillaTripoPlayTests.cs`. Se añadieron opciones por escena en `DemoFlow.cs`, `IsometricCameraRig.cs` y `UxExperienceView.cs`, y se referenció AI Navigation en el assembly de Editor. Se reutilizan los sistemas RPG/RTS y los paneles existentes. La comprobación SHA-256 del autor confirmó que `AetherniaProduction2.unity` no se reescribió.
+
+[Resultados Unity 4/4](../ProyectoRPGRTS/Logs/LocalTools/20261113T001010Z-7b4159-results.xml) · [Captura](../ProyectoRPGRTS/Logs/VillaTripo/Play-20261113-001120/Villa-1920x1080.png) · [Métricas](../ProyectoRPGRTS/Logs/VillaTripo/Play-20261113-001120/performance.txt). En la muestra de 90 fotogramas del Editor se registraron 540 llamadas de dibujo, 585.253 triángulos, p95 de 7,82 ms y 1038 MiB de memoria total asignada. Sigue pendiente medir 60 FPS en una sesión interactiva, probar Escape y clic físico, recorrer la campaña completa y mejorar algunos materiales de los edificios importados.

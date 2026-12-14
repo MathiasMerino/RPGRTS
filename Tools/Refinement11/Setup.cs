@@ -1,0 +1,11 @@
+using System;using System.IO;using UnityEngine;using UnityEditor;using UnityEditor.SceneManagement;using Aethernia;
+public static class R11Setup{
+public static object Run(){
+const string path="Assets/01_Scenes/01_GAMEPLAY/Aethernia_Chapter01_Gameplay.unity";
+var current=EditorSceneManager.GetActiveScene();if(current.path!=path){if(current.isDirty)throw new Exception("Unsaved scene; preserving");current=EditorSceneManager.OpenScene(path);}
+var f=UnityEngine.Object.FindAnyObjectByType<DemoFlow>();if(f==null)throw new Exception("No main Flow");var rest=f.GetComponent<CampRestSystem>()??f.gameObject.AddComponent<CampRestSystem>();rest.Flow=f;rest.TentPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/06_Environment/ArtEnv01/Prefabs/Campamento_Tienda_De_Guardia.prefab");if(rest.TentPrefab==null)throw new Exception("Missing actual tent");
+EditorUtility.SetDirty(rest);EditorSceneManager.MarkSceneDirty(current);EditorSceneManager.SaveScene(current);
+Directory.CreateDirectory("Assets/08_UI/Refinement11/Resources/AetherniaRefinement11/Icons");
+var tex=new Texture2D(128,128,TextureFormat.RGBA32,false);for(int y=0;y<128;y++)for(int x=0;x<128;x++){var col=new Color(.07f,.085f,.08f,1);bool roof=y>28&&y<104&&Mathf.Abs(x-64)<(104-y)*.68f;bool door=y>28&&y<76&&Mathf.Abs(x-64)<(76-y)*.25f;if(roof)col=new Color(.67f,.48f,.22f);if(door)col=new Color(.08f,.075f,.06f);if(y>=24&&y<=28&&x>17&&x<111)col=new Color(.78f,.66f,.4f);tex.SetPixel(x,y,col);}tex.Apply();
+const string iconPath="Assets/08_UI/Refinement11/Resources/AetherniaRefinement11/Icons/camp-kit.png";File.WriteAllBytes(iconPath,tex.EncodeToPNG());UnityEngine.Object.DestroyImmediate(tex);AssetDatabase.ImportAsset(iconPath);var imp=(TextureImporter)AssetImporter.GetAtPath(iconPath);imp.textureType=TextureImporterType.Sprite;imp.spriteImportMode=SpriteImportMode.Single;imp.mipmapEnabled=false;imp.alphaIsTransparency=true;imp.SaveAndReimport();AssetDatabase.SaveAssets();return new{scene=current.path,clean=!current.isDirty,tent=rest.TentPrefab.name,kitIcon=iconPath};}
+}

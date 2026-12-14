@@ -15,7 +15,7 @@ namespace Aethernia.Tests.Editor
 {
     public class EnvironmentValidationTests
     {
-        private const string SampleScene = "Assets/01_Scenes/SampleScene.unity";
+        private const string SampleScene = "Assets/01_Scenes/02_SUPPORT/SampleScene.unity";
 
         [Test]
         public void ExactEditorAndDeclaredPackagesAreAvailable()

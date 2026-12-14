@@ -16,7 +16,7 @@ namespace Aethernia.Tests.Editor
         public void OpenPlayable()
         {
             if (!EditorApplication.isPlaying)
-                EditorSceneManager.OpenScene("Assets/01_Scenes/PlayablePrototype.unity");
+                EditorSceneManager.OpenScene("Assets/01_Scenes/01_GAMEPLAY/PlayablePrototype.unity");
         }
 
         [UnityTest]

@@ -1,0 +1,541 @@
+{
+  "version": "V8",
+  "authorized": "User authorizes Tripo usage using supplied race/class references; reports 910 credits",
+  "balance": {
+    "value": 910,
+    "source": "user_report",
+    "live_verified": false
+  },
+  "planned": [
+    {
+      "id": "DWARF_Warrior",
+      "reference": "LocalProduction/CharacterV6/References/DWARF_Warrior_Original.png"
+    },
+    {
+      "id": "DWARF_Mage",
+      "reference": "staff-free edit of supplied DWARF Mage"
+    },
+    {
+      "id": "DWARF_Monk",
+      "reference": "LocalProduction/CharacterV6/References/DWARF_Monk_Original.png"
+    },
+    {
+      "id": "ORC_Mage",
+      "reference": "staff-free edit of supplied ORC Mage"
+    },
+    {
+      "id": "ORC_Monk",
+      "reference": "LocalProduction/CharacterV6/References/ORC_Monk_Original.png"
+    }
+  ],
+  "per_character_reference_credits": {
+    "hd": 15,
+    "detailed_geometry": 15,
+    "texture_4k": 20,
+    "pbr": 5,
+    "rig": 20,
+    "total": 75
+  },
+  "reference_total": 375,
+  "actual_charge": "not queryable",
+  "regenerate_approved_orc": false,
+  "operations": [
+    {
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-warrior-body-v1",
+      "reference_credits": 55,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:33:21.063Z",
+          "finish_time": "2026-11-30T03:35:17.944Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a22a85-70b7-7408-afde-8c741d1a47d4"
+          ],
+          "model_version": "v3.1-20260211",
+          "status": "success",
+          "task_id": "01a22a83-a814-755f-bae1-2aacd80c8e9d",
+          "task_type": "image_to_model",
+          "update_time": "2026-11-30T03:35:17.944Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-monk-body-v1",
+      "reference_credits": 55,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:33:23.043Z",
+          "finish_time": "2026-11-30T03:35:21.046Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a22a85-7cd5-7288-924f-b8880b07c7a5"
+          ],
+          "model_version": "v3.1-20260211",
+          "status": "success",
+          "task_id": "01a22a83-afcc-7140-bd8d-9eef1b2e4f77",
+          "task_type": "image_to_model",
+          "update_time": "2026-11-30T03:35:21.046Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-mage-body-v1",
+      "reference_credits": 55,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:39:36.776Z",
+          "finish_time": "2026-11-30T03:41:50.588Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a22a8b-6e7a-7a9d-b653-fa4141d415e3"
+          ],
+          "model_version": "v3.1-20260211",
+          "status": "success",
+          "task_id": "01a22a89-63b1-79f8-ba68-521c3753b9df",
+          "task_type": "image_to_model",
+          "update_time": "2026-11-30T03:41:50.588Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-mage-body-v1",
+      "reference_credits": 55,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:39:39.126Z",
+          "finish_time": "2026-11-30T03:41:13.978Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a22a8a-df79-7455-b60f-bb5388eeaf95"
+          ],
+          "model_version": "v3.1-20260211",
+          "status": "success",
+          "task_id": "01a22a89-6ce3-70f1-a52c-e2c2f9da39ed",
+          "task_type": "image_to_model",
+          "update_time": "2026-11-30T03:41:13.978Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-monk-body-v1",
+      "reference_credits": 55,
+      "result": {
+        "idempotency_key": "aethernia-v8-20261130-orc-monk-body-v1",
+        "operation": "tripo_image_to_model",
+        "task": {
+          "create_time": "2026-11-30T03:44:47.047Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a22a8f-c94a-7dc5-a597-0e9cdf5344a9"
+          ],
+          "model_version": "v3.1-20260211",
+          "status": "success",
+          "task_id": "01a22a8e-1fad-765d-ae62-b3572b20b921",
+          "task_type": "image_to_model",
+          "update_time": "2026-11-30T03:44:47.703Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-warrior-high-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:49:07.393Z",
+          "export_id": "01a22a92-5fd7-7ec7-a86e-5e3929e6f38e",
+          "finish_time": "2026-11-30T03:49:25.593Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22a92-18b0-7200-939b-e99ebba4021a",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T03:49:25.593Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-monk-high-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:49:08.905Z",
+          "export_id": "01a22a92-8549-710a-bcca-0f85c67214a1",
+          "finish_time": "2026-11-30T03:49:35.178Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22a92-1e97-7669-921f-bb36e07ea6b6",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T03:49:35.178Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-mage-high-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:52:53.199Z",
+          "export_id": "01a22a95-ce22-7c07-a5fe-a09d3f46c47f",
+          "finish_time": "2026-11-30T03:53:10.435Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22a95-8abe-7300-a0f9-f09fec46ba6a",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T03:53:10.435Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-mage-high-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:52:54.498Z",
+          "export_id": "01a22a95-ff0c-7953-864b-bcde7825acd2",
+          "finish_time": "2026-11-30T03:53:22.958Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22a95-8fd0-7e33-9d98-22bf0deb399f",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T03:53:22.958Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-monk-high-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T03:57:14.252Z",
+          "export_id": "01a22a99-d765-7c5d-9288-18c98d331dcb",
+          "finish_time": "2026-11-30T03:57:34.95Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22a99-867b-772e-92a7-6393a05148f0",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T03:57:34.95Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-warrior-low-import-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:21:41.752Z",
+          "finish_time": "2026-11-30T04:21:47.738Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22ab0-0259-70cb-b9d2-b6d6a4b4e7b4"
+          ],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22aaf-eaf5-7b45-96d6-674093ae9fb3",
+          "task_type": "import_model",
+          "update_time": "2026-11-30T04:21:47.738Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-warrior-rig-v1",
+      "reference_credits": 20,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:23:53.293Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22ab4-45cc-7482-8fae-5ce9899f48f6"
+          ],
+          "model_version": "v3.0-20260909",
+          "status": "success",
+          "task_id": "01a22ab1-ecc2-7554-835a-6df27f702162",
+          "task_type": "rig_model",
+          "update_time": "2026-11-30T04:23:53.5Z",
+          "finish_time": "2026-11-30T04:26:27.149Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-monk-low-import-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:25:07.661Z",
+          "finish_time": "2026-11-30T04:25:13.183Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22ab3-24dd-7d9e-b36b-abe46cf18aad"
+          ],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22ab3-0f49-7c24-9c04-a0669c48231f",
+          "task_type": "import_model",
+          "update_time": "2026-11-30T04:25:13.183Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-monk-rig-v1",
+      "reference_credits": 20,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:26:59.018Z",
+          "finish_time": "2026-11-30T04:28:37.389Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22ab6-428c-7086-8519-c899e8a550e7"
+          ],
+          "model_version": "v3.0-20260909",
+          "status": "success",
+          "task_id": "01a22ab4-c23d-7429-a10f-75198722c8c4",
+          "task_type": "rig_model",
+          "update_time": "2026-11-30T04:28:37.389Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-mage-low-import-v1",
+      "reference_credits": 0,
+      "result": {
+        "idempotency_key": "aethernia-v8-20261130-dwarf-mage-low-import-v1",
+        "operation": "tripo_import_model",
+        "task": {
+          "create_time": "2026-11-30T04:28:53.448Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22ab6-963d-73e4-af19-1b0150e15928"
+          ],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22ab6-8144-7f08-bad7-cac352868c4a",
+          "task_type": "import_model",
+          "update_time": "2026-11-30T04:28:53.682Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-warrior-rig-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:30:38.242Z",
+          "export_id": "01a22ab8-353c-7bf4-80ac-7d13efad2617",
+          "finish_time": "2026-11-30T04:30:45.054Z",
+          "model_family": "",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22ab8-1a99-727a-b68f-4b9294a0a170",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T04:30:45.054Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-mage-rig-v1",
+      "reference_credits": 20,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:32:35.705Z",
+          "finish_time": "2026-11-30T04:32:50.188Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22aba-1e0a-77dc-b81d-110089452379"
+          ],
+          "model_version": "v3.0-20260909",
+          "status": "success",
+          "task_id": "01a22ab9-e56c-70ca-92bf-405debd6f808",
+          "task_type": "rig_model",
+          "update_time": "2026-11-30T04:32:50.188Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-monk-rig-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "idempotency_key": "aethernia-v8-20261130-dwarf-monk-rig-fbx-v1",
+        "operation": "tripo_export_model",
+        "task": {
+          "create_time": "2026-11-30T04:32:36.921Z",
+          "model_family": "",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22ab9-ea31-71bc-8468-0312fdb0af71",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T04:32:37.108Z",
+          "export_id": "01a22aba-0028-7c38-a6fd-e589370efcd8",
+          "finish_time": "2026-11-30T04:32:42.537Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-mage-low-import-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:36:10.535Z",
+          "finish_time": "2026-11-30T04:36:16.395Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22abd-4389-7efb-b48d-cae89b86838e"
+          ],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22abd-2ca3-7c46-8249-b8cc86112d62",
+          "task_type": "import_model",
+          "update_time": "2026-11-30T04:36:16.395Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-mage-rig-v1",
+      "reference_credits": 20,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:40:44.138Z",
+          "finish_time": "2026-11-30T04:40:58.241Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22ac1-9080-72d4-87a5-4ee4713458ef"
+          ],
+          "model_version": "v3.0-20260909",
+          "status": "success",
+          "task_id": "01a22ac1-595d-73db-8faf-01c369585c75",
+          "task_type": "rig_model",
+          "update_time": "2026-11-30T04:40:58.241Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-dwarf-mage-rig-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:40:45.817Z",
+          "export_id": "01a22ac1-80a7-7177-abd1-985c3875af6f",
+          "finish_time": "2026-11-30T04:40:54.184Z",
+          "model_family": "",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22ac1-5ff1-711b-943c-b68cd5a34bf6",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T04:40:54.184Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-monk-low-import-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:43:33.899Z",
+          "finish_time": "2026-11-30T04:43:39.015Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22ac4-0485-7cfb-a4a7-0f8b9b6793e8"
+          ],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22ac3-f087-7bf7-b0ab-52f53be5be3f",
+          "task_type": "import_model",
+          "update_time": "2026-11-30T04:43:39.015Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-monk-rig-v1",
+      "reference_credits": 20,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:47:00.894Z",
+          "finish_time": "2026-11-30T04:47:14.156Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22ac7-4cea-781f-a31a-ed09e24a832b"
+          ],
+          "model_version": "v3.0-20260909",
+          "status": "success",
+          "task_id": "01a22ac7-1913-7e25-96a6-bb4e3b0c3249",
+          "task_type": "rig_model",
+          "update_time": "2026-11-30T04:47:14.156Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-mage-rig-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:47:02.354Z",
+          "export_id": "01a22ac7-3eef-7934-80fb-32c50441cffb",
+          "finish_time": "2026-11-30T04:47:10.577Z",
+          "model_family": "",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22ac7-1ecb-7a6e-8186-b995ae67dac4",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T04:47:10.577Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v8-20261130-orc-monk-rig-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "task": {
+          "create_time": "2026-11-30T04:53:12.963Z",
+          "export_id": "01a22acc-deec-7568-a6af-ab347db8b733",
+          "finish_time": "2026-11-30T04:53:19.213Z",
+          "model_family": "",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22acc-c67c-7989-a801-5d2ac5a174c8",
+          "task_type": "export_model",
+          "update_time": "2026-11-30T04:53:19.213Z"
+        }
+      }
+    }
+  ],
+  "updated_utc": "2026-11-30T04:53:13.604Z",
+  "reference_credits_submitted": 375,
+  "actual_credits": "Unknown; MCP cannot query charges"
+}

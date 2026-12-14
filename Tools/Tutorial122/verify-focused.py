@@ -1,0 +1,7 @@
+from pathlib import Path
+p=Path('Tools/Tutorial122/final-verify.py');s=p.read_text(encoding='utf-8-sig');s=s.replace("assert build['result']=='Succeeded'", "baselineProcess=load(q/'windows-r2-process.json');baseline=load(Path(baselineProcess['qa'])/'Logs/Tutorial122/windows-result.json');assert baselineProcess['exitCode']==0 and baseline['success']\nassert build['result']=='Succeeded'")
+s=s.replace("and raw['convoyUnchanged'] and win['success']", "and raw['convoyUnchanged'] and raw['chapterUnchanged'] and win['success']")
+s=s.replace("'windows':{k:win[k]['passed'] for k in ['core','chapter','preparation','convoy','economy']},'actualNavigationWalks':win['navigation']['actualWalks']", "'windowsR2Full':{k:baseline[k]['passed'] for k in ['core','chapter','preparation','convoy','economy']},'windowsR3Focused':{k:win[k]['passed'] for k in ['core','preparation']},'actualNavigationWalks':baseline['navigation']['actualWalks']")
+needle="rows=load(q/'source-manifest.json');assert all(hashlib.sha256((r/x['path']).read_bytes()).hexdigest()==x['sha256'] for x in rows)";assert needle in s
+s=s.replace(needle,needle+"\nprevious={x['path']:x['sha256'] for x in load(q/'source-manifest-r2.json')};changed=[x['path'] for x in rows if previous.get(x['path'])!=x['sha256']];assert all(Path(p).name in {'Tutorial122Context.cs','GuidedIntroduction.cs','AdventurerGuideView.cs','Tutorial122NativeChecks.cs','Tutorial122PlayerSmoke.cs'} for p in changed),changed")
+p.write_text(s,encoding='utf-8')

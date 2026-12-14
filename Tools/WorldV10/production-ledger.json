@@ -1,0 +1,44 @@
+{
+  "reportedBudget": 390,
+  "date": "2026-12-03",
+  "estimatedTotal": 110,
+  "actualCharge": "unavailable",
+  "operations": [
+    {
+      "asset": "Portal",
+      "tool": "tripo_text_to_model",
+      "idempotency_key": "aethernia-v10-20261203-portal-hd-v1",
+      "task_id": "01a23eb6-bc70-7c96-b72c-775cf18b0b85",
+      "status": "success",
+      "referenceCredits": 55,
+      "model_id": "01a23eb8-b33e-705b-a870-c1ca2aeb9641"
+    },
+    {
+      "asset": "Statue",
+      "tool": "tripo_text_to_model",
+      "idempotency_key": "aethernia-v10-20261203-statue-hd-v1",
+      "task_id": "01a23ebb-8a4e-7e94-bb89-5c1969bf5983",
+      "status": "success",
+      "referenceCredits": 55,
+      "model_id": "01a23ebc-d815-7575-94a5-723bcefea3e6"
+    },
+    {
+      "asset": "Portal",
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v10-20261203-portal-fbx-v1",
+      "task_id": "01a23ebd-86ec-71fa-b177-0c24781aee68",
+      "export_id": "01a23ebd-affc-787a-9c5c-bfe5a0942c9a",
+      "status": "success",
+      "delivery": "LocalProduction/WorldV10/Portal/source.zip"
+    },
+    {
+      "asset": "Statue",
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v10-20261203-statue-fbx-v1",
+      "task_id": "01a23ec1-4204-72b6-a01e-0be3d3ce5f34",
+      "export_id": "01a23ec1-a194-7b73-a005-a55785886715",
+      "status": "success",
+      "delivery": "LocalProduction/WorldV10/Statue/source.zip"
+    }
+  ]
+}

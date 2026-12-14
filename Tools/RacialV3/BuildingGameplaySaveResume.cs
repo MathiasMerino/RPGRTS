@@ -1,0 +1,14 @@
+using System;using System.IO;using System.Linq;using System.Collections;using System.Collections.Generic;using System.Threading.Tasks;using UnityEngine;using UnityEditor;using Aethernia;using Object=UnityEngine.Object;
+public static class RV3BuildingsSaveResume{
+const string Dir="Logs/RacialV3/";static List<string> checks=new List<string>();static readonly System.Reflection.FieldInfo Record=typeof(BuildingLevelMarker).GetField("record",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+static void Check(bool ok,string text){File.AppendAllText(Dir+"buildings-checks.txt",(ok?"PASS ":"FAIL ")+text+"\n");if(!ok)throw new Exception(text);checks.Add(text);}
+static async Task Wait(Func<bool> ready,string text,float seconds=15){float end=Time.realtimeSinceStartup+seconds;while(!ready()&&Time.realtimeSinceStartup<end)await Task.Delay(50);Check(ready(),text);}
+static async Task Shot(DemoFlow f,string name){bool done=false;IEnumerator Capture(){yield return DemoPlayerCapture.Save(Dir+name+".png",1920,1080);done=true;}f.StartCoroutine(Capture());await Wait(()=>done,"capture "+name);}
+static BuildingLevelMarker Marker(BuildingRecord record)=>Object.FindObjectsByType<BuildingLevelMarker>().First(m=>ReferenceEquals(Record.GetValue(m),record));
+public static async Task<object> Run(){
+checks=File.ReadAllLines(Dir+"buildings-checks.txt").Where(l=>l.StartsWith("PASS ")).Select(l=>l.Substring(5)).ToList();var f=Object.FindAnyObjectByType<DemoFlow>();var s=f.Session.State;if(!s.Facts.Contains(PlayerSettlementTravel.Arrived))s.Facts.Add(PlayerSettlementTravel.Arrived);
+Check(PrototypeSaveStore.Valid(s,f.Session.Rules),"valid isolated campaign fixture after adding missing prior arrival fact");
+Check(f.Director.Save(f.SlotPath),"real save with smithy and kingdom3");Check(f.Continue(),"actual continue restores buildings");await Task.Delay(600);s=f.Session.State;Check(s.Buildings.Count==7&&s.Buildings.Single(x=>x.Id=="smithy").Level==2&&s.Kingdom.Level==3,"building identities and levels persisted");Check(s.RaceId=="orc"&&s.ClassId=="warrior","racial hero retained through settlement save");await Wait(()=>Object.FindObjectsByType<BuildingLevelMarker>().Count(m=>m.VisualTier==3)>=2,"tier3 rebuilt after load");await Shot(f,"settlement-restored");
+var result=new{passed=checks.Count,buildingTypes=6,plusExistingHouse=true,checks,source="Actual Play main+additive territory; campaign prerequisites/resources injected only into private QA slot",normalSaveUntouched=true};File.WriteAllText(Dir+"buildings-gameplay-result.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));return new{passed=checks.Count,buildingTypes=6,result="PASS construction, resource validation, physical worker deliveries, UI forge, recruitment, three visual tiers and save/load"};
+}
+}

@@ -1,0 +1,7 @@
+from pathlib import Path
+assert str(Path.cwd()).lower()==r'C:\Users\Mathy\Desktop\PROYECTO GAME'.lower()
+base=Path('ProyectoRPGRTS/Assets/03_Scripts/Runtime')
+p=base/'World/PrototypeState.cs';s=p.read_text(encoding='utf-8');s=s.replace('public List<ItemStack> Items =','public List<EnemyLootRecord> EnemyLoot = new List<EnemyLootRecord>();\n        public List<ItemStack> Items =');p.write_text(s,encoding='utf-8')
+p=base/'Persistence/PrototypeSaveStore.cs';s=p.read_text(encoding='utf-8');s=s.replace('if(!EquipmentOperations.Valid(s,rules))return false;','if(!EquipmentOperations.Valid(s,rules)||!EnemyLootOperations.Valid(s))return false;');s=s.replace('if(candidate.Accessory==null)candidate.Accessory="";','if(candidate.Accessory==null)candidate.Accessory="";\n                    if(candidate.EnemyLoot==null)candidate.EnemyLoot=new System.Collections.Generic.List<EnemyLootRecord>();');p.write_text(s,encoding='utf-8')
+p=base/'Presentation/ProductionPresentation.cs';s=p.read_text(encoding='utf-8');needle='journal.Flow=flow;Refresh();';assert needle in s;s=s.replace(needle,'journal.Flow=flow;if(GetComponent<Chapter01Flow>()!=null){var drops=gameObject.GetComponent<EnemyLootPresenter>()??gameObject.AddComponent<EnemyLootPresenter>();drops.Configure(flow,EnemyLootRules.Shared);}Refresh();');p.write_text(s,encoding='utf-8')
+print('Finite enemy rewards connected to main runtime adapter; existing guardian reward unchanged')

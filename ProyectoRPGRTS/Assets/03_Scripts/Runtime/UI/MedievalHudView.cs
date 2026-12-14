@@ -36,16 +36,18 @@ namespace Aethernia
         public void Render(GameSession session,PrototypeDirector director,ExplorationPage page)
         {
             var s=session.State;var p=session.HeroProfile;var exploring=session.Mode==PrototypeMode.Exploration;
-            HeroName.text=s.Name+" · "+p.Title+(s.ProgressionRevision==1?" · Nv"+s.HeroLevel:"");
+            var race=session.Rules.Civilizations?.Race(s.RaceId)?.Title;
+            HeroName.text=s.Name+(string.IsNullOrEmpty(race)?"":" · "+race)+" · "+p.Title+(s.ProgressionRevision==1?" · Nv"+s.HeroLevel:"");
+            HeroName.resizeTextForBestFit=true;HeroName.resizeTextMinSize=12;HeroName.resizeTextMaxSize=18;
             HealthLabel.text=s.Health+" / "+p.Health+" PV";
             HealthFill.fillAmount=Mathf.Clamp01((float)s.Health/p.Health);
-            Resources.text="ORO  "+s.Gold+"     MADERA  "+s.Wood+"     ALIMENTOS  "+s.Food+"\n"+(session.Mode==PrototypeMode.TurnCombat||session.Mode==PrototypeMode.Rts?"Reloj pausado":"Tiempo del mundo  "+(int)s.WorldSeconds+" s")+(s.ProgressionRevision==1?" · XP "+s.Experience+"/"+session.Rules.Progression.MaximumExperience:"");
-            var art=Catalog.FindEntry(p.Id);
-            if(art!=null&&art.ReferenceArt!=null)
-            { Portrait.texture=art.ReferenceArt;Portrait.uvRect=art.ReferenceUv;PortraitAspect.aspectRatio=art.ReferenceArt.width*art.ReferenceUv.width/(art.ReferenceArt.height*art.ReferenceUv.height); }
+            Resources.text="ORO  "+s.Gold+"     MADERA  "+s.Wood+"     ALIMENTOS  "+s.Food+"\n"+(session.Mode==PrototypeMode.TurnCombat||session.Mode==PrototypeMode.Rts?"Reloj pausado":"Tiempo del mundo  "+(int)s.WorldSeconds+" s")+(s.ProgressionRevision==1?" · XP "+s.Experience+"/"+ProgressionOperations.MaximumExperienceFor(s,session.Rules.Progression):"");
+            var art=Catalog.FindPortraitArt(p.Id,s.RaceId,out var portraitUv);
+            if(art!=null)
+            { Portrait.texture=art;Portrait.uvRect=portraitUv;PortraitAspect.aspectRatio=art.width*portraitUv.width/(art.height*portraitUv.height); }
             var show=exploring&&WindowOpen;
             Window.SetActive(show);NamePanel.SetActive(show&&page==ExplorationPage.Character);
-            Reference.Refresh(show&&page==ExplorationPage.Character,p);
+            Reference.Refresh(show&&page==ExplorationPage.Character&&session.Chapter01==null,p);
             Inventory.gameObject.SetActive(show&&page==ExplorationPage.Inventory);
             ModeMenu.SetActive(show&&page==ExplorationPage.Session);
             Equipment.gameObject.SetActive(show&&page==ExplorationPage.Character);
@@ -70,6 +72,8 @@ namespace Aethernia
                     Equipment.text="EQUIPO ACTUAL\nArma: "+(s.Weapon==""?"sin equipar":WorldOperations.ItemTitle(s.Weapon))+"\nArmadura: "+(s.Armour==""?"sin equipar":WorldOperations.ItemTitle(s.Armour))+"\n\nCambiar clase restaura la salud (ensayo).";
                 }
                 else if(page==ExplorationPage.Session) Body.text="Guardado manual · F5 guardar / F9 cargar\nConserva personaje, equipo, recursos, edificios y hechos.\n\nACTIVIDAD DEL PROTOTIPO\nCambiar actividad no carga una partida nueva.";
+                else if(page==ExplorationPage.Overview&&session.Chapter01!=null)
+                    Body.text=Chapter01Log.Journal(s);
                 else if(page==ExplorationPage.Overview&&session.Rules.FrontierCampaign)
                     Body.text=FrontierChapter.Journal(s,director.Hero.transform.position.x>65)+
                         (session.Rules.LivingWorld?"\nTablón de la aldea · "+FrontierContracts.OpenCount(s)+" encargos activos.":"");
@@ -86,9 +90,9 @@ namespace Aethernia
                 if(session.Rules.UxExperience&&page==ExplorationPage.Session)Body.text="PARTIDA\nF5: guardar · F9: cargar\nSe conservan personaje, equipo, recursos y progreso.\n\nGuarda fuera de combate hostil o durante la preparación segura de la patrulla.\nP: pausa y opciones. La construcción se introduce después de la patrulla.";
                 Inventory.Render(s);
             }
-            if(session.Mode==PrototypeMode.Construction) Context.text="TALLER SELECCIONADO · 10 oro + 5 madera · 3 × 3 m · clic derecho: colocar · 10 s: 1 alimento → 1 madera";
+            if(session.Mode==PrototypeMode.Construction) Context.text="TALLER SELECCIONADO · 10 oro + 5 madera · 3 × 3 m · clic izquierdo: colocar · 10 s: 1 alimento → 1 madera";
             if(session.Mode==PrototypeMode.Construction&&s.Demo!=null&&director.Construction.Settlement!=null)
-            {var blueprint=director.Construction.Settlement.Find(director.Construction.SelectedBlueprint);Context.text=blueprint.Title+" · "+blueprint.Gold+" oro / "+blueprint.Wood+" madera · 3 × 3 m · clic derecho para colocar";}
+            {var blueprint=director.Construction.Settlement.Find(director.Construction.SelectedBlueprint);Context.text=blueprint.Title+" · "+blueprint.Gold+" oro / "+blueprint.Wood+" madera · 3 × 3 m · clic izquierdo para colocar";}
             if(session.Mode==PrototypeMode.Rts) Context.text="GUERRA RTS · Seleccionados: "+director.Rts.SelectedAllies+" · Aliados: "+director.Rts.Allies+" · Rivales: "+director.Rts.Enemies+" · Ataque automático cercano";
             var battle=director.Encounter.Battle;
             if(session.Mode==PrototypeMode.TurnCombat&&battle!=null)

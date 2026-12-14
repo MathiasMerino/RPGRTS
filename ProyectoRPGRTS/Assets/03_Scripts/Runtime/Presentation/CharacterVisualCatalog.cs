@@ -27,6 +27,17 @@ namespace Aethernia
             public bool IsProvisional = true;
             public string EquipmentPolicy;
         }
+        [Serializable] public sealed class RacialEntry { public string RaceId,ClassId; public GameObject Prefab; public Texture2D PortraitArt; }
+        public RacialEntry[] RacialVariants=Array.Empty<RacialEntry>();
+        public Texture2D FindPortraitArt(string id,string race,out Rect uv)
+        {
+            foreach(var entry in RacialVariants)if(entry.ClassId==id&&entry.RaceId==race&&entry.PortraitArt!=null)
+            {uv=new Rect(0,0,1,1);return entry.PortraitArt;}
+            var shared=FindEntry(id);uv=shared?.ReferenceUv??new Rect(0,0,1,1);return shared?.ReferenceArt;
+        }
+        public GameObject RaceCandidate(string id,string race)
+        {foreach(var entry in RacialVariants)if(entry.ClassId==id&&entry.RaceId==race&&CharacterVisualContract.CanUse(entry.Prefab,true,out _))return entry.Prefab;return null;}
+        public GameObject Find(string id,string race)=>RaceCandidate(id,race)??Find(id);
         public Entry[] Entries = Array.Empty<Entry>();
         public Entry FindEntry(string id)
         { foreach (var entry in Entries) if (entry.ClassId == id) return entry; return null; }

@@ -41,7 +41,7 @@ namespace Aethernia
             var rig=visual.GetComponent<HumanoidVisualRig>();var driver=visual.GetComponent<HumanoidAnimationDriver>();
             if(rig==null||driver==null||!rig.IsUsable||driver.Profile==null){Clear();return;}profile=driver.Profile;driver.enabled=false;animator=rig.Animator;animator.enabled=true;animator.applyRootMotion=false;animator.fireEvents=false;
             foreach(var renderer in actor.GetComponentsInChildren<Renderer>())renderer.enabled=false;
-            var model=visual.GetComponent<CharacterVisualModel>();if(model.WeaponAnchor!=null&&model.WeaponAnchor.childCount>0)model.WeaponAnchor.GetChild(0).gameObject.SetActive(true);
+            var model=visual.GetComponent<CharacterVisualModel>();model.SetCombatPresentation(true);if(model.WeaponAnchor!=null&&model.WeaponAnchor.childCount>0)model.WeaponAnchor.GetChild(0).gameObject.SetActive(true);
             var node=new GameObject("Enemy selection ring");node.transform.SetParent(visual.transform,false);ring=node.AddComponent<LineRenderer>();ring.sharedMaterial=ringMaterial;ring.useWorldSpace=false;ring.loop=true;ring.positionCount=32;ring.startWidth=ring.endWidth=.025f;ring.startColor=ring.endColor=new Color(.70f,.31f,.17f);
             for(var i=0;i<32;i++){var a=i*Mathf.PI*2/32;ring.SetPosition(i,new Vector3(Mathf.Cos(a)*.40f,.035f,Mathf.Sin(a)*.40f));}
         }
@@ -79,7 +79,12 @@ namespace Aethernia
                 if(!moving&&navigating)delta=unit.Agent.desiredVelocity;
                 else if(!moving&&hero!=null)delta=hero.position-visual.transform.position;
                 delta.y=0;if(delta.sqrMagnitude>.001f)visual.transform.rotation=Quaternion.LookRotation(delta);
-                animator.SetInteger("Locomotion",moving||navigating?1:0);if(profile.UseGaitRate)animator.SetFloat("GaitRate",1);
+                // The shared controller blends with Speed; the integer alone leaves the skeleton in Idle.
+                var speed=moving?pathLength/.35f:navigating?unit.PresentationVelocity.magnitude:0;
+                var gait=speed>.05f&&profile.HasClip(CharacterMotion.Walk)?1:0;
+                if(gait>0&&speed>=profile.RunSpeed&&profile.HasClip(CharacterMotion.Run))gait=2;
+                animator.SetFloat("Speed",speed);animator.SetInteger("Locomotion",gait);
+                if(profile.UseGaitRate)animator.SetFloat("GaitRate",gait==0?1:Mathf.Clamp(speed/(gait==2?profile.RunReferenceSpeed:profile.WalkReferenceSpeed),.25f,1.5f));
                 if(ring!=null)ring.enabled=encounter.TargetSelected;
             }
             else{if(inactiveSince<=0)inactiveSince=Time.time;if(Time.time-inactiveSince>3.2f)Clear();}

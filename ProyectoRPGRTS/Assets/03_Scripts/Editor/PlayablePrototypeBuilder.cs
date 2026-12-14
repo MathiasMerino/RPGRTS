@@ -17,7 +17,7 @@ namespace Aethernia.Editor
 {
     public static class PlayablePrototypeBuilder
     {
-        public const string ScenePath = "Assets/01_Scenes/PlayablePrototype.unity";
+        public const string ScenePath = "Assets/01_Scenes/01_GAMEPLAY/PlayablePrototype.unity";
         private const string Settings = "Assets/Settings/Prototype";
         private static MedievalUiTheme theme;
         private static GameObject panelPrefab;
@@ -27,7 +27,7 @@ namespace Aethernia.Editor
         {
             if (File.Exists(ScenePath) || Directory.Exists(Settings))
                 throw new InvalidOperationException("Playable prototype already exists; it will not be overwritten.");
-            var scene = EditorSceneManager.OpenScene("Assets/01_Scenes/TechnicalSandbox.unity");
+            var scene = EditorSceneManager.OpenScene("Assets/01_Scenes/02_SUPPORT/TechnicalSandbox.unity");
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Cannot create scene copy.");
             Folder("Assets/Settings", "Prototype");
             Folder("Assets/02_Prefabs", "Characters");

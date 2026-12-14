@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 709d48a34179ed1429be5329876669cb, type: 3}
+  m_Name: AetherniaWorldExpansion03
+  m_EditorClassIdentifier: Aethernia.Runtime::Aethernia.WorldExpansionRules
+  EasternTerrain: {fileID: 15600000, guid: bd9445b8b885e674eb075a5204ee2a48, type: 2}
+  RuinsOpeningTerrain: {fileID: 15600000, guid: fd5f34d26d9b9284ab3264d7c6cb5644, type: 2}
+  SkeletonMelee: {fileID: 4674987061259350978, guid: dda9c664c5f606941962a23228cedb8f, type: 3}
+  SkeletonArcher: {fileID: 220043112969087243, guid: 3d35b39d04dc079489d933c3cb818026, type: 3}
+  SkeletonMage: {fileID: 5655810082539354788, guid: b55d28f2a37171c479553c7cc4db40d9, type: 3}
+  ExtendedExperience: 000000000c000000200000003c0000006400000096000000
+  MissionExperience: 12
+  SideExperience: 4
+  BossHealth: 52
+  BossDamage: 5
+  BossArmour: 2
+  BossRadius: 2.8
+  RegionalCycle: 15
+  ThreatDecisionInterval: 0.5
+  ThreatLeash: 12
+  ThreatDetection: 6
+  DoctrineChangeGold: 5
+  EconomicYield: 1
+  EconomicTrainingPenalty: 2
+  MilitaryTrainingBonus: 2
+  MilitaryYieldPenalty: 1
+  SideLimit: 3
+  SideCooldown: 120
+  Skills:
+  - Id: iron-guard
+    Title: Guardia defensiva
+    ClassId: warrior
+    Effect: 0
+    Focus: 1
+    CooldownRounds: 2
+    MinimumLevel: 3
+    Magnitude: 2
+    Range: 0
+    Radius: 0
+  - Id: war-cry
+    Title: Grito de guerra
+    ClassId: warrior
+    Effect: 1
+    Focus: 1
+    CooldownRounds: 3
+    MinimumLevel: 4
+    Magnitude: 2
+    Range: 5
+    Radius: 0
+  - Id: binding-rune
+    Title: "Runa de inmovilizaci\xF3n"
+    ClassId: mage
+    Effect: 2
+    Focus: 1
+    CooldownRounds: 3
+    MinimumLevel: 3
+    Magnitude: 2
+    Range: 6
+    Radius: 0
+  - Id: elemental-burst
+    Title: "Explosi\xF3n elemental"
+    ClassId: mage
+    Effect: 3
+    Focus: 2
+    CooldownRounds: 3
+    MinimumLevel: 4
+    Magnitude: 3
+    Range: 7
+    Radius: 2
+  - Id: swift-step
+    Title: Paso veloz
+    ClassId: monk
+    Effect: 4
+    Focus: 1
+    CooldownRounds: 2
+    MinimumLevel: 3
+    Magnitude: 2
+    Range: 0
+    Radius: 0
+  - Id: inner-discipline
+    Title: Disciplina interior
+    ClassId: monk
+    Effect: 5
+    Focus: 1
+    CooldownRounds: 3
+    MinimumLevel: 4
+    Magnitude: 4
+    Range: 4
+    Radius: 0

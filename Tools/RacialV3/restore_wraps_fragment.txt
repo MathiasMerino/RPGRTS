@@ -1,0 +1,15 @@
+
+public static object RestoreWraps(){
+if(Application.isPlaying)throw new Exception("Stopped required");int restored=0;
+foreach(string race in new[]{"dwarf","orc"}){
+string folder=Root+"/"+race+"_monk",path=folder+"/"+race+"_monk_Visual.prefab";var go=PrefabUtility.LoadPrefabContents(path);
+try{
+var skin=go.GetComponentsInChildren<SkinnedMeshRenderer>().First(s=>AssetDatabase.GetAssetPath(s.sharedMesh).EndsWith("Costume0.asset"));
+string backup="../LocalBackups/20261127T143232Z-manual-120e9d/ProyectoRPGRTS/"+folder+"/Costume0.asset";var objects=UnityEditorInternal.InternalEditorUtility.LoadSerializedFileAndForget(Path.GetFullPath(backup));var mesh=objects.OfType<Mesh>().FirstOrDefault();if(mesh==null)throw new Exception("Backup mesh missing");
+var weights=mesh.boneWeights;var arrays=new List<int>[mesh.subMeshCount];
+for(int sub=0;sub<arrays.Length;sub++){arrays[sub]=new List<int>();var ts=mesh.GetTriangles(sub);for(int i=0;i<ts.Length;i+=3){float lower=0;for(int k=0;k<3;k++)lower+=Sum(weights[ts[i+k]],skin.bones,n=>n.Contains("lowerleg")||n.Contains("foot")||n.Contains("toes"));if(lower/3>.45f)continue;arrays[sub].Add(ts[i]);arrays[sub].Add(ts[i+1]);arrays[sub].Add(ts[i+2]);}}
+var restoredMesh=Compact(mesh,arrays,mesh.vertices,mesh.normals,weights,mesh.bindposes);UpdateMesh(restoredMesh,AssetDatabase.GetAssetPath(skin.sharedMesh));foreach(var obj in objects)Object.DestroyImmediate(obj);restored++;
+}finally{PrefabUtility.UnloadPrefabContents(go);}
+}
+AssetDatabase.SaveAssets();return new{restoredMonkWrapMeshes=restored,preservedNativeBoots=true,noTextureChanges=true};
+}

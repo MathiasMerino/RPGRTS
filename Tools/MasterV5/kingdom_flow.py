@@ -1,0 +1,28 @@
+from pathlib import Path
+root=Path(r'C:\Users\Mathy\Desktop\PROYECTO GAME');assert Path.cwd()==root
+runtime=root/'ProyectoRPGRTS/Assets/03_Scripts/Runtime'
+p=runtime/'Kingdom/KingdomPanel.cs';s=p.read_text(encoding='utf-8-sig')
+s=s.replace('public bool IsOpen => window!=null&&window.activeSelf;','public bool IsOpen => window!=null&&window.activeSelf||ContextualOpen;')
+s=s.replace('window.SetActive(false);SetupManagement(ui,rect);','window.SetActive(false);SetupManagement(ui,rect);SetupContextual(ui,host);')
+s=s.replace('private void SelectWorldBuilding(int index){selected=index;page=0;Open();}','private void SelectWorldBuilding(int index){if(ContextualEnabled){OpenBuildingContext(index);return;}selected=index;page=0;Open();}')
+s=s.replace('            flow.ExistingHud.ClosePanels();flow.Director.Hero.Stop();flow.Session.WorldUiOpen=true;','            CloseContextual();flow.ExistingHud.ClosePanels();flow.Director.Hero.Stop();flow.Session.WorldUiOpen=true;')
+s=s.replace('window.SetActive(true);Draw();','window.SetActive(true);Draw();',1)
+s=s.replace('            if(window==null||!window.activeSelf)return;','            CloseContextual();if(window==null||!window.activeSelf)return;')
+s=s.replace('        private void Draw()\n        {\n            if(!IsOpen)return;','        private void Draw()\n        {\n            if(!IsOpen)return;\n            if(ContextualOpen){DrawBuildingContext();return;}\n            if(ContextualEnabled){DrawStrategicSummary();return;}')
+s=s.replace('            if(!available){Close();return;}','            if(!available){Close();return;}\n            TickContextual();')
+p.write_text(s,encoding='utf-8')
+p=runtime/'Kingdom/KingdomPanel.Management08.cs';s=p.read_text(encoding='utf-8-sig')
+s=s.replace('public string ContextDetails=>details!=null?details.text:"";','public string ContextDetails=>ContextualOpen?ContextDescription:details!=null?details.text:"";')
+s=s.replace('public void ShowRecruitment(){page=1;Draw();}','public void ShowRecruitment(){page=1;if(ContextualEnabled&&!ContextualOpen){var index=State.Buildings.FindIndex(b=>b.Id=="barracks");if(index>=0)OpenBuildingContext(index);}Draw();}')
+s=s.replace('public void ShowEconomy(){page=2;Draw();}','public void ShowEconomy(){page=2;if(ContextualEnabled&&!ContextualOpen){var index=State.Buildings.FindIndex(b=>b.Id=="warehouse");if(index>=0)OpenBuildingContext(index);}Draw();}')
+# OpenBuildingContext resets the local page only when selecting a different structure.
+p.write_text(s,encoding='utf-8')
+p=runtime/'Construction/WorldConstruction.cs';s=p.read_text(encoding='utf-8-sig').replace('            if(nearbyOnly)for(var i=0;i<placed.Count;i++)','            for(var i=0;i<placed.Count;i++)')
+p.write_text(s,encoding='utf-8')
+p=runtime/'Exploration/PlayerCommands.cs';s=p.read_text(encoding='utf-8-sig')
+s=s.replace('TrySelectBuilt(view,screenPoint,true)','TrySelectBuilt(view,screenPoint,!(session.State.InPlayerSettlement&&session.Construction.Settlement?.Management08==true))')
+p.write_text(s,encoding='utf-8')
+p=runtime/'WorldExpansion03/CompanionOrdersView.cs';s=p.read_text(encoding='utf-8-sig')
+s=s.replace('var allowed=flow.IsPlaying', 'var allowed=!(flow.GetComponent<KingdomPanel>()?.ContextualOpen??false)&&flow.IsPlaying')
+p.write_text(s,encoding='utf-8')
+print('Contextual entry points reuse existing building/economy operations')

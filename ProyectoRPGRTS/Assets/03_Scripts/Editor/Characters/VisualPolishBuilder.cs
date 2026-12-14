@@ -16,7 +16,7 @@ namespace Aethernia.Editor.Characters
     public static class VisualPolishBuilder
     {
         public const string Root="Assets/12_VisualPolish";
-        public const string ScenePath="Assets/01_Scenes/AetherniaVisualPolish.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaVisualPolish.unity";
         private static void Folder(string path){if(AssetDatabase.IsValidFolder(path))return;var parent=Path.GetDirectoryName(path).Replace('\\','/');Folder(parent);AssetDatabase.CreateFolder(parent,Path.GetFileName(path));}
         public static void Create()
         {

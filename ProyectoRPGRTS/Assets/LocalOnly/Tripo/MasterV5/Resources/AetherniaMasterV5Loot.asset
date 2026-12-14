@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b4ebc03c507c774aa139cf503827ea4, type: 3}
+  m_Name: AetherniaMasterV5Loot
+  m_EditorClassIdentifier: Aethernia.Runtime::Aethernia.EnemyLootRules
+  Entries:
+  - Key: wagon
+    VictoryFact: ch01:wagon-threat:combat
+    Chance: 0.75
+    Items:
+    - ItemId: training-sword
+      Weight: 1
+    - ItemId: cloth
+      Weight: 1
+    - ItemId: ration
+      Weight: 2
+    - ItemId: forge-ore
+      Weight: 2
+    - ItemId: frontier-shield
+      Weight: 1
+  - Key: mill
+    VictoryFact: ch01:mill-threat:combat
+    Chance: 0.85
+    Items:
+    - ItemId: iron-helm
+      Weight: 1
+    - ItemId: travel-gloves
+      Weight: 2
+    - ItemId: traveller-boots
+      Weight: 2
+    - ItemId: bronze-ring
+      Weight: 1
+  - Key: guardian-one
+    VictoryFact: umbral-battle-1
+    Chance: 0.75
+    Items:
+    - ItemId: forge-ore
+      Weight: 2
+    - ItemId: frontier-shield
+      Weight: 1
+    - ItemId: travel-gloves
+      Weight: 2
+    - ItemId: ration
+      Weight: 2
+  - Key: guardian-two
+    VictoryFact: umbral-battle-2
+    Chance: 0.85
+    Items:
+    - ItemId: bronze-ring
+      Weight: 2
+    - ItemId: reinforced-vest
+      Weight: 1
+    - ItemId: pilgrim-charm
+      Weight: 1
+    - ItemId: traveller-boots
+      Weight: 2

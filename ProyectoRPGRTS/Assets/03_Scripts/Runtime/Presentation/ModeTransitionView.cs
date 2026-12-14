@@ -24,7 +24,7 @@ namespace Aethernia
         }
         private void Start()
         {
-            var ui=new DemoWidgets(Flow.Front.Font,Flow.Front.Theme.ButtonSprite,Flow.Front.Presentation);var root=Flow.ExistingHud.transform;
+            var ui=Flow.Front.CreateWidgets();var root=Flow.ExistingHud.transform;
             var sheet=DemoWidgets.Stretch(root,"Mode transition veil");sheet.SetAsFirstSibling();veil=DemoWidgets.Fill(sheet,Color.clear,false);
             var panel=DemoWidgets.Rect(root,"Mode announcement",16,342,350,70);var surface=ui.Surface(panel,new Color(.04f,.04f,.035f,.96f));surface.raycastTarget=false;
             toast=panel.gameObject.AddComponent<CanvasGroup>();toast.blocksRaycasts=false;toast.interactable=false;toast.alpha=0;

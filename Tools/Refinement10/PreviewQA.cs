@@ -1,0 +1,21 @@
+using System;using System.IO;using System.Linq;using System.Collections;using System.Collections.Generic;using System.Threading.Tasks;using System.Reflection;using UnityEngine;using UnityEngine.EventSystems;using Aethernia;using Object=UnityEngine.Object;
+public static class Refine10PreviewQA{
+static List<string> checks=new();static List<object> rows=new();static void Check(bool b,string s){if(!b)throw new Exception(s);checks.Add(s);}
+static T Get<T>(RuntimeClassPreview p,string name)=>(T)typeof(RuntimeClassPreview).GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(p);
+static async Task Shot(DemoFlow f,string name,int w=1920){bool done=false;IEnumerator Take(){yield return DemoPlayerCapture.Save("Logs/Refinement10/"+name+"-"+w+".png",w,w==1920?1080:768);done=true;}f.StartCoroutine(Take());float end=Time.realtimeSinceStartup+15;while(!done&&Time.realtimeSinceStartup<end)await Task.Delay(40);Check(done,"real capture "+name);}
+public static async Task<object> Run(){Check(Application.isPlaying,"MAIN real Play");Directory.CreateDirectory("Logs/Refinement10");var f=Object.FindAnyObjectByType<DemoFlow>();f.CreateCharacter();
+foreach(var race in new[]{"dwarf","elf","human","orc"})foreach(var cls in new[]{"monk","warrior","mage"}){
+int before=checks.Count;f.Front.ChooseRace(race);f.Front.ChooseClass(cls);await Task.Delay(350);
+var all=Object.FindObjectsByType<RuntimeClassPreview>(FindObjectsInactive.Include);var p=all.Single(p=>p.transform.parent.name=="Character creation");Check(p.IsShowing,race+"/"+cls+" preview active");
+var cam=Get<Camera>(p,"view");var planes=GeometryUtility.CalculateFrustumPlanes(cam);var foreign=Object.FindObjectsByType<CharacterVisualModel>().Where(m=>m!=p.Model&&m.gameObject.activeInHierarchy&&m.gameObject.layer==31).Where(m=>m.GetComponentsInChildren<Renderer>().Any(r=>r.enabled&&GeometryUtility.TestPlanesAABB(planes,r.bounds))).ToArray();Check(foreign.Length==0,"no foreign mesh in "+race+"/"+cls);
+Check(all.Where(x=>!x.isActiveAndEnabled).All(x=>!Get<GameObject>(x,"studio").activeSelf&&!Get<Camera>(x,"view").enabled),"inactive UI owns no active studio");
+var id=p.Model.GetComponent<RacialVisualIdentity>();Check(id.RaceId==race&&id.ClassId==cls,"correct identity "+race+"/"+cls);Check(p.Model.GetComponentsInChildren<SkinnedMeshRenderer>().Length==1,"one body "+race+"/"+cls);
+var d=p.Model.GetComponent<HumanoidAnimationDriver>();var a=d.Rig.Animator;Check(d.CanAnimate&&a.isInitialized&&a.avatar.isHuman,"live Humanoid "+race+"/"+cls);Check(a.GetBoneTransform(HumanBodyBones.LeftHand).position.y<a.GetBoneTransform(HumanBodyBones.LeftUpperArm).position.y,"idle posture "+race+"/"+cls);
+Check(p.Model.GetComponentsInChildren<Renderer>().All(r=>r.sharedMaterials.All(m=>m!=null&&m.shader.name.StartsWith("Universal Render Pipeline/"))),"URP materials "+race+"/"+cls);
+var skin=p.Model.GetComponentInChildren<SkinnedMeshRenderer>();var head=a.GetBoneTransform(HumanBodyBones.Head).position;var foot=a.GetBoneTransform(HumanBodyBones.LeftFoot).position;Check(cam.WorldToViewportPoint(head).y<.95f&&cam.WorldToViewportPoint(foot).y>.02f,"head and feet framed "+race+"/"+cls);
+await Shot(f,"after-"+race+"-"+cls);
+if(race=="dwarf"&&cls=="monk"||race=="elf"&&cls=="warrior"){
+var y=p.Model.transform.localEulerAngles.y;p.OnDrag(new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left,delta=new Vector2(75,0)});await Task.Delay(400);Check(Mathf.Abs(Mathf.DeltaAngle(y,p.Model.transform.localEulerAngles.y))>30,"actual orbit handler "+race+"/"+cls);await Shot(f,"orbit-"+race+"-"+cls);f.Front.ChooseClass(cls=="monk"?"mage":"monk");f.Front.ChooseClass(cls);await Task.Delay(300);await Shot(f,"after-"+race+"-"+cls,1366);}
+rows.Add(new{race,cls,checks=checks.Count-before,model=p.Model.name});}
+f.ShowMain();await Task.Delay(250);Check(Object.FindObjectsByType<RuntimeClassPreview>().Count(p=>p.IsShowing)==1,"only menu preview remains");
+var result=new{passed=checks.Count,rows,limits="Actual camera frustums, 12 native selection renders, orbit handler dispatch and hidden-panel lifecycle. Not manual pointer use or full gameplay acceptance."};File.WriteAllText("Logs/Refinement10/preview-qa.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));return new{passed=checks.Count,variants=rows.Count};}}

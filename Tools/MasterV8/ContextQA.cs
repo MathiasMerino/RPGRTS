@@ -1,0 +1,21 @@
+using System;using System.IO;using System.Linq;using System.Collections.Generic;using UnityEngine;using UnityEditor;using Aethernia;using Object=UnityEngine.Object;
+public static class MasterV8ContextQA{
+ const string PathPrefab="Assets/LocalOnly/Tripo/MasterV8/OrcWarrior/OrcWarrior_Playable.prefab";static List<string> checks=new();static void Check(bool b,string s){if(!b)throw new Exception(s);checks.Add(s);}
+ static void Shot(GameObject prefab,AnimationClip clip,string tag,float time){
+ var p=new PreviewRenderUtility();try{var go=Object.Instantiate(prefab);p.AddSingleGO(go);var d=go.GetComponent<HumanoidAnimationDriver>();d.enabled=false;var a=d.Rig.Animator;a.enabled=true;a.Rebind();a.Update(0);a.enabled=false;clip.SampleAnimation(a.gameObject,time);
+ foreach(var s in go.GetComponentsInChildren<SkinnedMeshRenderer>()){var m=new Mesh();s.BakeMesh(m,false);var frozen=new GameObject("Sampled actual Humanoid pose");frozen.transform.SetParent(s.transform,false);frozen.AddComponent<MeshFilter>().sharedMesh=m;frozen.AddComponent<MeshRenderer>().sharedMaterials=s.sharedMaterials;s.enabled=false;}
+ var cam=p.camera;cam.orthographic=true;cam.orthographicSize=1.40f;cam.nearClipPlane=.01f;cam.farClipPlane=30;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.10f,.12f,.14f);var at=new Vector3(0,.92f,0);var offset=new Vector3(3,1.7f,5);cam.transform.SetPositionAndRotation(at+offset,Quaternion.LookRotation(-offset));p.lights[0].intensity=1.35f;p.lights[0].color=new Color(1,.96f,.90f);p.lights[0].transform.rotation=Quaternion.Euler(35,215,0);p.lights[1].intensity=.65f;p.lights[1].color=new Color(.80f,.86f,1);p.ambientColor=new Color(.30f,.31f,.33f);p.BeginStaticPreview(new Rect(0,0,1000,1280));p.Render(true,false);var im=p.EndStaticPreview();File.WriteAllBytes("Logs/MasterV8/"+tag+".png",im.EncodeToPNG());Object.DestroyImmediate(im);
+ }finally{p.Cleanup();}}
+ public static object Run(){
+ if(Application.isPlaying)throw new Exception("Edit only");var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(PathPrefab);Check(CharacterVisualContract.CanUse(prefab,true,out var why,true),"visual contract "+why);
+ var go=Object.Instantiate(prefab);var rows=new List<object>();try{var d=go.GetComponent<HumanoidAnimationDriver>();d.enabled=false;var a=d.Rig.Animator;a.enabled=true;a.Rebind();a.Update(0);a.enabled=false;d.Profile.Idle.SampleAnimation(a.gameObject,.2f);
+ var hips=a.GetBoneTransform(HumanBodyBones.Hips);var lf=a.GetBoneTransform(HumanBodyBones.LeftFoot);var rf=a.GetBoneTransform(HumanBodyBones.RightFoot);float baseHips=hips.position.y,baseLF=lf.position.y,baseRF=rf.position.y;
+ var skin=go.GetComponentInChildren<SkinnedMeshRenderer>();var mesh=new Mesh();
+ foreach(CharacterContextMotion motion in Enum.GetValues(typeof(CharacterContextMotion))){var clip=d.Profile.ContextClip(motion);Check(clip!=null&&clip.humanMotion,"actual Humanoid "+motion);float max=0;
+ for(int i=0;i<13;i++){clip.SampleAnimation(a.gameObject,clip.length*i/12);skin.BakeMesh(mesh,false);Check(mesh.vertices.All(v=>float.IsFinite(v.x)&&float.IsFinite(v.y)&&float.IsFinite(v.z)),"finite "+motion+" "+i);max=Mathf.Max(max,mesh.bounds.size.magnitude);}Check(max<4.5f,"bounded "+motion);
+ clip.SampleAnimation(a.gameObject,clip.length*.5f);float drop=baseHips-hips.position.y,footError=Mathf.Max(Mathf.Abs(lf.position.y-baseLF),Mathf.Abs(rf.position.y-baseRF));
+ if(motion==CharacterContextMotion.Crouch){Check(drop>.18f&&drop<.65f,"crouch actually lowers pelvis");Check(footError<.09f,"crouch retains foot contact");}
+ rows.Add(new{motion=motion.ToString(),hipDrop=drop,footHeightDifference=footError,boundsMagnitude=max});Shot(prefab,clip,"Orc_"+motion,clip.length*.5f);
+ }Object.DestroyImmediate(mesh);}finally{Object.DestroyImmediate(go);}
+ var result=new{passed=checks.Count,rows,limits="Native sampled Humanoid poses; not every cloth penetration or full gameplay. Crouch is presentation only, no new stealth rule."};File.WriteAllText("Logs/MasterV8/context-qa.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));return result;
+ }}

@@ -41,7 +41,7 @@ namespace Aethernia.Editor.Characters
             var scene=EditorSceneManager.OpenScene(AnimatedCharacterBuilder.ScenePath);var physics=EnvironmentPhysicsSnapshot.Capture(scene);
             var d=Object.FindAnyObjectByType<PrototypeDirector>();var hud=Object.FindAnyObjectByType<VerticalSliceHud>();var session=d.Session;
             var root=new GameObject("E09 Combat Feedback");var audio=root.AddComponent<CombatAudioPlayer>();audio.Configure(bank);
-            var effects=root.AddComponent<CombatFeedbackPresenter>();effects.Configure(d.Encounter,d.Hero.GetComponent<CharacterVisualPresenter>(),d.Hero.GetComponent<CharacterCombatAnimationPresenter>(),audio,impact,material,hud.CompactView.Theme.Font);
+            var effects=root.AddComponent<CombatFeedbackPresenter>();effects.Configure(d.Encounter,d.Hero.GetComponent<CharacterVisualPresenter>(),d.Hero.GetComponent<CharacterCombatAnimationPresenter>(),audio,impact,material);
             root.AddComponent<EnemyCombatVisual>().Configure(d.Encounter,effects,material,d.Hero.transform);
             root.AddComponent<UiAudioFeedback>().Configure(audio,hud,Object.FindAnyObjectByType<LostCargoView>(),session);
             d.Encounter.ConfigureTactics(true,AssetDatabase.LoadAssetAtPath<GameObject>(AnimatedCharacterBuilder.Prefabs+"/warrior_Animated.prefab"));

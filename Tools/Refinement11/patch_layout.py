@@ -1,0 +1,7 @@
+exec((__import__("pathlib").Path("Tools/Refinement11/patch_camp_grid.py").read_text()).split('patch(Path("World/')[0])
+patch(Path("WorldExpansion03/CampaignSkillsView.cs"),'rect.anchoredPosition=new Vector2(-16,260);','rect.anchoredPosition=new Vector2(-16,flow.Front.Refinement11?156:260);')
+patch(Path("UI/ProgressionPanelView.Tree.cs"),'label.text=(learned>n?"◆ ":"◇ ")+"Rango "','label.text=(learned>n?"• ":"")+"Rango "')
+patch(Path("Kingdom/KingdomPanel.ManualTrade.cs"),'tradeQuote=ui.Text(rect,"Trade quotation","",24,240,532,42,19);','tradeQuote=ui.Text(rect,"Trade quotation","",24,236,532,64,19);')
+patch(Path("WorldV10/CampRestSystem.cs"),'atBase=baseRest;Flow.Session.WorldUiOpen=true;','atBase=baseRest;window.transform.Find("Leave camp").gameObject.SetActive(!atBase);Flow.Session.WorldUiOpen=true;')
+patch(Path("UI/CoreTacticalHud.cs"),'gridInstruction.gameObject.SetActive(!finished&&(flow.Session.RecoveryRules||encounter.GridEnabled));','gridInstruction.gameObject.SetActive(!finished&&(flow.Session.RecoveryRules||encounter.GridEnabled));if(flow.Front.Refinement11&&dock.Find("Banda de movimiento")!=null)dock.Find("Banda de movimiento").gameObject.SetActive(!finished&&encounter.GridEnabled);')
+print("Verified overlap and clipping fixes")

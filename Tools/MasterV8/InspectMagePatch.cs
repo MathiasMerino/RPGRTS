@@ -1,0 +1,7 @@
+using System;using System.Linq;using System.Collections.Generic;using UnityEngine;using UnityEditor;using Aethernia;using Object=UnityEngine.Object;
+public static class MasterV8InspectMagePatch{
+ public static object Run(){var rows=new List<object>();foreach(var file in new[]{"Assets/LocalOnly/Tripo/MageHuman/MageHuman_Visual.prefab","Assets/LocalOnly/Tripo/MasterV8/Characters/HUMAN_MageV2/HUMAN_MageV2_Playable.prefab"}){
+ var go=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(file));try{var d=go.GetComponent<HumanoidAnimationDriver>();d.enabled=false;var a=d.Rig.Animator;a.enabled=true;a.Rebind();a.Update(.02f);var r=go.GetComponentInChildren<SkinnedMeshRenderer>();var m=new Mesh();
+ object Measure(){r.BakeMesh(m);var p=m.vertices.Select(r.transform.TransformPoint).ToArray();var patch=p.Skip(Mathf.Max(0,p.Length-297)).ToArray();return new{bodyMinY=p.Min(v=>v.y),bodyMaxY=p.Max(v=>v.y),patchMinY=patch.Min(v=>v.y),patchMaxY=patch.Max(v=>v.y),patchMinZ=patch.Min(v=>v.z),patchMaxZ=patch.Max(v=>v.z),scale=r.transform.lossyScale.ToString(),hips=a.GetBoneTransform(HumanBodyBones.Hips).position.ToString()};}
+ var controller=Measure();a.enabled=false;d.Profile.Idle.SampleAnimation(a.gameObject,.3f);var sampled=Measure();rows.Add(new{file,controller,sampled});Object.DestroyImmediate(m);}finally{Object.DestroyImmediate(go);}}
+ return rows;}}

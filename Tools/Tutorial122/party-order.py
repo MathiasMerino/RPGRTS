@@ -1,0 +1,15 @@
+from pathlib import Path
+r=Path.cwd();b=r/'ProyectoRPGRTS/Assets/03_Scripts/Runtime'
+p=b/'Tutorial12/Tutorial122Context.cs';s=p.read_text(encoding='utf-8-sig').replace('NeedsSupplies(f)&&f.Session.State.Companions.Any','NeedsSupplies(f)&&TutorialLessons.Done(f.Session.State,"party")&&f.Session.State.Companions.Any');needle='   if(f.Session.Mode is not (PrototypeMode.Exploration or PrototypeMode.Construction))return null;';assert needle in s;s=s.replace(needle,needle+'''
+   if(NeedsSupplies(f)&&s.Companions.Any(c=>c.SpecialId==KingdomOperations.CompanionId)){
+    var party=UnityEngine.Object.FindAnyObjectByType<ExpeditionPanel>();
+    if(!TutorialLessons.Done(s,"party"))return Tip("party-open","ABRE COMPAÑEROS","Abre el panel real para revisar a Ilan, su salud y si está incorporado al grupo.","party");
+    if(party?.IsOpen==true&&s.Companions.Any(c=>c.SpecialId==KingdomOperations.CompanionId&&c.InParty))return Tip("party-review","ILAN ESTÁ EN TU GRUPO","Ilan ya está incorporado. Cierra Compañeros con Esc y selecciona el Centro para preparar la expedición.","party-close");
+   }''');p.write_text(s,encoding='utf-8')
+p=b/'Demo/GuidedIntroduction.cs';s=p.read_text(encoding='utf-8-sig').replace('if(s.Companions.Any(c=>c.SpecialId==KingdomOperations.CompanionId&&c.Health>0&&c.InParty))Complete("party-member");','if(TutorialLessons.Done(s,"party")&&s.Companions.Any(c=>c.SpecialId==KingdomOperations.CompanionId&&c.Health>0&&c.InParty))Complete("party-member");');p.write_text(s,encoding='utf-8')
+p=b/'Tutorial12/AdventurerGuideView.cs';s=p.read_text(encoding='utf-8-sig').replace('            if(control=="companion-toggle")','            if(control=="party-close"){var group=UnityEngine.Object.FindAnyObjectByType<ExpeditionPanel>();return group!=null&&group.Controls.TryGetValue("close",out var close)?close:null;}\n            if(control=="companion-toggle")');p.write_text(s,encoding='utf-8')
+p=r/'Tools/Tutorial122/PreparationQA.cs';s=p.read_text(encoding='utf-8-sig').replace('await Task.Delay(350);await Click(party.Controls["open"]);','await Task.Delay(350);await W(()=>f.GetComponent<GuidedIntroduction>().CurrentLesson?.Control=="party");C(!TutorialLessons.Done(s,"party"),"guide requests real party panel before supplies even with active Ilan");await Click(party.Controls["open"]);');p.write_text(s,encoding='utf-8')
+p=r/'ProyectoRPGRTS/Logs/Tutorial122/source-manifest.json';p.rename(p.with_name('source-manifest-r2.json'))
+p=r/'Tools/Tutorial122/BuildWindowsR3.cs';s=(r/'Tools/Tutorial122/BuildWindowsR2.cs').read_text(encoding='utf-8-sig').replace('V122BuildWindowsR2','V122BuildWindowsR3').replace('AetherniaAlpha052WindowsR2','AetherniaAlpha052WindowsR3').replace('windows-build-r2.json','windows-build-r3.json').replace('build-messages-r2.txt','build-messages-r3.txt');p.write_text(s,encoding='utf-8')
+for name in ['package_release.py','final-verify.py']:
+ p=r/'Tools/Tutorial122'/name;s=p.read_text(encoding='utf-8-sig').replace('windows-build-r2.json','windows-build-r3.json').replace('windows-r2-process.json','windows-r3-process.json');p.write_text(s,encoding='utf-8')

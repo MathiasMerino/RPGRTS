@@ -9,7 +9,7 @@ namespace Aethernia.Editor.Characters
 {
     public static class CivilizationSceneBuilder
     {
-        public const string Root="Assets/15_Civilizations",ScenePath="Assets/01_Scenes/AetherniaCivilizationsDemo.unity",RulesPath=Root+"/PrototypeRules.asset";
+        public const string Root="Assets/15_Civilizations",ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaCivilizationsDemo.unity",RulesPath=Root+"/PrototypeRules.asset";
         public static void Build()
         {SavePolicyData();Directory.CreateDirectory("Builds/CivilizationsE19Windows");var report=UnityEditor.BuildPipeline.BuildPlayer(new UnityEditor.BuildPlayerOptions{scenes=new[]{ScenePath},locationPathName="Builds/CivilizationsE19Windows/Aethernia.exe",target=UnityEditor.BuildTarget.StandaloneWindows64,options=UnityEditor.BuildOptions.Development});if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new InvalidOperationException("E19 build failed");Directory.CreateDirectory("Logs/E19");File.WriteAllText("Logs/E19/build.txt","PASS Unity "+Application.unityVersion+"; bytes="+report.summary.totalSize+"; seconds="+report.summary.totalTime.TotalSeconds);}
         private static void SavePolicyData()

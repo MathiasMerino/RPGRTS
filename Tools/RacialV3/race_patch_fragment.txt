@@ -1,0 +1,40 @@
+
+static void UpdateMesh(Mesh m,string path){var old=AssetDatabase.LoadAssetAtPath<Mesh>(path);old.Clear();old.indexFormat=m.indexFormat;old.vertices=m.vertices;old.normals=m.normals;old.tangents=m.tangents;old.uv=m.uv;old.bindposes=m.bindposes;old.boneWeights=m.boneWeights;old.subMeshCount=m.subMeshCount;for(int s=0;s<m.subMeshCount;s++)old.SetTriangles(m.GetTriangles(s),s);old.RecalculateBounds();old.UploadMeshData(false);EditorUtility.SetDirty(old);Object.DestroyImmediate(m);}
+static Quaternion Palm(Transform hand,Dictionary<string,Transform> all){var a=hand.GetComponentInParent<Animator>();var args=new object[]{a,N(hand.name).StartsWith("right"),null,null,null};typeof(Aethernia.Editor.Characters.TripoWarriorPipeline).GetMethod("HandFrame",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).Invoke(null,args);return Quaternion.LookRotation((Vector3)args[4],(Vector3)args[2]);}
+public static object Patch(){
+if(Application.isPlaying||UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty)throw new Exception("Stopped clean required");var report=new List<object>();
+foreach(string race in new[]{"dwarf","orc"})foreach(string cls in new[]{"warrior","mage","monk"}){
+string folder=Root+"/"+race+"_"+cls,path=folder+"/"+race+"_"+cls+"_Visual.prefab";var go=PrefabUtility.LoadPrefabContents(path);
+try{
+var driver=go.GetComponent<HumanoidAnimationDriver>();Init(go,driver.Profile);var a=driver.Rig.Animator;
+var native=go.GetComponentsInChildren<SkinnedMeshRenderer>().First(s=>AssetDatabase.GetAssetPath(s.sharedMesh).EndsWith("NativeHeadHands.asset"));
+var raw=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LocalOnly/Tripo/RacialV3/Bases/"+race.ToUpper()+"/"+race+"_Base_Visual.prefab").GetComponentsInChildren<SkinnedMeshRenderer>().First();var m=raw.sharedMesh;var bw=m.boneWeights;var keep=new List<int>[m.subMeshCount];
+for(int sub=0;sub<keep.Length;sub++){keep[sub]=new List<int>();var ts=m.GetTriangles(sub);for(int i=0;i<ts.Length;i+=3){float weight=0;for(int k=0;k<3;k++)weight+=Sum(bw[ts[i+k]],raw.bones,n=>n=="head"||n=="neck"||n.Contains("hand")||n.Contains("thumb")||n.Contains("index")||n.Contains("middle")||n.Contains("ring")||n.Contains("pinky")||n.EndsWith("lowerarm")||n.Contains("lowerleg")||n.Contains("foot")||n.Contains("toes")||(cls=="monk"&&n.EndsWith("upperarm")));if(weight/3>.30f){keep[sub].Add(ts[i]);keep[sub].Add(ts[i+1]);keep[sub].Add(ts[i+2]);}}}
+var next=Compact(m,keep,m.vertices,m.normals,bw,m.bindposes);UpdateMesh(next,AssetDatabase.GetAssetPath(native.sharedMesh));
+int removed=0;
+foreach(var skin in go.GetComponentsInChildren<SkinnedMeshRenderer>().Where(s=>s!=native)){
+var mesh=skin.sharedMesh;var weights=mesh.boneWeights;var arrays=new List<int>[mesh.subMeshCount];Texture2D sample=null;
+if(cls=="monk"){var rt=RenderTexture.GetTemporary(256,256,0);var before=RenderTexture.active;Graphics.Blit(skin.sharedMaterial.GetTexture("_BaseMap"),rt);RenderTexture.active=rt;sample=new Texture2D(256,256,TextureFormat.RGB24,false);sample.ReadPixels(new Rect(0,0,256,256),0,0);sample.Apply();RenderTexture.active=before;RenderTexture.ReleaseTemporary(rt);}
+var uv=mesh.uv;
+for(int sub=0;sub<arrays.Length;sub++){arrays[sub]=new List<int>();var ts=mesh.GetTriangles(sub);for(int i=0;i<ts.Length;i+=3){float lower=0,arm=0;for(int k=0;k<3;k++){lower+=Sum(weights[ts[i+k]],skin.bones,n=>n.Contains("lowerleg")||n.Contains("foot")||n.Contains("toes"));arm+=Sum(weights[ts[i+k]],skin.bones,n=>n.Contains("arm"));}
+bool bare=false;if(sample!=null&&arm/3>.25f){var at=(uv[ts[i]]+uv[ts[i+1]]+uv[ts[i+2]])/3;var color=sample.GetPixelBilinear(at.x,at.y);Color.RGBToHSV(color,out float hue,out float sat,out float value);bare=hue>.02f&&hue<.075f&&sat>.20f&&sat<.60f&&value>.25f&&value<.78f;}
+if(lower/3>.45f||bare){removed++;continue;}arrays[sub].Add(ts[i]);arrays[sub].Add(ts[i+1]);arrays[sub].Add(ts[i+2]);}}
+var altered=Compact(mesh,arrays,mesh.vertices,mesh.normals,weights,mesh.bindposes);UpdateMesh(altered,AssetDatabase.GetAssetPath(mesh));if(sample!=null)Object.DestroyImmediate(sample);
+}
+if(cls=="warrior"){
+var source=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LocalOnly/Tripo/WarriorHuman/WarriorHuman_Visual.prefab"));try{
+Init(source,source.GetComponent<HumanoidAnimationDriver>().Profile);var sa=source.GetComponent<HumanoidVisualRig>().Animator;var srcAll=sa.GetComponentsInChildren<Transform>(true).GroupBy(t=>N(t.name)).ToDictionary(g=>g.Key,g=>g.First());var dstAll=a.GetComponentsInChildren<Transform>(true).GroupBy(t=>N(t.name)).ToDictionary(g=>g.Key,g=>g.First());
+var model=go.GetComponent<CharacterVisualModel>();var so=new SerializedObject(model);var old=so.FindProperty("bindings");for(int i=0;i<old.arraySize;i++){var obj=old.GetArrayElementAtIndex(i).FindPropertyRelative("Visual").objectReferenceValue as GameObject;if(obj!=null)Object.DestroyImmediate(obj);}
+var sourceModel=new SerializedObject(source.GetComponent<CharacterVisualModel>());var bs=sourceModel.FindProperty("bindings");GameObject sword=null;
+for(int i=0;i<bs.arraySize;i++){var e=bs.GetArrayElementAtIndex(i);if(e.FindPropertyRelative("ItemId").stringValue=="training-sword")sword=e.FindPropertyRelative("Visual").objectReferenceValue as GameObject;}
+var bindings=new List<EquipmentVisualBinding>();float scale=Mathf.Clamp(go.GetComponent<RacialVisualIdentity>().HeightMeters/1.8f,.72f,1.1f);
+var swordCopy=CopyEquipment(sword,sa.GetBoneTransform(HumanBodyBones.RightHand),a.GetBoneTransform(HumanBodyBones.RightHand),srcAll,dstAll,scale);bindings.Add(new EquipmentVisualBinding{Slot=VisualEquipmentSlot.Weapon,Source=EquipmentStateSource.Weapon,ItemId="training-sword",Visual=swordCopy});
+var shield=source.GetComponentsInChildren<Transform>(true).First(t=>t.name=="RoundShield");var shieldCopy=CopyEquipment(shield.gameObject,sa.GetBoneTransform(HumanBodyBones.LeftHand),a.GetBoneTransform(HumanBodyBones.LeftHand),srcAll,dstAll,scale);bindings.Add(new EquipmentVisualBinding{Slot=VisualEquipmentSlot.Accessory,Source=EquipmentStateSource.Armour,ItemId="cloth",Visual=shieldCopy});
+model.ConfigureBindings(bindings.ToArray());model.ConfigureAnchor(a.GetBoneTransform(HumanBodyBones.RightHand));model.ConfigureContextualEquipment(true);
+}finally{Object.DestroyImmediate(source);}
+}
+driver.enabled=true;var visual=go.GetComponent<CharacterVisualModel>();visual.ApplyEquipment(new PrototypeState{ClassId=cls,Weapon=cls=="warrior"?"training-sword":"",Armour="cloth"});visual.SetCombatPresentation(false);PrefabUtility.SaveAsPrefabAsset(go,path);report.Add(new{race,cls,nativeFeetAndForearms=true,removedForeignLowerLegAndSkinTriangles=removed});
+}finally{PrefabUtility.UnloadPrefabContents(go);}
+}
+AssetDatabase.SaveAssets();File.WriteAllText("../LocalProduction/RacialV3/race-class-patch.json",Newtonsoft.Json.JsonConvert.SerializeObject(report,Newtonsoft.Json.Formatting.Indented));return report;
+}

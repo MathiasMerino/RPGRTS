@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79aef3206dc36fd478391b275f5c441c, type: 3}
+  m_Name: ClassVisualsClean
+  m_EditorClassIdentifier: Aethernia.Runtime::Aethernia.CharacterVisualCatalog
+  RacialVariants:
+  - RaceId: elf
+    ClassId: warrior
+    Prefab: {fileID: 2345406482792551784, guid: 6badee234dbeda043be0df09e2d69a2c, type: 3}
+    PortraitArt: {fileID: 2800000, guid: 5bcbbddf426727841a5afd276aaa0392, type: 3}
+  - RaceId: elf
+    ClassId: mage
+    Prefab: {fileID: 1005506122613253365, guid: 6267d67cf6fe1ca4c984ca713d1edb86, type: 3}
+    PortraitArt: {fileID: 2800000, guid: 699bef81a2237ae4989225d8d3c61186, type: 3}
+  - RaceId: elf
+    ClassId: monk
+    Prefab: {fileID: 1841429912451650742, guid: ac0c3a592429ed74e90cd826e05c9729, type: 3}
+    PortraitArt: {fileID: 2800000, guid: ac9399e488f82ac4da9a1f014b2dc8b5, type: 3}
+  - RaceId: dwarf
+    ClassId: warrior
+    Prefab: {fileID: 7779273374708697128, guid: 9d9f8aa10ab921c43ba09699f341f572, type: 3}
+    PortraitArt: {fileID: 2800000, guid: c838fcf99b7a57e4da3542028244f6de, type: 3}
+  - RaceId: dwarf
+    ClassId: mage
+    Prefab: {fileID: 8930029967593533744, guid: aa36496edcde0bf43b2e37d68174bb11, type: 3}
+    PortraitArt: {fileID: 2800000, guid: c4cadc01d61273c4aac339ece08c8ebb, type: 3}
+  - RaceId: dwarf
+    ClassId: monk
+    Prefab: {fileID: 8598091710406869711, guid: 91db915e1db0a5f439dfe4cb5c4c301b, type: 3}
+    PortraitArt: {fileID: 2800000, guid: dcfa44b0627c21147b9040e68cbcf2e2, type: 3}
+  - RaceId: orc
+    ClassId: warrior
+    Prefab: {fileID: 878712273784856510, guid: 002fd3d020f69404f89b17037ba27497, type: 3}
+    PortraitArt: {fileID: 2800000, guid: 524066b31ead59141b22388506f7fc78, type: 3}
+  - RaceId: orc
+    ClassId: mage
+    Prefab: {fileID: 1092621813807641921, guid: 16fb53bd978f9674ba975b85d57b1d08, type: 3}
+    PortraitArt: {fileID: 2800000, guid: 190a69b793b06784c818c23967df79ef, type: 3}
+  - RaceId: orc
+    ClassId: monk
+    Prefab: {fileID: 8288901933290892237, guid: 5dfb5e3f663c2124e8acdb4add210040, type: 3}
+    PortraitArt: {fileID: 2800000, guid: fc13c596c6e3f524dac2062b5fa0edc4, type: 3}
+  Entries:
+  - ClassId: warrior
+    Prefab: {fileID: 8726147529508856561, guid: 6ea705259d45ae64eacc929560a6f743, type: 3}
+    HumanoidPrefab: {fileID: 4535062197003682528, guid: 8547c36f096554140a71fc5bdc833755, type: 3}
+    ReplacementPrefab: {fileID: 2190087251537302531, guid: e343430ba0fcdd34893c047fd73bc4f5, type: 3}
+    UseReplacement: 1
+    ReplacementRequiresAnimation: 1
+    ReferenceArt: {fileID: 2800000, guid: 7df7e7e93ecf11c4d96c2f1a18f22260, type: 3}
+    ReferenceUv:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    ReferenceCaption: Modelo 3D
+    DisplayTitle: Guerrero
+    PortraitSprite: {fileID: 21300000, guid: b704f5f5136722d4087a6cd888d19437, type: 2}
+    ConceptSheet: {fileID: 2800000, guid: aa8575aa309e0574da0a1fc1f515e9b1, type: 3}
+    PreviousPrefab: {fileID: 1482007686095053009, guid: 22e43b8a27125b54eb1ee1279ecec261, type: 3}
+    SharedMaterials:
+    - {fileID: 2100000, guid: c1145b8bbb4abda4dad2e2288884a6cc, type: 2}
+    - {fileID: 2100000, guid: 5b92e24f39f667a40b24ca6db4fb68d3, type: 2}
+    - {fileID: 2100000, guid: cb7f673790c27134b908b204817dcd60, type: 2}
+    - {fileID: 2100000, guid: 297321b1e26027a4aa96f6d2741eecbd, type: 2}
+    - {fileID: 2100000, guid: 67cf1525659cfb04f97e752076bb22b1, type: 2}
+    - {fileID: 2100000, guid: 4de8e7e8f22c957438ed56ba57f2ffe4, type: 2}
+    - {fileID: 2100000, guid: d8113894c5ef76848a8c2b7a9e8acfaf, type: 2}
+    - {fileID: 2100000, guid: 7a39879c208b3e4489ad1686ab3afc19, type: 2}
+    ReferenceHeightMeters: 1.8
+    IsProvisional: 0
+    EquipmentPolicy: 'Base unarmed; actual sword binding in RPG/RTS. Shield preserved
+      inactive: no matching equipped shield item.'
+  - ClassId: mage
+    Prefab: {fileID: 4957824546090921224, guid: f04d4a5a6a23a104caef80a8e739ab3e, type: 3}
+    HumanoidPrefab: {fileID: 7085414598136386171, guid: de8413de9c60fe44a8ea58a9a3f7a2f6, type: 3}
+    ReplacementPrefab: {fileID: 8419257078963702684, guid: 469c2d837be33bc4ea49e7878a57d0b9, type: 3}
+    UseReplacement: 1
+    ReplacementRequiresAnimation: 1
+    ReferenceArt: {fileID: 2800000, guid: 097a9c3ed5e496a478c687561741d65b, type: 3}
+    ReferenceUv:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    ReferenceCaption: Modelo 3D
+    DisplayTitle: Mago
+    PortraitSprite: {fileID: 21300000, guid: 82e69744b3293704aa0221ad8d461e93, type: 2}
+    ConceptSheet: {fileID: 2800000, guid: 2a671ba6d4a7b724085b8856df6efbd6, type: 3}
+    PreviousPrefab: {fileID: 4818405744351380324, guid: 40d020de17dfb964ba654bd20ce92b44, type: 3}
+    SharedMaterials:
+    - {fileID: 2100000, guid: c1145b8bbb4abda4dad2e2288884a6cc, type: 2}
+    - {fileID: 2100000, guid: 961d9b56517c55047bb05f13da220a90, type: 2}
+    - {fileID: 2100000, guid: 5b92e24f39f667a40b24ca6db4fb68d3, type: 2}
+    - {fileID: 2100000, guid: cb7f673790c27134b908b204817dcd60, type: 2}
+    - {fileID: 2100000, guid: 297321b1e26027a4aa96f6d2741eecbd, type: 2}
+    - {fileID: 2100000, guid: 523611ff7dd73cf4795d589284298942, type: 2}
+    - {fileID: 2100000, guid: 7a39879c208b3e4489ad1686ab3afc19, type: 2}
+    - {fileID: 2100000, guid: 67cf1525659cfb04f97e752076bb22b1, type: 2}
+    - {fileID: 2100000, guid: d8113894c5ef76848a8c2b7a9e8acfaf, type: 2}
+    ReferenceHeightMeters: 1.8
+    IsProvisional: 0
+    EquipmentPolicy: "E08: esqueleto Generic compartido; espada seg\xFAn inventario,
+      bast\xF3n Mago accesorio de identidad sin estad\xEDsticas."
+  - ClassId: monk
+    Prefab: {fileID: 7590876109761433908, guid: a7aa9048c34261b4fbd41dfdf12da3a3, type: 3}
+    HumanoidPrefab: {fileID: 5251751243926366139, guid: 5f6b10902e0e4934c94849924d9b11ad, type: 3}
+    ReplacementPrefab: {fileID: 345686208371587784, guid: b8a4e0d7f05b8c74a979ed5a7f1477c4, type: 3}
+    UseReplacement: 1
+    ReplacementRequiresAnimation: 1
+    ReferenceArt: {fileID: 2800000, guid: ac08533453054864ebdab6bb85792ab6, type: 3}
+    ReferenceUv:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    ReferenceCaption: Modelo 3D
+    DisplayTitle: Monje
+    PortraitSprite: {fileID: 21300000, guid: fbe657e43ac5b4648b4275f6e904568f, type: 2}
+    ConceptSheet: {fileID: 2800000, guid: f67798f2b79ae194e840e6be37866f69, type: 3}
+    PreviousPrefab: {fileID: 1303856060874188198, guid: f70b889bed681c342ab579393e215893, type: 3}
+    SharedMaterials:
+    - {fileID: 2100000, guid: c1145b8bbb4abda4dad2e2288884a6cc, type: 2}
+    - {fileID: 2100000, guid: 5b92e24f39f667a40b24ca6db4fb68d3, type: 2}
+    - {fileID: 2100000, guid: cb7f673790c27134b908b204817dcd60, type: 2}
+    - {fileID: 2100000, guid: 297321b1e26027a4aa96f6d2741eecbd, type: 2}
+    - {fileID: 2100000, guid: 7a39879c208b3e4489ad1686ab3afc19, type: 2}
+    - {fileID: 2100000, guid: 757d223906741dc449000e4a56df1116, type: 2}
+    - {fileID: 2100000, guid: d8113894c5ef76848a8c2b7a9e8acfaf, type: 2}
+    ReferenceHeightMeters: 1.8
+    IsProvisional: 0
+    EquipmentPolicy: "E08: esqueleto Generic compartido; espada seg\xFAn inventario,
+      bast\xF3n Mago accesorio de identidad sin estad\xEDsticas."

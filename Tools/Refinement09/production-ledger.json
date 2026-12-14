@@ -1,0 +1,148 @@
+{
+  "phase": "VisualRefinement09",
+  "authorized": "User requests redoing defective elves from supplied references; no stepwise approval",
+  "referenceCredits": {
+    "generationPerBody": 55,
+    "rigPerBody": 20,
+    "totalThree": 225,
+    "actualCharge": "unknown",
+    "liveBalance": "unavailable"
+  },
+  "operations": [
+    {
+      "character": "ELF_Warrior",
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-warrior-body-v1",
+      "task_id": "01a22cf5-4710-784a-a3dc-6a899af6bc12",
+      "status": "success",
+      "documentaryCredits": 55,
+      "model_id": "01a22cf6-c4e8-7d81-8b31-c605b8e2efa0"
+    },
+    {
+      "character": "ELF_Warrior",
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-warrior-high-fbx-v1",
+      "task_id": "01a22cf8-d2cc-75b3-a610-a36685843ece",
+      "status": "success",
+      "documentaryCredits": 0,
+      "export_id": "01a22cf9-2e4d-7c50-ae22-81ee94fba190"
+    },
+    {
+      "character": "ELF_Mage",
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-mage-body-v1",
+      "task_id": "01a22cfe-5785-79ba-aedc-83392edc0bfb",
+      "status": "success",
+      "documentaryCredits": 55,
+      "model_id": "01a22cff-a48a-7288-83bf-fb020b25a2cc"
+    },
+    {
+      "character": "ELF_Mage",
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-mage-high-fbx-v1",
+      "task_id": "01a22d00-1116-7954-85a2-5a0e3f4a8394",
+      "status": "success",
+      "documentaryCredits": 0,
+      "export_id": "01a22d00-56b5-7dd8-b47b-7191df2ba84c"
+    },
+    {
+      "character": "ELF_Monk",
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-monk-body-v1",
+      "task_id": "01a22d00-ca62-7738-b1b0-3b0b63120773",
+      "status": "success",
+      "documentaryCredits": 55,
+      "model_id": "01a22d02-0031-7b98-9036-f976428ba3d1"
+    },
+    {
+      "character": "ELF_Warrior",
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-warrior-low-import-v1",
+      "task_id": "01a22d03-0935-72fd-8c72-e09a098003cd",
+      "status": "success",
+      "documentaryCredits": 0,
+      "model_id": "01a22d03-5a80-735a-9fdb-75e331422739"
+    },
+    {
+      "character": "ELF_Monk",
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-monk-high-fbx-v1",
+      "task_id": "01a22d04-6b71-7029-b84f-919ebb975f9d",
+      "status": "success",
+      "documentaryCredits": 0,
+      "export_id": "01a22d05-0491-7979-91bd-bddced7d02a2"
+    },
+    {
+      "character": "ELF_Warrior",
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-warrior-rig-v1",
+      "task_id": "01a22d04-d035-788c-9fa7-3dcc6d13daf8",
+      "status": "success",
+      "documentaryCredits": 20,
+      "model_id": "01a22d05-05c9-7b14-8358-d5e4ddc0a062"
+    },
+    {
+      "character": "ELF_Warrior",
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-warrior-rig-fbx-v1",
+      "task_id": "01a22d07-454e-7981-9ef9-aa133ce65cf0",
+      "status": "success",
+      "documentaryCredits": 0,
+      "export_id": "01a22d07-6a9c-7d9a-9739-8b4fd6ccbb8a"
+    },
+    {
+      "character": "ELF_Mage",
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-mage-low-import-v1",
+      "task_id": "01a22d0f-feab-79f3-96fa-f8516d25beec",
+      "status": "success",
+      "documentaryCredits": 0,
+      "model_id": "01a22d10-1d4f-7d0d-8ac0-1cef0f7ea78a"
+    },
+    {
+      "character": "ELF_Mage",
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-mage-rig-v1",
+      "task_id": "01a22d11-dad6-77bb-9eef-9718c98fb64c",
+      "status": "success",
+      "documentaryCredits": 20,
+      "model_id": "01a22d12-22c7-76b5-84da-30b67f24936a"
+    },
+    {
+      "character": "ELF_Mage",
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-mage-rig-fbx-v1",
+      "task_id": "01a22d16-4da9-7499-9ed6-12bcdae46514",
+      "status": "success",
+      "documentaryCredits": 0,
+      "export_id": "01a22d16-6939-747a-8135-ac0d9af49d88"
+    },
+    {
+      "character": "ELF_Monk",
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-monk-low-import-v1",
+      "task_id": "01a22d16-d8f8-79d7-94e7-16726617beb3",
+      "status": "success",
+      "documentaryCredits": 0,
+      "model_id": "01a22d16-eea1-738c-8d57-efb029e21da3"
+    },
+    {
+      "character": "ELF_Monk",
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-monk-rig-v1",
+      "task_id": "01a22d17-40df-7ae3-9d2c-79b683733d68",
+      "status": "success",
+      "documentaryCredits": 20,
+      "model_id": "01a22d18-0f16-7032-966e-5688422c0eab"
+    },
+    {
+      "character": "ELF_Monk",
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-refine09-20261130-elf-monk-rig-fbx-v1",
+      "task_id": "01a22d18-c333-7485-9c45-8ab96e2751a5",
+      "status": "success",
+      "documentaryCredits": 0,
+      "export_id": "01a22d18-e62e-7297-ae1d-83a4133b8d8b"
+    }
+  ]
+}

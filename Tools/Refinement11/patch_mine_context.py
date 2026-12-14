@@ -1,0 +1,6 @@
+exec((__import__("pathlib").Path("Tools/Refinement11/patch_camp_grid.py").read_text()).split('patch(Path("World/')[0])
+patch(Path("Presentation/RuntimeClassPreview.cs"),'model.BindActor(null);model.ApplyEquipment','model.BindActor(null);if(interactive)model.SetCombatPresentation(true);model.ApplyEquipment')
+patch(Path("Kingdom/KingdomPanel.cs"),'(profile.FoodPerCycle>0?"alimento":"madera")','(profile.GoldPerCycle>0?"oro":profile.FoodPerCycle>0?"alimento":"madera")')
+patch(Path("Kingdom/KingdomPanel.Management08.cs"),'var function=b.Id switch {','var function=b.Id switch {"goldmine"=>"Extrae oro de una reserva finita con trabajadores y entrega física.",')
+patch(Path("Kingdom/KingdomPanel.Contextual.cs"),'if(page==1&&b.Id=="barracks")','if(b.Id=="goldmine")contextBody.text+="\\nOro restante: "+GoldMineOperations.Remaining(State,GoldMineOperations.Site(b.Position));\n            if(page==1&&b.Id=="barracks")')
+print("Mine context and preview combat gear")

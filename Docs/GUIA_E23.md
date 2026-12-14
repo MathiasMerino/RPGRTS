@@ -1,6 +1,6 @@
 # Crónicas de Aethernia · Alfa integrada E23
 
-Extrae toda la carpeta del ZIP fuera del proyecto y abre `Aethernia.exe`. En Unity 6000.5.8f1, abre `Assets/01_Scenes/AetherniaE23IntegratedAlpha.unity` y pulsa **Play**.
+Extrae toda la carpeta del ZIP fuera del proyecto y abre `Aethernia.exe`. En Unity 6000.5.8f1, abre `Assets/01_Scenes/01_GAMEPLAY/AetherniaE23IntegratedAlpha.unity` y pulsa **Play**.
 
 1. En **Nueva partida** elige raza y clase. Completa o salta la introducción. Camina con **WASD** o clic derecho y usa la rueda para acercar la cámara. **E** interactúa con el objetivo indicado.
 2. Habla con Mara, recupera el cargamento y vuelve a cobrar. Como Mago, ataca a distancia, usa el movimiento restante para retroceder y termina el turno.

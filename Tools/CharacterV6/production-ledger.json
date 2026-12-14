@@ -1,0 +1,375 @@
+{
+  "phase": "CharacterProductionV6",
+  "prompt": "attachments/4a6aa75d-ab3d-4f31-a8df-3317a2c09881/Pasted text.txt",
+  "initial_balance_user_reported": 1240,
+  "initial_balance_not_live": true,
+  "prior_v5_documentary_estimate": 180,
+  "verified_charge": null,
+  "pilot_reference_limit": 90,
+  "batch_policy": "Validate one mage body plus independent staff before other paid generations. No automatic regeneration.",
+  "operations": [
+    {
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-v6-20261129-elf-mage-body-image-v1",
+      "reference_credits": 15,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-mage-body-image-v1",
+        "operation": "tripo_image_to_model",
+        "task": {
+          "create_time": "2026-11-29T18:45:04.243Z",
+          "finish_time": "2026-11-29T18:45:52.399Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a228a0-bc8e-7050-b442-cb53bd0a183d"
+          ],
+          "model_version": "v3.1-20260211",
+          "status": "success",
+          "task_id": "01a228a0-0067-7bac-bbff-a784ef090dc7",
+          "task_type": "image_to_model",
+          "update_time": "2026-11-29T18:45:52.399Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_remesh_model",
+      "idempotency_key": "aethernia-v6-20261129-elf-mage-remesh-v1",
+      "reference_credits": 5,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-mage-remesh-v1",
+        "operation": "tripo_remesh_model",
+        "task": {
+          "create_time": "2026-11-29T18:47:47.969Z",
+          "finish_time": "2026-11-29T18:48:16.58Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a228a2-efc3-7b2b-a82c-b7d0659804cf"
+          ],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a228a2-7ff5-79f7-93bf-dbf5812ee289",
+          "task_type": "remesh_model",
+          "update_time": "2026-11-29T18:48:16.58Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-v6-20261129-elf-staff-image-v1",
+      "reference_credits": 30,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-staff-image-v1",
+        "operation": "tripo_image_to_model",
+        "task": {
+          "create_time": "2026-11-29T18:48:36.005Z",
+          "finish_time": "2026-11-29T18:49:23.846Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a228a3-f685-7934-a17a-496641ff00bd"
+          ],
+          "model_version": "v3.1-20260211",
+          "status": "success",
+          "task_id": "01a228a3-3b95-7509-bf1b-2a7b6aeaaecd",
+          "task_type": "image_to_model",
+          "update_time": "2026-11-29T18:49:23.846Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_texture_model",
+      "idempotency_key": "aethernia-v6-20261129-elf-mage-texture-v1",
+      "reference_credits": 10,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-mage-texture-v1",
+        "operation": "tripo_texture_model",
+        "task": {
+          "create_time": "2026-11-29T18:50:06.347Z",
+          "finish_time": "2026-11-29T18:50:34.788Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a228a5-0ba3-7b8f-a327-6572994a6f7f"
+          ],
+          "model_version": "v3.5-20260815",
+          "status": "success",
+          "task_id": "01a228a4-9c7f-780a-b5ef-a60491e30b56",
+          "task_type": "texture",
+          "update_time": "2026-11-29T18:50:34.788Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_generate_pbr",
+      "idempotency_key": "aethernia-v6-20261129-elf-mage-pbr-v1",
+      "reference_credits": 5,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-mage-pbr-v1",
+        "operation": "tripo_generate_pbr",
+        "task": {
+          "create_time": "2026-11-29T18:53:35.995Z",
+          "finish_time": "2026-11-29T18:55:12.623Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a228a9-48ee-72fd-8c83-4a8157b02ab4"
+          ],
+          "model_version": "v3.0-20250812",
+          "status": "success",
+          "task_id": "01a228a7-cf70-7ae0-9380-c5ffa0783da2",
+          "task_type": "pbr",
+          "update_time": "2026-11-29T18:55:12.623Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v6-20261129-elf-staff-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-staff-fbx-v1",
+        "operation": "tripo_export_model",
+        "task": {
+          "create_time": "2026-11-29T18:53:36.959Z",
+          "export_id": "01a228a8-8805-7752-9bb5-e8687be3d9a4",
+          "finish_time": "2026-11-29T18:54:23.238Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a228a7-d330-78d0-a99a-ad3665d2235d",
+          "task_type": "export_model",
+          "update_time": "2026-11-29T18:54:23.238Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v6-20261129-elf-mage-review-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-mage-review-fbx-v1",
+        "operation": "tripo_export_model",
+        "task": {
+          "create_time": "2026-11-29T18:56:51.556Z",
+          "export_id": "01a228aa-e933-70ec-a119-6ac60f4f8386",
+          "finish_time": "2026-11-29T18:56:59.187Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a228aa-cb53-75e2-979e-2fc19b7c98c6",
+          "task_type": "export_model",
+          "update_time": "2026-11-29T18:56:59.187Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-v6-20261129-elf-mage-rig-v1",
+      "reference_credits": 20,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-mage-rig-v1",
+        "operation": "tripo_rig_model",
+        "task": {
+          "create_time": "2026-11-29T19:01:00.606Z",
+          "finish_time": "2026-11-29T19:01:14.032Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a228ae-ccb0-72ad-95d5-7135100bee19"
+          ],
+          "model_version": "v3.0-20260909",
+          "status": "success",
+          "task_id": "01a228ae-9834-7121-a345-164cd7da552b",
+          "task_type": "rig_model",
+          "update_time": "2026-11-29T19:01:14.032Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v6-20261129-elf-mage-rig-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "idempotency_key": "aethernia-v6-20261129-elf-mage-rig-fbx-v1",
+        "operation": "tripo_export_model",
+        "task": {
+          "create_time": "2026-11-29T19:02:53.78Z",
+          "export_id": "01a228b0-86e2-75b7-a773-43699b9ac4bb",
+          "finish_time": "2026-11-29T19:03:07.234Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a228b0-5244-7bba-8e1a-4e17b77f2a66",
+          "task_type": "export_model",
+          "update_time": "2026-11-29T19:03:07.234Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_image_to_model",
+      "idempotency_key": "aethernia-v6-quality-20261129-orc-warrior-high-v1",
+      "reference_credits": 55,
+      "result": {
+        "idempotency_key": "aethernia-v6-quality-20261129-orc-warrior-high-v1",
+        "operation": "tripo_image_to_model",
+        "task": {
+          "create_time": "2026-11-29T19:13:04.178Z",
+          "finish_time": "2026-11-29T19:14:41.826Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a228bb-2022-7037-ba19-0e003c1a65a1"
+          ],
+          "model_version": "v3.1-20260211",
+          "status": "success",
+          "task_id": "01a228b9-a29e-72c6-a332-2bdd9b0ef675",
+          "task_type": "image_to_model",
+          "update_time": "2026-11-29T19:14:41.826Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v6-quality-20261129-orc-warrior-high-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "idempotency_key": "aethernia-v6-quality-20261129-orc-warrior-high-fbx-v1",
+        "operation": "tripo_export_model",
+        "task": {
+          "create_time": "2026-11-29T19:18:07.17Z",
+          "export_id": "01a228be-e94f-79e7-8582-2c03e0fdf4de",
+          "finish_time": "2026-11-29T19:18:49.936Z",
+          "model_family": "hd",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a228be-4234-76b9-9be4-50af87d61e33",
+          "task_type": "export_model",
+          "update_time": "2026-11-29T19:18:49.936Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_import_model",
+      "idempotency_key": "aethernia-v6-quality-20261129-orc-optimized-import-v1",
+      "reference_credits": 0,
+      "result": {
+        "code": "invalid_arguments",
+        "message": "Check the tool's required fields and supported values, then correct the request.",
+        "retryable": false,
+        "category": "input",
+        "action": "correct_input",
+        "recovery_tool": "tripo_get_model_task_by_idempotency_key",
+        "creation_tool": "tripo_import_model",
+        "idempotency_key": "aethernia-v6-quality-20261129-orc-optimized-import-v1"
+      }
+    },
+    {
+      "tool": "tripo_import_model_corrected_mime",
+      "idempotency_key": "aethernia-v6-quality-20261129-orc-optimized-import-v1",
+      "reference_credits": 0,
+      "result": {
+        "idempotency_key": "aethernia-v6-quality-20261129-orc-optimized-import-v1",
+        "operation": "tripo_import_model",
+        "task": {
+          "create_time": "2026-11-29T22:19:23.722Z",
+          "finish_time": "2026-11-29T22:19:29.531Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22964-4f7b-70cc-a134-6e751c3bb8a7"
+          ],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22964-38c6-7702-b408-92fb3ed8f87f",
+          "task_type": "import_model",
+          "update_time": "2026-11-29T22:19:29.531Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_rig_model",
+      "idempotency_key": "aethernia-v6-quality-20261129-orc-optimized-rig-v1",
+      "reference_credits": 20,
+      "result": {
+        "idempotency_key": "aethernia-v6-quality-20261129-orc-optimized-rig-v1",
+        "operation": "tripo_rig_model",
+        "task": {
+          "create_time": "2026-11-29T22:21:35.915Z",
+          "finish_time": "2026-11-29T22:21:45.547Z",
+          "model_family": "",
+          "model_ids": [
+            "01a22966-62cb-7394-89db-c41f0ce55354"
+          ],
+          "model_version": "v3.0-20260909",
+          "status": "success",
+          "task_id": "01a22966-3d20-786d-8d98-7e7fd967db14",
+          "task_type": "rig_model",
+          "update_time": "2026-11-29T22:21:45.547Z"
+        }
+      }
+    },
+    {
+      "tool": "tripo_export_model",
+      "idempotency_key": "aethernia-v6-quality-20261129-orc-optimized-rig-fbx-v1",
+      "reference_credits": 0,
+      "result": {
+        "idempotency_key": "aethernia-v6-quality-20261129-orc-optimized-rig-fbx-v1",
+        "operation": "tripo_export_model",
+        "task": {
+          "create_time": "2026-11-29T22:23:21.149Z",
+          "export_id": "01a22967-fabd-7524-95ef-8efda9bbbbe7",
+          "finish_time": "2026-11-29T22:23:29.982Z",
+          "model_family": "",
+          "model_ids": [],
+          "model_version": "default",
+          "status": "success",
+          "task_id": "01a22967-d835-7c7d-bf7f-9806f580fffe",
+          "task_type": "export_model",
+          "update_time": "2026-11-29T22:23:29.982Z"
+        }
+      }
+    }
+  ],
+  "references": {
+    "ELF_Mage": "ChatGPT Image Nov 29, 2026, 01_34_41 PM-2.png",
+    "ELF_Warrior": "ChatGPT Image Nov 29, 2026, 01_34_47 PM-3.png (confirmed by user)",
+    "ELF_Monk": "ChatGPT Image Nov 29, 2026, 01_34_50 PM-4.png",
+    "DWARF_Warrior": "ChatGPT Image Nov 29, 2026, 01_34_56 PM-6.png",
+    "DWARF_Mage": "ChatGPT Image Nov 29, 2026, 01_35_08 PM-8.png",
+    "DWARF_Monk": "ChatGPT Image Nov 29, 2026, 01_34_59 PM-7.png",
+    "ORC_Mage": "ChatGPT Image Nov 29, 2026, 01_34_34 PM-1.png",
+    "ORC_Monk": "ChatGPT Image Nov 29, 2026, 01_34_53 PM-5.png",
+    "ORC_Warrior": "Orc Warlord in Weathered Tribal Armor.png (user supplied; weapon-free A-pose)"
+  },
+  "updated_utc": "2026-11-29T23:12:49.245Z",
+  "mass_generation": "PAUSED by user quality directive",
+  "current_pilot": "ORC_Warrior high detail; max one new generation",
+  "quality_pilot_reference_limit": 75,
+  "cost_scope": "Documentary reference sums, not enforced account billing. Prior Elf+Staff pilot 85 estimated; new Orc at most55 generation+20 rig; no further paid work without stated scope.",
+  "quality_pilot_high": {
+    "model_id": "01a228bb-2022-7037-ba19-0e003c1a65a1",
+    "triangles": 950724,
+    "maps": 4096,
+    "original_validated_for_local_optimization": true,
+    "art_approval": "PENDING",
+    "gameplay_replaced": false
+  },
+  "quality_pilot_status": "Technical candidate staged, awaiting human artistic approval; mass generation paused",
+  "quality_pilot_result": {
+    "original_triangles": 950724,
+    "optimized_triangles": 70000,
+    "baked_maps_4K": 4,
+    "AO_2K": true,
+    "human_bones": 54,
+    "skeleton_bones": 67,
+    "UV_faces_restored": 70000,
+    "weights_max": 4,
+    "unweighted": 0,
+    "animation_checks": 113,
+    "gameplay_checks": 28,
+    "review_checks": 7,
+    "quad_retopology": "not completed; own process stopped after >15min, checkpoint preserved",
+    "published": false,
+    "body_generations_after_quality_directive": 1,
+    "documentary_pilot_cost": 75,
+    "actual_charge": null,
+    "prefab": "Assets/LocalOnly/Tripo/CharacterV6/QualityPilot/OrcWarrior/ORC_Warrior_Equipped_Forward_Candidate.prefab"
+  }
+}

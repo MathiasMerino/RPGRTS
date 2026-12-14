@@ -1,0 +1,7 @@
+exec((__import__("pathlib").Path("Tools/Refinement11/patch_camp_grid.py").read_text()).split('patch(Path("World/')[0])
+patch(Path("Chapter01/Chapter01Flow.cs"),'return IsComplete ? null : Talk(merchant,','if(flow.Front.Refinement11&&flow.GetComponent<EquipmentMerchant>()!=null)return flow.GetComponent<EquipmentMerchant>().OpenAt(merchant);\n                    return IsComplete ? null : Talk(merchant,')
+patch(Path("Loot/EnemyLootPresenter.cs"),'trigger.radius=.22f;','trigger.radius=.22f;\n                    if(flow.Front.Refinement11)view.AddComponent<LootBeacon>().Configure(flow,record.ItemId);')
+patch(Path("WorldV10/EquipmentMerchant.cs"),'int slot=i;bag[i]=ui.Button','int slot=i;bag[i]=ui.Button')
+patch(Path("WorldV10/EquipmentMerchant.cs"),'()=>{owned=bagIds[slot];Draw();});','()=>{owned=bagIds[slot];Draw();});Decorate(bag[i],"");')
+patch(Path("WorldV10/EquipmentMerchant.cs"),'bag[i].interactable=i<items.Length;','bag[i].interactable=i<items.Length;var icon=bag[i].transform.Find("Trade icon").GetComponent<Image>();icon.sprite=i<items.Length?ProductionUiSkin.Item(items[i].Id):null;icon.enabled=icon.sprite!=null;')
+print("Existing merchant and loot wired")

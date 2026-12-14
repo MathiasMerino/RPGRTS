@@ -19,12 +19,13 @@ namespace Aethernia
             public string RecruitId;
             public float Range=1.5f;
             public int Damage=2,Maximum=10;
-            public bool Hero,Guarding,MoveOrder;
+            public bool Hero,Guarding,MoveOrder,FollowHero,HoldPost,PatrolPost;
+            public int PatrolSide;
             public Soldier OrderedTarget;
             public TacticalOrder Order;
             public RtsStance Stance = RtsStance.Defensive;
             public Vector3 Post;
-            public Vector3 Destination;
+            public Vector3 Destination, MoveAnchor;
             public float RepathAt;
             public bool Deployed;
             public GameObject Visual;
@@ -42,7 +43,7 @@ namespace Aethernia
         public int TechniqueFocus=>IncludesHero?techniqueFocus:0;
         private int sequence;
         public bool IncludesHero=>sharedHero!=null;
-        private bool PatrolCombat=>IncludesHero&&ContextId=="patrol";
+        private bool PatrolCombat=>IncludesHero&&(ContextId=="patrol"||KingdomDefense);
         public RtsDemoRules DemoRules=>demoRules;
         public GameObject UnitTemplate=>template;
         public string ContextId { get; private set; }="patrol";
@@ -66,7 +67,9 @@ namespace Aethernia
         public int Allies => soldiers.Count(s => s.Team == 0 && Health(s) > 0);
         public int Enemies => soldiers.Count(s => s.Team == 1 && Health(s) > 0);
         public int SelectedAllies => soldiers.Count(s => s.Team == 0 && Health(s) > 0 && s.Unit != null && s.Unit.IsSelected);
-        public bool Won => !Active && Allies > 0 && Enemies == 0 && soldiers.Count > 0 && (!IncludesHero||session.State.Health>0);
+        public bool Won => LastResolvedVictory == true;
+        private bool HeroDefeated => IncludesHero && session.State.Health <= 0;
+        private bool BattleDecided => HeroDefeated || Allies == 0 || Enemies == 0 || (ChapterDefense && DefenseIntegrity == 0);
         public void Configure(GameSession game, GameObject pawn, Material material) { session = game; template = pawn; hostile = material; }
         public void ConfigureDemo(RtsDemoRules rules,CharacterVisualCatalog models,CombatFeedbackPresenter effects){demoRules=rules;visuals=models;feedback=effects;}
         private int Health(Soldier s)=>s.Hero?session.State.Health:s.Health;
@@ -83,22 +86,21 @@ namespace Aethernia
                     if(soldier.Hero){soldier.Unit.Stop();var p=soldier.Unit.GetComponent<CharacterCombatAnimationPresenter>();if(p!=null)p.ExternallyControlled=false;soldier.Animator?.SetGuarding(false);}
                     else{soldier.Unit.gameObject.SetActive(false);Destroy(soldier.Unit.gameObject);}
                 }
-            soldiers.Clear();sharedHero=null; Active = false;Preparing=false;ResetTactics();
+            soldiers.Clear();frontierReserve.Clear();FrontierWave=0;sharedHero=null; Active = false;Preparing=false;ResetTactics();
         }
         public bool Begin(bool escalated = false)
         {
             if (Active) return false;
+            deploymentFailure="No hay una ruta entre las posiciones de despliegue.";
             // Validate the existing world before creating any participant or changing mode.
             var positions = new Vector3[12];
             var path = new NavMeshPath();
             for (var team = 0; team < 2; team++) for (var i = 0; i < 6; i++)
             {
                 var requested = ArenaOffset+new Vector3(team == 0 ? -12 : (session.Rules.UxExperience?6:-6), 0, 11 + i * 0.9f);
-                if (!NavMesh.SamplePosition(requested, out var hit, 0.35f, NavMesh.AllAreas)) return RejectDeployment();
-                positions[team * 6 + i] = hit.position;
-                foreach (var blocker in Physics.OverlapCapsule(hit.position + Vector3.up * 0.35f, hit.position + Vector3.up * 1.45f, 0.29f, ~0, QueryTriggerInteraction.Ignore))
-                    if (blocker.GetComponentInParent<ExplorationUnit>() == null) return RejectDeployment();
-                if (!NavMesh.CalculatePath(positions[0], hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return RejectDeployment();
+                if (!TryDeploymentPoint(requested, .35f, out var position)) return RejectDeployment();
+                positions[team * 6 + i] = position;
+                if (!NavMesh.CalculatePath(positions[0], position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return RejectDeployment();
             }
             Clear();
             StartingAllyHealth = escalated ? 14 : 10; nextTick = 0;LastResolvedVictory=null;
@@ -119,25 +121,23 @@ namespace Aethernia
         {return BeginHeroForce(hero,session.State.Army,false,6);}
         public bool BeginExpedition(ExplorationUnit hero,IReadOnlyList<string> ids,int defenders)
         {
-            if(ids==null||ids.Count==0||ids.Count>6||ids.Distinct().Count()!=ids.Count||ids.Any(id=>session.State.Army.All(r=>r.Id!=id))||defenders<1||defenders>6)return false;
+            if(ids==null||ids.Count==0||ids.Count>KingdomEvolutionOps.SavedMilitaryLimit(session.State)||ids.Distinct().Count()!=ids.Count||ids.Any(id=>session.State.Army.All(r=>r.Id!=id))||defenders<1||defenders>6)return false;
             return BeginHeroForce(hero,session.State.Army.Where(r=>ids.Contains(r.Id)).ToList(),true,defenders);
         }
-        private bool BeginHeroForce(ExplorationUnit hero,IReadOnlyList<RecruitRecord> roster,bool expedition,int defenders)
+        private bool BeginHeroForce(ExplorationUnit hero,IReadOnlyList<RecruitRecord> roster,bool expedition,int defenders,bool defense=false,Vector3 post=default)
         {
             if(hero==null||demoRules==null||Active||session.State.Health<=0)return false;
             var reinforcements=new List<Vector3>();
             for(var i=0;i<roster.Count;i++)
             {
-                if(!NavMesh.SamplePosition(ArenaOffset+new Vector3(-10.5f,0,11+i*.9f),out var point,.35f,NavMesh.AllAreas))return RejectDeployment();
-                foreach(var block in Physics.OverlapCapsule(point.position+Vector3.up*.35f,point.position+Vector3.up*1.45f,.29f,~0,QueryTriggerInteraction.Ignore))if(block.GetComponentInParent<ExplorationUnit>()==null)return RejectDeployment();
-                reinforcements.Add(point.position);
+                if(!TryDeploymentPoint(ArenaOffset+new Vector3(-10.5f,0,11+i*.9f),.35f,out var point))return RejectDeployment();
+                reinforcements.Add(point);
             }
             var requested=ArenaOffset+new Vector3(-13.3f,0,13.2f);
-            if(!NavMesh.SamplePosition(requested,out var at, .5f,NavMesh.AllAreas))return RejectDeployment();
-            foreach(var block in Physics.OverlapCapsule(at.position+Vector3.up*.35f,at.position+Vector3.up*1.45f,.29f,~0,QueryTriggerInteraction.Ignore))if(block.GetComponentInParent<ExplorationUnit>()==null)return RejectDeployment();
+            if(!TryDeploymentPoint(requested,.5f,out var at))return RejectDeployment();
             if(!Begin())return false;
-            ContextId=expedition?"conquest-outpost":"patrol";
-            if(expedition)
+            ContextId=defense?Chapter01Log.Defense:expedition?"conquest-outpost":"patrol";
+            if(expedition || defense)
             {
                 var enemyIndex=0;foreach(var s in soldiers.ToArray())if(s.Team==0||enemyIndex++>=defenders){s.Unit.gameObject.SetActive(false);Destroy(s.Unit.gameObject);soldiers.Remove(s);}
             }
@@ -145,6 +145,7 @@ namespace Aethernia
             foreach(var s in soldiers)
             {
                 var formation=expedition?demoRules.Civilizations?.ConquestFormation:null;var role=formation!=null&&formation.Length>0?demoRules.Find(formation[index%formation.Length]):demoRules.Roles[index%demoRules.Roles.Length];index++;if(role==null){Clear();session.SetMode(PrototypeMode.Exploration);return false;}s.Role=role.Id;s.Range=role.Range;s.Damage=role.Damage;s.Maximum=role.Health;s.Health=role.Health;s.Unit.Agent.speed=role.Speed;
+                if(defense){s.Health=s.Maximum=Mathf.Min(10,role.Health);s.Damage=Mathf.Min(2,role.Damage);}
                 BuildVisual(s,role);
             }
             for(var i=0;i<roster.Count;i++)
@@ -153,13 +154,15 @@ namespace Aethernia
                 var unit=Instantiate(template,reinforcements[i],Quaternion.identity).GetComponent<ExplorationUnit>();unit.name="Recluta "+role.Title;unit.Agent.speed=role.Speed;unit.Select(true);
                 var s=new Soldier{Unit=unit,Team=0,Health=record.Health,Maximum=TroopProgression.Profile(record,role).Health,Damage=TroopProgression.Profile(record,role).Damage,Range=role.Range,Role=role.Id,RecruitId=record.Id};BuildVisual(s,role);soldiers.Add(s);
             }
-            hero.Stop();if(!hero.Warp(at.position)){Clear();session.SetMode(PrototypeMode.Exploration);return false;}
+            hero.Stop();if(!hero.Warp(at)){Clear();session.SetMode(PrototypeMode.Exploration);return false;}
             sharedHero=hero;heroRecoveryUsed=false;sequence=0;hero.Select(true);
             var profile=session.HeroProfile;techniqueFocus=profile.Combat?.FocusCapacity??0;var actor=hero.GetComponent<CharacterVisualPresenter>();
             var h=new Soldier{Unit=hero,Team=0,Hero=true,Role="hero",Range=profile.Range,Animator=actor.Model==null?null:actor.Model.GetComponent<HumanoidAnimationDriver>()};soldiers.Add(h);
             hero.GetComponent<CharacterCombatAnimationPresenter>().ExternallyControlled=true;
             if(TacticalBattle)OpenTacticalDeployment();
+            if (defense) PrepareChapterDefense(post);
             Trace("begin",h);
+            if (defense) return true;
             if(TacticalBattle)
             {
                 session.Say("Defensa del paso fronterizo · despliega tropas y confirma la ofensiva.");
@@ -172,7 +175,7 @@ namespace Aethernia
             var model=SupportVisualFactory.Attach(s.Unit,role,visuals,feedback==null?null:feedback.SharedEffectMaterial,demoRules.Civilizations,string.IsNullOrEmpty(s.RecruitId)?null:session.State.Army.Find(r=>r.Id==s.RecruitId)?.RaceId);if(model==null)return;s.Visual=model.gameObject;s.Animator=s.Visual.GetComponent<HumanoidAnimationDriver>();
         }
         private bool RejectDeployment()
-        { session.Say("Zona de despliegue RTS bloqueada. Se conserva el mundo; prueba en una partida con esa zona libre."); return false; }
+        { session.Say(deploymentFailure+" Retira el bloqueo y vuelve a intentarlo."); return false; }
         public void SelectAll() { foreach (var s in soldiers) if (s.Unit != null && s.Team == 0 && Health(s) > 0) s.Unit.Select(true); }
         public void SelectArea(Camera camera,Rect area,bool additive)
         {
@@ -187,16 +190,17 @@ namespace Aethernia
         public void SelectGroup(List<ExplorationUnit> group,bool additive){group.RemoveAll(unit=>unit==null||!soldiers.Exists(s=>s.Unit==unit&&s.Team==0&&Health(s)>0));foreach(var s in soldiers)if(s.Team==0&&s.Unit!=null)s.Unit.Select(Health(s)>0&&(group.Contains(s.Unit)||(additive&&s.Unit.IsSelected)));}
         public bool Command(Vector3 point, Collider collider, bool primary)
         {
-            if (!Active) return false;
+            if (!Active || session.Paused || session.WorldUiOpen) return false;
             if(TacticalBattle&&!primary)return TacticalCommand(point,collider,false);
             if(session.Rules.WorldExploration&&!primary)return WorldCommand(point,collider);
             if (primary)
             {
                 return SelectUnit(collider,false);
             }
+            if (SelectedAllies == 0) return false;
             var accepted = false; var index = 0;
             var explicitTarget=collider==null?null:soldiers.Find(s=>s.Team==1&&Health(s)>0&&collider.transform.IsChildOf(s.Unit.transform));
-            if(Preparing&&explicitTarget!=null&&!EngagePrepared())return false;
+            if(Preparing&&!ChapterDefense&&explicitTarget!=null&&!EngagePrepared())return false;
             foreach (var s in soldiers)
                 if (s.Team == 0 && Health(s) > 0 && s.Unit.IsSelected)
                 {
@@ -207,9 +211,11 @@ namespace Aethernia
                     }
                     else
                     {
+                        if (!s.Unit.TryMoveTo(point + new Vector3((index % 3 - 1) * .8f, 0, index++ / 3 * .8f))) continue;
+                        accepted = true;
                         s.OrderedTarget = explicitTarget;
                         s.MoveOrder = IncludesHero && explicitTarget == null;
-                        accepted |= s.Unit.TryMoveTo(point + new Vector3((index % 3 - 1) * .8f, 0, index++ / 3 * .8f));
+                        s.MoveAnchor = point;
                         s.OrderedUntil = Time.time + 3;
                     }
                     Trace("command", s, explicitTarget);
@@ -219,22 +225,28 @@ namespace Aethernia
         private void Update()
         {
             if (!Active || session.Paused || Time.time < nextTick) return;
-            if(Preparing){TickPreparation();return;}
+            if(HeroDefeated){FinishBattle();return;}
+            if(Preparing){if(ChapterDefense)TickChapterDefensePreparation();else TickPreparation();return;}
             if(TacticalBattle){TickTactics();return;}
             nextTick = Time.time + 0.2f;
+            TickFrontierWaves();
+            if(ChapterDefense)TickChapterDefense();
             if(Diagnostic!=null)Trace("tick-start",soldiers.Find(s=>s.Hero));
             foreach (var s in soldiers)
             {
-                if (Health(s) <= 0) continue;
+                if (BattleDecided) break;
+                if (!IsLive(s)) continue;
+                if(ChapterDefense && s.Team==1) continue;
+                if(TickKingdomOrder(s))continue;
                 if (PatrolCombat)
                 {
                     TickPatrolSoldier(s);
                     continue;
                 }
                 if(IncludesHero&&s.MoveOrder&&s.Unit.IsMoving&&(session.Rules.UxExperience||Time.time<s.OrderedUntil))continue;s.MoveOrder=false;
-                Soldier target = s.OrderedTarget!=null&&Health(s.OrderedTarget)>0?s.OrderedTarget:null;var ordered=target!=null;var nearest=target==null?float.MaxValue:Vector3.Distance(s.Unit.transform.position,target.Unit.transform.position);
+                Soldier target = IsLive(s.OrderedTarget)?s.OrderedTarget:null;var ordered=target!=null;var nearest=target==null?float.MaxValue:Vector3.Distance(s.Unit.transform.position,target.Unit.transform.position);
                 foreach (var other in soldiers)
-                    if (!ordered&&Health(other) > 0 && other.Team != s.Team)
+                    if (!ordered&&IsLive(other) && other.Team != s.Team)
                     { var d = Vector3.Distance(s.Unit.transform.position, other.Unit.transform.position); if (d < nearest) { nearest = d; target = other; } }
                 if (target == null||(session.Rules.UxExperience&&!ordered&&nearest>8)) continue;
                 if (nearest <= s.Range && (!IncludesHero||ClearLine(s,target)))
@@ -244,17 +256,19 @@ namespace Aethernia
                 }
                 else if ((nearest > s.Range || (IncludesHero&&!ClearLine(s,target))) && Time.time >= s.OrderedUntil) s.Unit.TryMoveTo(session.Rules.WorldExploration?AttackPosition(s,target):target.Unit.transform.position);
             }
-            if (Allies == 0 || Enemies == 0) FinishBattle();
+            if (BattleDecided) FinishBattle();
         }
         private void FinishBattle()
         {
+            if (!Active) return;
+            var victory = !HeroDefeated && Allies > 0 && Enemies == 0 && (!ChapterDefense || DefenseIntegrity > 0);
+            LastResolvedVictory = victory;
             Active = false;
             session.State.Army.RemoveAll(s=>s.Health<=0);
             session.State.ArmySelection.RemoveAll(id=>session.State.Army.All(s=>s.Id!=id));
-            foreach (var soldier in soldiers) if (soldier.Unit != null && soldier.Health > 0) soldier.Unit.Stop();
-            var victory=Won;LastResolvedVictory=victory;
+            foreach (var soldier in soldiers) if (soldier.Unit != null && Health(soldier) > 0) soldier.Unit.Stop();
             if (victory && !session.HasFact("rts-victory")) session.State.Facts.Add("rts-victory");
-            session.Say(victory ? "Victoria RTS registrada en la partida." : "Derrota RTS; puedes reiniciar la prueba.");
+            session.Say(victory ? "Victoria RTS registrada en la partida." : "Derrota RTS; puedes reintentar.");
             Trace(victory?"victory":"defeat",soldiers.Find(s=>s.Hero));
             Resolved?.Invoke(victory);
         }
@@ -264,7 +278,7 @@ namespace Aethernia
             return !Physics.Linecast(source.Unit.transform.position+Vector3.up*.9f,target.Unit.transform.position+Vector3.up*.9f,out var hit,~0,QueryTriggerInteraction.Ignore)||hit.transform.IsChildOf(target.Unit.transform);
         }
         private Soldier Nearest(Soldier source)
-        {Soldier best=null;var distance=float.MaxValue;foreach(var s in soldiers)if(s.Team!=source.Team&&Health(s)>0){var d=Vector3.Distance(source.Unit.transform.position,s.Unit.transform.position);if(d<distance){distance=d;best=s;}}return best;}
+        {Soldier best=null;var distance=float.MaxValue;foreach(var s in soldiers)if(s.Team!=source.Team&&IsLive(s)){var d=Vector3.Distance(source.Unit.transform.position,s.Unit.transform.position);if(d<distance){distance=d;best=s;}}return best;}
         private void Strike(Soldier source,Soldier target,int techniqueBonus=0)
         {
             var before=Health(target);var damage=source.Hero?HeroActionRules.AttackDamage(session.HeroProfile,HeroActionRules.WeaponBonus(session.State,session.Rules.Progression?.Items)):source.Damage;damage+=techniqueBonus;

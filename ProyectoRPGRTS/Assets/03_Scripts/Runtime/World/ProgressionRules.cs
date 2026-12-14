@@ -31,13 +31,14 @@ namespace Aethernia
             new ClassGrowth("mage",HeroAttribute.Intelligence,HeroAttribute.Wisdom,2,"arcane-bolt","Proyectil arcano",2,0,8)};
         public ExperienceReward[] Rewards={new ExperienceReward("rpg-victory",12),new ExperienceReward("demo-camp-secured",8),new ExperienceReward("lost-cargo-completed",8),new ExperienceReward("umbral-battle-1",10),new ExperienceReward("umbral-battle-2",10),new ExperienceReward("umbral-reward",12),new ExperienceReward("umbral-outpost-conquered",8)};
         public ClassGrowth Find(string id)=>Array.Find(Classes,c=>c.ClassId==id);
+        public int KingdomExpeditionExperience=8,KingdomChapterExperience=8;
         public int MaximumExperience=>ExperienceThresholds[ExperienceThresholds.Length-1];
         public int LevelAt(int xp){var level=1;for(var i=1;i<ExperienceThresholds.Length;i++)if(xp>=ExperienceThresholds[i])level=i+1;return level;}
     }
     public readonly struct AttributeScores
     {
         private readonly HeroAttribute primary,secondary;private readonly int primaryValue;
-        public AttributeScores(HeroAttribute main,HeroAttribute second,int level){primary=main;secondary=second;primaryValue=level>=3?16:14;}
+        public AttributeScores(HeroAttribute main,HeroAttribute second,int level){primary=main;secondary=second;primaryValue=level>=5?18:level>=3?16:14;}
         public int this[HeroAttribute attribute]=>attribute==primary?primaryValue:attribute==secondary?12:10;
         public int Modifier(HeroAttribute attribute)=>Mathf.FloorToInt((this[attribute]-10)/2f);
     }

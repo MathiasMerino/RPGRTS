@@ -8,8 +8,8 @@ namespace Aethernia
     {
         public Vector3 ArenaOffset=>session!=null&&session.Rules.UxExperience?new Vector3(-34,0,-10):Vector3.zero;
         public bool Preparing { get; private set; }
-        public int PreparationStep=>session.State.Demo?.UxPreparationStep??0;
-        public Vector3 PreparationTarget=>ArenaOffset+(PreparationStep<2?new Vector3(-8,0,6):new Vector3(-5,0,12));
+        public int PreparationStep=>ChapterDefense?1:session.State.Demo?.UxPreparationStep??0;
+        public Vector3 PreparationTarget=>ChapterDefense?DefensePost:ArenaOffset+(PreparationStep<2?new Vector3(-8,0,6):new Vector3(-5,0,12));
         public bool BeginPreparation(ExplorationUnit hero)
         {
             if(!BeginWithHero(hero))return false;
@@ -30,17 +30,21 @@ namespace Aethernia
         {
             nextTick=Time.time+.15f;
             var p=session.State.Demo;if(p==null)return;
-            if(p.UxPreparationStep==0&&SelectedAllies==1)p.UxPreparationStep=1;
-            if(p.UxPreparationStep==1&&SelectedAllies>=2&&ArrivedAt(PreparationTarget))p.UxPreparationStep=2;
-            if(p.UxPreparationStep==2&&SelectedAllies>=2&&ArrivedAt(PreparationTarget)){p.UxPreparationStep=3;RevealPreparedEnemies();session.Say("Patrulla reagrupada. Enemigos al este: coloca tus tropas y da clic derecho sobre un rival cuando estés listo.");}
+            if(p.UxPreparationStep==0&&SelectedAllies>=1)p.UxPreparationStep=1;
+            else if(p.UxPreparationStep==1&&ArrivedAt(PreparationTarget))
+            {
+                p.UxPreparationStep=2;
+                session.Say("Primer hito asegurado. Reagrupa a dos aliados en el segundo.");
+            }
+            else if(p.UxPreparationStep==2&&ArrivedAt(PreparationTarget)){p.UxPreparationStep=3;RevealPreparedEnemies();session.Say("Patrulla reagrupada. Enemigos al este: coloca tus tropas y da clic derecho sobre un rival cuando estés listo.");}
         }
         private bool ArrivedAt(Vector3 target)
         {
             var arrived=0;foreach(var s in soldiers)
-                if(s.Team==0&&s.Unit.IsSelected&&s.MoveOrder&&!s.Unit.IsMoving&&Vector3.Distance(s.Unit.transform.position,target)<3)arrived++;
+                if(s.Team==0&&Health(s)>0&&s.MoveOrder&&!s.Unit.IsMoving&&Vector3.Distance(s.MoveAnchor,target)<2f&&Vector3.Distance(s.Unit.transform.position,target)<3f)arrived++;
             return arrived>=2;
         }
-        private void RevealPreparedEnemies(){foreach(var s in soldiers)if(s.Team==1)s.Unit.gameObject.SetActive(true);}
+        private void RevealPreparedEnemies(){foreach(var s in soldiers)if(s.Team==1&&!frontierReserve.Contains(s))s.Unit.gameObject.SetActive(true);}
         private bool EngagePrepared()
         {
             if(PreparationStep<3){session.Say("Primero mueve varias unidades al hito y reagrúpalas en el segundo.");return false;}

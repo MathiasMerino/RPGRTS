@@ -1,0 +1,19 @@
+using System;using System.IO;using System.Linq;using UnityEngine;using UnityEditor;using Aethernia;using Object=UnityEngine.Object;
+public static class MasterV8PublishOrc{
+ const string P="Assets/LocalOnly/Tripo/MasterV8/OrcWarrior/OrcWarrior_Playable.prefab";
+ const string R="Assets/LocalOnly/Tripo/MasterV8/Resources/AetherniaMasterV8/Portraits";
+ static Texture2D Render(GameObject prefab,bool head){var p=new PreviewRenderUtility();try{
+ var go=Object.Instantiate(prefab);p.AddSingleGO(go);var d=go.GetComponent<HumanoidAnimationDriver>();d.enabled=false;var a=d.Rig.Animator;a.enabled=true;a.Rebind();a.Update(0);a.enabled=false;d.Profile.Idle.SampleAnimation(a.gameObject,.3f);
+ foreach(var s in go.GetComponentsInChildren<SkinnedMeshRenderer>()){var m=new Mesh();s.BakeMesh(m,false);var frozen=new GameObject("Actual Humanoid portrait pose");frozen.transform.SetParent(s.transform,false);frozen.AddComponent<MeshFilter>().sharedMesh=m;frozen.AddComponent<MeshRenderer>().sharedMaterials=s.sharedMaterials;s.enabled=false;}
+ var c=p.camera;c.orthographic=true;c.orthographicSize=head?.32f:1.16f;c.nearClipPlane=.01f;c.farClipPlane=30;c.clearFlags=CameraClearFlags.SolidColor;c.backgroundColor=new Color(.025f,.035f,.04f,0);
+ var at=head?a.GetBoneTransform(HumanBodyBones.Head).position:new Vector3(0,.99f,0);var offset=new Vector3(head?1:2,head?.12f:.3f,5);c.transform.SetPositionAndRotation(at+offset,Quaternion.LookRotation(-offset));p.lights[0].intensity=1.35f;p.lights[0].color=new Color(1,.96f,.9f);p.lights[0].transform.rotation=Quaternion.Euler(35,215,0);p.lights[1].intensity=.65f;p.lights[1].color=new Color(.8f,.86f,1);p.ambientColor=new Color(.30f,.31f,.33f);p.BeginStaticPreview(new Rect(0,0,head?256:512,head?256:768));p.Render(true,false);return p.EndStaticPreview();
+ }finally{p.Cleanup();}}
+ public static object Run(){
+ if(Application.isPlaying)throw new Exception("Edit only");var qa=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Logs/MasterV8/gameplay-result.json"));if((int)qa["passed"]<37)throw new Exception("Missing native gameplay acceptance");var poses=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Logs/MasterV8/context-qa.json"));if((int)poses["passed"]<63)throw new Exception("Missing context QA");
+ var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(P);if(!CharacterVisualContract.CanUse(prefab,true,out var why,true))throw new Exception(why);
+ var cat=AssetDatabase.LoadAssetAtPath<CharacterVisualCatalog>("Assets/LocalOnly/Tripo/PresentationFix27/ClassVisualsClean.asset");var entry=cat.RacialVariants.Single(e=>e.RaceId=="orc"&&e.ClassId=="warrior");if(entry.Prefab==prefab)throw new Exception("Already published, do not repeat");
+ var previous=AssetDatabase.GetAssetPath(entry.Prefab);Directory.CreateDirectory(R);AssetDatabase.Refresh();
+ foreach(var head in new[]{false,true}){var path=R+"/orc_warrior"+(head?"_head":"")+".png";if(File.Exists(path))throw new Exception("Preserve portrait");var im=Render(prefab,head);File.WriteAllBytes(path,im.EncodeToPNG());Object.DestroyImmediate(im);AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);var i=(TextureImporter)AssetImporter.GetAtPath(path);i.textureType=TextureImporterType.Sprite;i.spriteImportMode=SpriteImportMode.Single;i.alphaIsTransparency=true;i.mipmapEnabled=false;i.maxTextureSize=1024;i.SaveAndReimport();}
+ entry.Prefab=prefab;entry.PortraitArt=AssetDatabase.LoadAssetAtPath<Texture2D>(R+"/orc_warrior.png");EditorUtility.SetDirty(cat);AssetDatabase.SetLabels(prefab,new[]{"MASTER_V8","PLAYABLE","QA_TECHNICAL_PASS","ART_PROVISIONAL_APPROVED"});AssetDatabase.SaveAssets();
+ var result=new{published=true,race="orc",cls="warrior",previous,prefab=P,portraits=2,otherEntriesPreserved=true,mainSceneChanged=false};File.WriteAllText("Logs/MasterV8/orc-publish.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));return result;
+ }}

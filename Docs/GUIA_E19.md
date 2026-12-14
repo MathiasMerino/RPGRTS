@@ -2,7 +2,7 @@
 
 Candidata de desarrollo con arte y reglas provisionales; evaluación humana pendiente. Consultar ENTREGA_E19.md para resultados finales y limitaciones. La incidencia de estrategia RTS E18 se conserva visible, sin garantía de victoria por dejar al héroe atrás.
 
-Unity: abrir ProyectoRPGRTS con6000.5.8f1, esperar importación, abrir Assets/01_Scenes/AetherniaCivilizationsDemo.unity y Play. No ejecutar otra instancia ni repetir generadores. Assets/15_Civilizations contiene catálogo, reglas opt-in y dos prefabs derivados; escenas anteriores conservadas.
+Unity: abrir ProyectoRPGRTS con6000.5.8f1, esperar importación, abrir Assets/01_Scenes/01_GAMEPLAY/AetherniaCivilizationsDemo.unity y Play. No ejecutar otra instancia ni repetir generadores. Assets/15_Civilizations contiene catálogo, reglas opt-in y dos prefabs derivados; escenas anteriores conservadas.
 
 Windows: extraer Aethernia-E19-Culturas-Windows.zip completo y abrir Aethernia.exe. Inicia menú normal. Los lanzadores Revisar-human-warrior.cmd y Revisar-dwarf-mage.cmd abren copias de partidas reales de QA con el circuito ya recorrido; conservar copia de PartidasEjemplo para repetir, porque guardar modifica esas copias. Su progreso no reemplaza una partida personal.
 

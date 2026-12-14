@@ -1,0 +1,4 @@
+from pathlib import Path
+s=Path('Tools/Tutorial121/LateDieQA.cs').read_text(encoding='utf-8-sig')
+s+='''\npublic static class V121FinalEditorQA{public static async System.Threading.Tasks.Task<object> Run(){var entry=await Tutorial12EntryChecks.Run();var lethal=await V121LateDieQA.Run();var chapter=await Tutorial12ChapterChecks.Run();var result=new{success=true,entry,lethal,chapter,limits="Native Editor play sequence after final UI corrections, no fabricated story/resources/health/RNG outcome. Human review and Windows remain separate."};System.IO.File.WriteAllText("Logs/Tutorial121/editor-final-result.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));return new{success=true,receipt="Logs/Tutorial121/editor-final-result.json"};}}\n'''
+Path('Tools/Tutorial121/FinalEditorQA.cs').write_text(s,encoding='utf-8')

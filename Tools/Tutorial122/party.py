@@ -1,0 +1,9 @@
+from pathlib import Path
+b=Path('ProyectoRPGRTS/Assets/03_Scripts/Runtime')
+p=b/'Tutorial12/TutorialLessons.cs';s=p.read_text(encoding='utf-8-sig');anchor='   new("rest","DESCANSO';at=s.index(anchor);s=s[:at]+'''   new("party-member","REÚNE A ILAN","En Compañeros, incorpora a Ilan vivo al grupo. Si ya está activo, este paso se reconoce automáticamente.","companion-toggle","party-member",LessonContext.Explore,f=>Has(f,"ch01:wave")&&f.Session.State.Companions.Any(c=>c.SpecialId==KingdomOperations.CompanionId&&c.Health>0&&!c.InParty)),
+'''+s[at:];p.write_text(s,encoding='utf-8')
+p=b/'Demo/GuidedIntroduction.cs';s=p.read_text(encoding='utf-8-sig').replace('party=open;','party=open;if(s.Companions.Any(c=>c.SpecialId==KingdomOperations.CompanionId&&c.Health>0&&c.InParty))Complete("party-member");');p.write_text(s,encoding='utf-8')
+p=b/'Expeditions/ExpeditionPanel.cs';s=p.read_text(encoding='utf-8-sig').replace('        public void Close(){','        public event System.Action Closed;\n        public void Close(){').replace('if(owned)Flow.Session.WorldUiOpen=false;','if(owned){Flow.Session.WorldUiOpen=false;Closed?.Invoke();}');p.write_text(s,encoding='utf-8')
+p=b/'Kingdom/KingdomPanel.Preparation.cs';s=p.read_text(encoding='utf-8-sig');s=s.replace('()=>{ClosePreparation();FindAnyObjectByType<ExpeditionPanel>()?.Open();}','ChoosePreparationParty');idx=s.index('        public void OpenPreparation()');s=s[:idx]+'''        private void ChoosePreparationParty(){var party=flow.GetComponent<ExpeditionPanel>();if(party==null)return;ClosePreparation();party.Closed-=ReturnToPreparation;party.Closed+=ReturnToPreparation;party.Open();}
+        private void ReturnToPreparation(){var party=flow.GetComponent<ExpeditionPanel>();if(party!=null)party.Closed-=ReturnToPreparation;if(flow.IsPlaying&&flow.Front.Screen==DemoScreen.None&&CanManageContext())OpenPreparation();}
+''' +s[idx:];p.write_text(s,encoding='utf-8')

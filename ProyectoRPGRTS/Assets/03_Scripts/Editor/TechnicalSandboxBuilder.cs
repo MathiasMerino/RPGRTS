@@ -12,7 +12,7 @@ namespace Aethernia.Editor
     /// <summary>Creates metric development assets once, without replacing existing work.</summary>
     public static class TechnicalSandboxBuilder
     {
-        private const string ScenePath = "Assets/01_Scenes/TechnicalSandbox.unity";
+        private const string ScenePath = "Assets/01_Scenes/02_SUPPORT/TechnicalSandbox.unity";
         private const string PrefabFolder = "Assets/02_Prefabs/ScaleReferences";
         private const string MaterialFolder = "Assets/Settings/Development";
 

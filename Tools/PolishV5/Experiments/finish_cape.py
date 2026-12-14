@@ -1,0 +1,10 @@
+from pathlib import Path
+p=Path('Tools/PolishV5/FixMageCape.cs');s=p.read_text()
+s=s.replace('var head=new HashSet<string>();','var weave=new Texture2D(64,64,TextureFormat.RGBA32,false);weave.name="Original woven cloth";var pixels=new Color[4096];for(int y=0;y<64;y++)for(int x=0;x<64;x++){float q=((x%4==0)^(y%4==0))?.04f:0;pixels[y*64+x]=new Color(.18f+q,.20f+q,.215f+q);}weave.SetPixels(pixels);weave.Apply();weave.wrapMode=TextureWrapMode.Repeat;var texPath="Assets/LocalOnly/Tripo/PolishV5/Weapons/CapeWeave.asset";var existing=AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);if(existing==null)AssetDatabase.CreateAsset(weave,texPath);else{Object.DestroyImmediate(weave);weave=existing;}var patchPath="Assets/LocalOnly/Tripo/PolishV5/Weapons/MageCapePatch.mat";var cloth=AssetDatabase.LoadAssetAtPath<Material>(patchPath);if(cloth==null){cloth=new Material(Shader.Find("Universal Render Pipeline/Lit"));cloth.name="Mage cape - original woven repair";cloth.SetTexture("_BaseMap",weave);cloth.SetFloat("_Smoothness",.08f);cloth.SetColor("_BaseColor",Color.white);AssetDatabase.CreateAsset(cloth,patchPath);}var head=new HashSet<string>();')
+s=s.replace('var support=Enumerable.Range', 'var bn=baked.normals.Select(src.transform.TransformDirection).ToArray();var support=Enumerable.Range')
+s=s.replace('wp[i].y<1.6f).Where', 'wp[i].y<1.6f&&bn[i].z<-.25f&&(m.boneWeights[i].boneIndex0<=3)).Where')
+s=s.replace('u[i]=u[near[0]];nn[i]=nn[near[0]];', 'u[i]=new Vector2(wp[i].x*7,wp[i].y*7);nn[i]=nn[near[0]];')
+s=s.replace('var originalUv=m.uv;for', 'var originalUv=m.uv;copy.subMeshCount=m.subMeshCount+1;var patchTriangles=new List<int>();for')
+s=s.replace('kept.AddRange(new[]{t[i],t[i+1],t[i+2]});','if(new[]{t[i],t[i+1],t[i+2]}.Any(j=>lower.Contains(UV(originalUv[j]))))patchTriangles.AddRange(new[]{t[i],t[i+1],t[i+2]});else kept.AddRange(new[]{t[i],t[i+1],t[i+2]});')
+s=s.replace('copy.RecalculateBounds();copy.RecalculateTangents();', 'copy.SetTriangles(patchTriangles,m.subMeshCount);copy.RecalculateNormals();copy.RecalculateBounds();copy.RecalculateTangents();dst.sharedMaterials=src.sharedMaterials.Concat(new[]{cloth}).ToArray();')
+p.write_text(s)

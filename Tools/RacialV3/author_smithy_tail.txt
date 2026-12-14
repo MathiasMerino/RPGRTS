@@ -1,0 +1,25 @@
+try{
+go.name="Herrería modular";var materials=go.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials).Where(m=>m!=null).Distinct().ToArray();var wood=materials.FirstOrDefault(m=>m.name.IndexOf("wood",StringComparison.OrdinalIgnoreCase)>=0||m.name.IndexOf("timber",StringComparison.OrdinalIgnoreCase)>=0)??materials.First();
+Stand(go.transform,"Smithy work station",new Vector3(.65f,0,-.85f),anvilMesh,iron,wood);
+var context=Object.FindAnyObjectByType<VisualWorld06Context>();var bucket=context?.Library?.Find("bucket");if(bucket!=null){var quench=Object.Instantiate(bucket,go.transform,false);quench.name="Quench bucket - reused";quench.transform.localPosition=new Vector3(-.75f,0,-.8f);quench.transform.localScale*=.45f;foreach(var collider in quench.GetComponentsInChildren<Collider>())Object.DestroyImmediate(collider);}
+PrefabUtility.SaveAsPrefabAsset(go,prefabPath);
+}finally{PrefabUtility.UnloadPrefabContents(go);}
+string improvedPath=Root+"/Smithy_Improved.prefab";var improved=PrefabUtility.LoadPrefabContents(prefabPath);
+try{
+var wood=improved.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials).First(m=>m!=null&&m!=iron);foreach(var collider in improved.GetComponentsInChildren<Collider>())Object.DestroyImmediate(collider);
+var bucket=improved.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="Quench bucket - reused");if(bucket!=null)bucket.localPosition=new Vector3(-.8f,0,.8f);
+Stand(improved.transform,"Additional upgraded smithy station",new Vector3(-.75f,0,-.85f),anvilMesh,iron,wood,.72f);improved.name="Herrería mejorada visual";PrefabUtility.SaveAsPrefabAsset(improved,improvedPath);
+}finally{PrefabUtility.UnloadPrefabContents(improved);}
+var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);var workshop=rules.Find("workshop");rules.Blueprints=rules.Blueprints.Concat(new[]{new SettlementBlueprint("smithy","Herrería",workshop.Gold,workshop.Wood){RequiresCenter=true,Upgradeable=true}}).ToArray();workshop.Title="Aserradero · taller";rules.Find("townhall").Title="Ayuntamiento · centro";EditorUtility.SetDirty(rules);
+library.Smithy=prefab;library.Improved=library.Improved.Concat(new[]{new BuildingPrefabBinding{Id="smithy",Prefab=AssetDatabase.LoadAssetAtPath<GameObject>(improvedPath)}}).ToArray();EditorUtility.SetDirty(library);AssetDatabase.SaveAssets();
+string icons=Root+"/Resources/Aethernia21/BuildingCards";Folder(icons);string iconPath=icons+"/smithy.png";var preview=new PreviewRenderUtility();Bounds bounds;
+try{
+var instance=Object.Instantiate(prefab);preview.AddSingleGO(instance);instance.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);var renderers=instance.GetComponentsInChildren<Renderer>();bounds=renderers[0].bounds;foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
+var camera=preview.camera;camera.orthographic=true;camera.orthographicSize=Mathf.Max(bounds.size.x,bounds.size.y)*.65f+.15f;camera.nearClipPlane=.1f;camera.farClipPlane=100;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.08f,.07f,.055f);var delta=new Vector3(5,3.4f,6);camera.transform.SetPositionAndRotation(bounds.center+delta,Quaternion.LookRotation(-delta));preview.lights[0].intensity=1.3f;preview.lights[0].transform.rotation=Quaternion.Euler(40,210,0);preview.lights[1].intensity=.7f;preview.lights[1].transform.rotation=Quaternion.Euler(20,30,0);
+preview.BeginStaticPreview(new Rect(0,0,256,256));preview.Render(true);var png=preview.EndStaticPreview();File.WriteAllBytes(iconPath,png.EncodeToPNG());Object.DestroyImmediate(png);
+}finally{preview.Cleanup();}
+AssetDatabase.ImportAsset(iconPath,ImportAssetOptions.ForceSynchronousImport);var ti=(TextureImporter)AssetImporter.GetAtPath(iconPath);ti.textureType=TextureImporterType.Sprite;ti.spriteImportMode=SpriteImportMode.Single;ti.mipmapEnabled=false;ti.maxTextureSize=256;ti.SaveAndReimport();
+var result=new{rules=AssetDatabase.GetAssetPath(rules),prefab=prefabPath,improved=improvedPath,source=AssetDatabase.GetAssetPath(source),icon=iconPath,buildingTypes=new[]{"townhall","barracks","farm","workshop","smithy","warehouse"},smithyGold=workshop.Gold,smithyWood=workshop.Wood,smithyBounds=bounds.size.ToString(),anvilMeters=anvilMesh.bounds.size.ToString(),baseColliders=prefab.GetComponentsInChildren<Collider>().Length,improvedColliders=AssetDatabase.LoadAssetAtPath<GameObject>(improvedPath).GetComponentsInChildren<Collider>().Length,noSceneRewrite=true,creditsUsed=0};
+File.WriteAllText("../LocalProduction/RacialV3/buildings-authored.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));return result;
+}
+}

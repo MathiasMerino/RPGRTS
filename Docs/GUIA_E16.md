@@ -3,7 +3,7 @@
 ## Abrir y jugar
 
 1. Elegir la rama `feature/e16-pulido-visual-ui`. Añadir `ProyectoRPGRTS/` en Unity Hub y abrir con **Unity 6000.5.8f1** (URP 17.5.0).
-2. Esperar importación, abrir `Assets/01_Scenes/AetherniaVisualPolish.unity`, revisar Console y pulsar **Play**. No ejecutar generadores: los recursos ya existen. `AetherniaExpeditions` y las escenas anteriores se conservan.
+2. Esperar importación, abrir `Assets/01_Scenes/01_GAMEPLAY/AetherniaVisualPolish.unity`, revisar Console y pulsar **Play**. No ejecutar generadores: los recursos ya existen. `AetherniaExpeditions` y las escenas anteriores se conservan.
 3. **Comenzar una aventura** muestra Guerrero, Mago y Monje. Elegir tarjeta, nombre y linaje; iniciar el prólogo. La selección usa ilustraciones temporales, no renders del modelo jugable. Continuar/Cargar conservan el flujo previo.
 4. WASD mueve al héroe; flechas/botón medio/rueda controlan cámara. E interactúa cerca de los objetos. Abrir y cerrar Personaje, Inventario, Partida, Ayuda y Configuración; comprobar también ×/ESC. F5 guarda y F9 carga fuera de combate.
 5. Para compañeros, ruinas y conquista seguir [la guía de expediciones](GUIA_EXPEDICIONES.md). E16 conserva costes, acciones, producción y guardado; no entrega recursos para facilitar la demostración.

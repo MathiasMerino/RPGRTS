@@ -6,7 +6,7 @@ Candidata provisional de desarrollo. Mantiene modelos/animaciones E08, escenario
 
 Extraer completo el ZIP Aethernia-E18-Progresion-Windows.zip y abrir Aethernia.exe. Nueva partida elige Guerrero, Monje o Mago, nombre y linaje provisional. Respaldar partidas antes de experimentar: crear otra partida respalda la anterior. Los lanzadores Revisar-warrior/monk/mage.cmd abren copias de recorridos E18 reales incluidos para consultar equipo, nivel y asentamiento; guardar modifica esas copias. Para comprobar el ciclo completo utilizar Nueva partida.
 
-Unity: abrir ProyectoRPGRTS con6000.5.8f1, escena Assets/01_Scenes/AetherniaProgressionDemo.unity, Play. URP17.5.0 declarada, sin instalaciones adicionales. No ejecutar generadores sobre assets existentes. Escenas y builds anteriores conservadas.
+Unity: abrir ProyectoRPGRTS con6000.5.8f1, escena Assets/01_Scenes/01_GAMEPLAY/AetherniaProgressionDemo.unity, Play. URP17.5.0 declarada, sin instalaciones adicionales. No ejecutar generadores sobre assets existentes. Escenas y builds anteriores conservadas.
 
 ## Recorrido propuesto
 

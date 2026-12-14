@@ -1,0 +1,74 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Aethernia · Sector pictórico 10</title>
+<style>body{margin:30px;background:#141b16;color:#e2dfc8;font:17px system-ui}h1,h2{color:#d2b779}a{color:#dbc68c}figure{margin:0}img{width:100%;display:block}main{max-width:1700px;margin:auto}.compare{position:relative}.compare>img{position:relative}.over{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}input{width:100%;margin:18px 0}pre{white-space:pre-wrap;background:#202820;padding:20px;font-size:14px}p{max-width:1200px}</style>
+<main><h1>Aethernia · primer sector 3D pictórico</h1>
+<p>Capturas auténticas de Play Mode, mismo encuadre 1920×1080. La campaña original permanece intacta. Izquierda de la división: después; derecha: antes. Mueve el control para comparar.</p>
+<div class="compare"><img src="../ProyectoRPGRTS/Logs/VisualTransform10/before-1920.png"><div class="over" id="overlay"><img src="../ProyectoRPGRTS/Logs/VisualTransform10/after-1920.png"></div></div>
+<input type="range" min="0" max="100" value="50" aria-label="Comparación antes después" oninput="document.getElementById('overlay').style.clipPath='inset(0 '+(100-this.value)+'% 0 0)'">
+<h2>Después · imagen completa</h2><a href="../ProyectoRPGRTS/Logs/VisualTransform10/after-1920.png"><img src="../ProyectoRPGRTS/Logs/VisualTransform10/after-1920.png"></a>
+<h2>Antes · imagen completa</h2><a href="../ProyectoRPGRTS/Logs/VisualTransform10/before-1920.png"><img src="../ProyectoRPGRTS/Logs/VisualTransform10/before-1920.png"></a>
+<h2>Medición y límites</h2><p>Datos del Editor con control automatizado. Draw calls y triángulos incluyen la actividad del Editor; FrameTiming es una muestra del entorno local, no una prueba de FPS Windows. La primera versión se rechazó por oclusión y exceso de envíos. Los fallos de instrumentación se conservaron. Revisión artística humana pendiente.</p>
+<pre>{
+  &quot;before&quot;: {
+    &quot;samples&quot;: 30,
+    &quot;unique_frames&quot;: 30,
+    &quot;context&quot;: &quot;Editor snapshots with CLI auto-tick, not standalone Windows FPS&quot;,
+    &quot;cpu_ms&quot;: {
+      &quot;median&quot;: 32.224,
+      &quot;p95&quot;: 99.01
+    },
+    &quot;gpu_ms&quot;: {
+      &quot;median&quot;: 3.173,
+      &quot;p95&quot;: 7.301
+    },
+    &quot;draw_calls&quot;: {
+      &quot;median&quot;: 755.0,
+      &quot;p95&quot;: 755.0
+    },
+    &quot;triangles&quot;: {
+      &quot;median&quot;: 1046906.0,
+      &quot;p95&quot;: 1046908.0
+    }
+  },
+  &quot;initial_after_rejected&quot;: {
+    &quot;samples&quot;: 30,
+    &quot;unique_frames&quot;: 30,
+    &quot;context&quot;: &quot;Editor snapshots with CLI auto-tick, not standalone Windows FPS&quot;,
+    &quot;cpu_ms&quot;: {
+      &quot;median&quot;: 32.516,
+      &quot;p95&quot;: 53.002
+    },
+    &quot;gpu_ms&quot;: {
+      &quot;median&quot;: 3.947,
+      &quot;p95&quot;: 4.134
+    },
+    &quot;draw_calls&quot;: {
+      &quot;median&quot;: 1195.0,
+      &quot;p95&quot;: 1195.0
+    },
+    &quot;triangles&quot;: {
+      &quot;median&quot;: 1194070.0,
+      &quot;p95&quot;: 1194072.0
+    }
+  },
+  &quot;after&quot;: {
+    &quot;samples&quot;: 30,
+    &quot;unique_frames&quot;: 30,
+    &quot;context&quot;: &quot;Editor snapshots with CLI auto-tick, not standalone Windows FPS&quot;,
+    &quot;cpu_ms&quot;: {
+      &quot;median&quot;: 26.399,
+      &quot;p95&quot;: 34.185
+    },
+    &quot;gpu_ms&quot;: {
+      &quot;median&quot;: 2.905,
+      &quot;p95&quot;: 3.005
+    },
+    &quot;draw_calls&quot;: {
+      &quot;median&quot;: 954.0,
+      &quot;p95&quot;: 954.0
+    },
+    &quot;triangles&quot;: {
+      &quot;median&quot;: 1139976.0,
+      &quot;p95&quot;: 1139978.0
+    }
+  }
+}</pre><p><a href="../ProyectoRPGRTS/Logs/VisualTransform10/summary.json">Resultados y recursos</a> · <a href="ENTREGA_VISUAL_TRANSFORM_10.md">Guía e informe</a></p></main></html>

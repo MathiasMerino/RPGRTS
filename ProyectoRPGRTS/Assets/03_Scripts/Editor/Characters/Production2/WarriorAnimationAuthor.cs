@@ -23,7 +23,7 @@ namespace Aethernia.Editor.Characters
         // ---------- Poses base ----------
         private static P Relaxed()
         { return new P().Set(P.HipsOff, 0, -.015f, 0).Set(P.RHand, .13f, -.50f, .07f).Set(P.RHandRot, 0, 0, 0).Set(P.Curl, .35f, 1, 0); }
-        private static P Guard()
+        internal static P Guard()
         {
             return new P().Set(P.HipsOff, 0, -.07f, 0).Set(P.HipsRot, 4, 22, 0).Set(P.Spine, 3, -6, 0).Set(P.Chest, 2, -6, 0).Set(P.Neck, 0, -5, 0).Set(P.Head, -2, -6, 0)
                 .Set(P.RHand, .10f, -.30f, .22f).Set(P.RPole, .6f, -.5f, -.6f).Set(P.LHand, -.05f, -.22f, .30f).Set(P.LPole, .8f, -.6f, -.2f)

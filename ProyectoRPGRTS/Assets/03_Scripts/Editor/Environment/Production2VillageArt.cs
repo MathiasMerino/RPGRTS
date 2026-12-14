@@ -272,7 +272,7 @@ namespace Aethernia.Editor.Environment
             {
                 foreach (var s in clearings)
                 {
-                    if (used.Any(u => (u - s).sqrMagnitude < spacing * spacing)) continue; used.Add(s); build(s); placed.Add(name + "@" + s.ToString("F0"));
+                    if (OverlapsConstruction(s, footprint) || used.Any(u => (u - s).sqrMagnitude < spacing * spacing)) continue; used.Add(s); build(s); placed.Add(name + "@" + s.ToString("F0"));
                     var blocker = new GameObject(name + " · paso bloqueado"); blocker.transform.SetParent(marks, false); blocker.transform.position = s + Vector3.up * footprint.y * .5f;
                     var obstacle = blocker.AddComponent<NavMeshObstacle>(); obstacle.shape = NavMeshObstacleShape.Box; obstacle.size = footprint; obstacle.carving = true; obstacle.carveOnlyStationary = true; return;
                 }
@@ -315,6 +315,86 @@ namespace Aethernia.Editor.Environment
             var node = new GameObject("P2 atmosfera de aldea"); node.transform.SetParent(parent, false); var volume = node.AddComponent<Volume>(); volume.isGlobal = true; volume.priority = 40; volume.sharedProfile = profile;
             RenderSettings.ambientEquatorColor = new Color(.47f, .47f, .44f); RenderSettings.ambientSkyColor = new Color(.52f, .58f, .68f); RenderSettings.fogColor = new Color(.42f, .45f, .42f); RenderSettings.fogDensity = .0028f;
             foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) if (light.type == LightType.Directional) { light.shadowStrength = .8f; light.color = new Color(1f, .91f, .76f); }
+        }
+
+        // Construction accepts centres within 16 m with a 1.55 m half footprint.
+        private static bool OverlapsConstruction(Vector3 point, Vector3 size)
+            => Mathf.Abs(point.x) - size.x * .5f <= 17.55f && Mathf.Abs(point.z) - size.z * .5f <= 17.55f;
+
+        public static bool RefineCampfireClearing()
+        {
+            var village = GameObject.Find(RootName);
+            if (village == null) throw new InvalidOperationException("P2_FAIL missing authored village");
+            var blocker = village.GetComponentsInChildren<NavMeshObstacle>(true).Single(o => o.name.StartsWith("Fogata", StringComparison.Ordinal));
+            if (!blocker.enabled)
+            {
+                var remaining = village.GetComponentsInChildren<AmbientEmitter>().Single(e => e.name.StartsWith("P2_Fogata", StringComparison.Ordinal));
+                return AlignCampfire(remaining.transform);
+            }
+            var origin = blocker.transform.position;
+            if (!OverlapsConstruction(origin, blocker.size)) throw new InvalidOperationException("P2_FAIL campfire layout changed; preserve authored positions");
+            var fires = village.GetComponentsInChildren<AmbientEmitter>().Where(e => e.name.StartsWith("P2_Fogata", StringComparison.Ordinal)).ToArray();
+            var conflict = fires.Single(e => Vector2.Distance(new Vector2(e.transform.position.x, e.transform.position.z), new Vector2(origin.x, origin.z)) < .15f);
+            var retained = fires.Single(e => e != conflict);
+            var soil = AssetDatabase.LoadAssetAtPath<Material>(Library + "/Materials/P2_Mancha_Tierra.mat");
+            var quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var light = retained.GetComponentInChildren<Light>();
+            if (soil == null || quad == null || light == null) throw new InvalidOperationException("P2_FAIL missing existing campfire resources");
+
+            // Keep the conflicting instance recoverable; the existing second fire already occupies a non-walkable site.
+            Undo.RecordObjects(new Object[] { conflict.gameObject, blocker, light }, "Refine Production2 campfire");
+            conflict.gameObject.SetActive(false);
+            blocker.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(conflict.gameObject);
+            light.intensity = 5f; light.range = 5.5f;
+            var patch = new GameObject("Suelo de la fogata");
+            Undo.RegisterCreatedObjectUndo(patch, "Dress Production2 campfire");
+            patch.transform.SetParent(retained.transform, true);
+            patch.transform.SetPositionAndRotation(retained.transform.position + Vector3.up * .032f, Quaternion.Euler(90, 0, 15));
+            patch.transform.localScale = new Vector3(4.8f, 4.5f, 1);
+            patch.AddComponent<MeshFilter>().sharedMesh = quad;
+            var renderer = patch.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = soil; renderer.shadowCastingMode = ShadowCastingMode.Off;
+            Debug.Log("P2_CAMPFIRE cleared construction at " + origin.ToString("F2") +
+                "; refined existing fire at " + retained.transform.position.ToString("F2"));
+            AlignCampfire(retained.transform);
+            return true;
+        }
+
+        private static bool AlignCampfire(Transform fire)
+        {
+            var position = fire.position;
+            var ray = new Ray(position + Vector3.up * 20, Vector3.down);
+            var height = float.NegativeInfinity;
+            var normal = Vector3.up;
+            foreach (var filter in Object.FindObjectsByType<MeshFilter>())
+            {
+                var renderer = filter.GetComponent<MeshRenderer>();
+                if (renderer == null || !renderer.enabled || filter.sharedMesh == null ||
+                    renderer.bounds.size.x < 8 || renderer.bounds.size.z < 8) continue;
+                var b = renderer.bounds;
+                if (position.x < b.min.x || position.x > b.max.x || position.z < b.min.z || position.z > b.max.z) continue;
+                if (!renderer.sharedMaterials.Any(m => m != null &&
+                    (m.name.Contains("Grass") || m.name.Contains("Ground") || m.name.Contains("Forest") || m.name.Contains("Pradera")))) continue;
+                var probe = new GameObject("Temporary terrain surface probe") { hideFlags = HideFlags.HideAndDontSave };
+                try
+                {
+                    probe.transform.SetParent(filter.transform, false);
+                    var collider = probe.AddComponent<MeshCollider>(); collider.sharedMesh = filter.sharedMesh;
+                    Physics.SyncTransforms();
+                    if (collider.Raycast(ray, out var hit, 40) && hit.normal.y > .8f && hit.point.y > height)
+                    { height = hit.point.y; normal = hit.normal; }
+                }
+                finally { Object.DestroyImmediate(probe); }
+            }
+            if (float.IsNegativeInfinity(height)) throw new InvalidOperationException("P2_FAIL no rendered ground beneath retained fire");
+            var ground = new Vector3(position.x, height + .018f, position.z);
+            if (Vector3.Distance(ground, position) < .008f && Vector3.Angle(fire.up, normal) < .2f) return false;
+            Undo.RecordObject(fire, "Align campfire with rendered terrain");
+            fire.SetPositionAndRotation(ground, Quaternion.FromToRotation(fire.up, normal) * fire.rotation);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(fire);
+            Debug.Log("P2_CAMPFIRE grounded " + position.ToString("F2") + " -> " + ground.ToString("F2") + " slope=" + Vector3.Angle(normal, Vector3.up).ToString("F1"));
+            return true;
         }
 
         public static void Redress() { var existing = GameObject.Find(RootName); if (existing != null) Object.DestroyImmediate(existing); Dress(); }

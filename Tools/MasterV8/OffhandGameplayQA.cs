@@ -1,0 +1,20 @@
+using System;using System.IO;using System.Linq;using System.Collections.Generic;using System.Threading.Tasks;using UnityEngine;using Aethernia;using Object=UnityEngine.Object;
+public static class MasterV8OffhandQA{
+ static List<string> checks=new();static void Check(bool b,string s){if(!b)throw new Exception(s);checks.Add(s);}
+ public static async Task<object> Run(){
+ Check(Application.isPlaying,"real Play");var f=Object.FindAnyObjectByType<DemoFlow>();var rows=new List<object>();
+ foreach(var race in new[]{"human","elf","dwarf","orc"}){
+ f.Director.Encounter.Clear();f.Director.Rts.Clear();f.SlotPath=Path.GetFullPath("Logs/MasterV8/slot-offhand-"+race+".json");f.Director.SavePathOverride=f.SlotPath;Check(f.StartNew("Equipo V8","warrior",race),race+" new warrior");f.CompleteIntro();f.GetComponent<GuidedIntroduction>().Skip();f.Session.Paused=false;await Task.Delay(100);
+ var state=f.Session.State;var model=f.Director.Hero.GetComponent<CharacterVisualPresenter>().Model;var shields=model.GetComponentsInChildren<Transform>(true).Where(t=>t.name=="Aethernia_Shield_V5").ToArray();Check(shields.Length==1,race+" one independent shield object");
+ if(!EquipmentOperations.Owns(state,"frontier-shield"))Check(WorldOperations.AddItem(state,"frontier-shield",1),race+" fixture owns shield");int baseline=EquipmentOperations.ArmourBonus(state,f.Session.Rules.Progression.Items);
+ f.Director.Hero.Warp(new Vector3(-48,0,4));Check(f.Director.Rts.BeginWithHero(f.Director.Hero),race+" native RTS with empty offhand");await Task.Delay(60);Check(!shields[0].gameObject.activeInHierarchy,race+" empty/legacy offhand hides shield");Check(model.AnyWeaponVisible,race+" sword remains visible");f.Director.Rts.Clear();f.Session.SetMode(PrototypeMode.Exploration);
+ Check(f.Session.EquipItem("frontier-shield"),race+" native inventory equips shield");Check(state.Offhand=="frontier-shield",race+" correct slot");Check(EquipmentOperations.ArmourBonus(state,f.Session.Rules.Progression.Items)==baseline+1,race+" shield grants one defense only");
+ Check(f.Director.Rts.BeginWithHero(f.Director.Hero),race+" RTS after equip");await Task.Delay(60);Check(shields[0].gameObject.activeInHierarchy,race+" equipped shield appears");f.Director.Rts.Clear();f.Session.SetMode(PrototypeMode.Exploration);
+ Check(f.Session.UnequipItem(ItemKind.Shield),race+" native inventory unequips shield");Check(EquipmentOperations.ArmourBonus(state,f.Session.Rules.Progression.Items)==baseline,race+" defense removed once");
+ Check(f.Director.Rts.BeginWithHero(f.Director.Hero),race+" RTS after unequip");await Task.Delay(60);Check(!shields[0].gameObject.activeInHierarchy,race+" unequipped shield hidden");f.Director.Rts.Clear();f.Session.SetMode(PrototypeMode.Exploration);
+ Check(f.Session.EquipItem("frontier-shield")&&f.Session.UnequipItem(ItemKind.Weapon),race+" shield without sword");Check(f.Director.Rts.BeginWithHero(f.Director.Hero),race+" RTS shield only");await Task.Delay(60);Check(shields[0].gameObject.activeInHierarchy&&model.AnyWeaponVisible,race+" shield independent from sword");f.Director.Rts.Clear();f.Session.SetMode(PrototypeMode.Exploration);
+ Check(f.Director.Save(f.SlotPath)&&f.Continue(),race+" native save/load");await Task.Delay(80);Check(f.Session.State.Offhand=="frontier-shield"&&string.IsNullOrEmpty(f.Session.State.Weapon),race+" independent slots persisted");
+ rows.Add(new{race,shieldObjects=shields.Length,offhand=f.Session.State.Offhand,weapon=f.Session.State.Weapon});
+ }
+ var result=new{passed=checks.Count,rows,limits="Four real race warriors, isolated QA saves and shield fixture; no economy changes to user saves, no full campaign."};File.WriteAllText("Logs/MasterV8/offhand-gameplay-result.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));return result;
+ }}

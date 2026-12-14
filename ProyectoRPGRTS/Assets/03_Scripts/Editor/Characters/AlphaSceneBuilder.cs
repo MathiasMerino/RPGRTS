@@ -10,7 +10,7 @@ namespace Aethernia.Editor.Characters
 {
     public static class AlphaSceneBuilder
     {
-        public const string ScenePath="Assets/01_Scenes/AetherniaAlphaCandidate.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaAlphaCandidate.unity";
         public static void Refine()
         {
             var scene=EditorSceneManager.OpenScene(ScenePath);var front=Object.FindAnyObjectByType<DemoFrontEnd>();front.AlphaLayout=true;front.AlphaClassOption=AssetDatabase.LoadAssetAtPath<GameObject>(AlphaPipelineBuilder.Root+"/Prefabs/ClassOption.prefab");front.Catalog=AssetDatabase.LoadAssetAtPath<CharacterVisualCatalog>(AlphaPipelineBuilder.CatalogPath);PrefabUtility.RecordPrefabInstancePropertyModifications(front);EditorUtility.SetDirty(front);EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();

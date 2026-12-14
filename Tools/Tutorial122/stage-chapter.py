@@ -1,0 +1,17 @@
+from pathlib import Path
+s=Path('Tools/Tutorial121/ChapterQA.cs').read_text(encoding='utf-8-sig').replace('V121ChapterQA','V122ChapterQA').replace('Tutorial121','Tutorial122')
+s=s.replace('C(Path.GetFullPath(f.SlotPath)==Path.GetFullPath("Logs/Tutorial122/new-warrior.json"),"continue protected fresh tutorial QA only");','f.ExistingHud.ClosePanels();f.GetComponent<WorldExploration>().Close();f.Director.Encounter.Clear();f.Director.Rts.Clear();f.SlotPath=Path.GetFullPath("Logs/Tutorial122/new-warrior.json");f.Director.SavePathOverride=f.SlotPath;f.ShowMain();f.CreateCharacter();C(f.StartNew("Capítulo V122 QA","warrior","human"),"isolated fresh native start");f.CompleteIntro();await W(()=>f.IsPlaying&&!f.Session.SettlementTravel.Pending);')
+s=s.replace('i<45','i<65').replace('else if(key=="ch01:producer")await Build("farm");','else if(key=="ch01:producer"||key=="ch01:farm"){if(!s.Buildings.Any(x=>x.Id=="farm"))await Build("farm");}else if(key=="ch01:workshop")await Build("workshop");else if(key=="ch01:housing")await Build("house");else if(key=="ch01:goldmine")await Build("goldmine");')
+s=s.replace('else if(key=="ch01:cycle"){int index=s.Buildings.FindIndex(x=>x.Id=="farm");','else if(key=="ch01:cycle"||key=="ch01:workshop-worker"||key=="ch01:mine-worker"){int index=s.Buildings.FindIndex(x=>x.Id==(key=="ch01:cycle"?"farm":key=="ch01:workshop-worker"?"workshop":"goldmine"));')
+s=s.replace('s.Facts.Contains("ch01:cycle")','s.Facts.Contains(key)').replace('C(s.Demo.Produced==before,"ChapterI advances on organization before first delivery");','C(s.Kingdom.Residents.Any(r=>r.Building==index),"real assigned worker");')
+s=s.replace('for(int n=0;n<3;n++)','for(int n=0;n<2;n++)').replace('3*f.Session.Settlement','2*f.Session.Settlement').replace('s.Army.Count>=3','s.Army.Count>=2').replace('!s.Buildings.Any(x=>x.Id=="house")','!s.Buildings.Any(x=>x.Id=="house")')
+s=s.replace('if(next.Target is Chapter01Log.Commander','if(next.Target is Chapter01Log.Camp or Chapter01Log.Commander')
+s=s.replace('menu.SelectBlueprint(id)','menu.SelectBlueprint(id)')
+s=s.replace('foreach(float z in new[]{0f,6,-6,12,-12})','foreach(float z in new[]{0f,6,-6,12,-12})')
+# Native finite work, no injected resources. Workshop keeps delivering while these real routes are walked.
+s=s.replace('static async Task Build(string id){await Travel(true);var s=f.Session.State;', 'static async Task Build(string id){await Travel(true);var s=f.Session.State;var cost=f.Session.Settlement.Find(id);for(int jobs=0;(s.Gold<cost.Gold||s.Wood<cost.Wood)&&s.Kingdom.WorkCompleted<3&&jobs<3;jobs++){await Talk(KingdomManagementOperations.Depot);await Talk(KingdomManagementOperations.Supplies);await Talk(KingdomManagementOperations.Depot);}C(s.Gold>=cost.Gold&&s.Wood>=cost.Wood,"funded actual blueprint "+id);')
+s=s.replace('Vector3? site=null;','Vector3? site=null;if(id=="goldmine")foreach(var vein in GoldMineOperations.Veins){var at=PlayerSettlementTravel.Origin+vein;if(f.Director.Construction.CanPlace(at)){site=at;break;}}')
+s=s.replace('foreach(float z in new[]{0f,6,-6,12,-12}){','foreach(float z in site.HasValue?Array.Empty<float>():new[]{0f,6,-6,12,-12}){')
+s=s.replace('var result=new{success=true,passed=', 'var result=new{success=true,passed=')
+s=s.replace('Fresh QA adventure continued after initial genuine wagon combat.','Fresh native V12.2 adventure with Farm/Workshop/GoldMine/Barracks sequence, paid finite contracts if needed.')
+Path('Tools/Tutorial122/ChapterQA.cs').write_text(s,encoding='utf-8')

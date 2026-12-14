@@ -1,6 +1,6 @@
 # E20.1 — Guía para probar la candidata alfa
 
-Extrae el ZIP en una carpeta y abre **Aethernia.exe**. Pulsa **Nueva partida** y elige Guerrero, Monje o Mago. En el editor usa Unity 6000.5.8f1, abre `Assets/01_Scenes/AetherniaE20Warfare.unity` y pulsa Play.
+Extrae el ZIP en una carpeta y abre **Aethernia.exe**. Pulsa **Nueva partida** y elige Guerrero, Monje o Mago. En el editor usa Unity 6000.5.8f1, abre `Assets/01_Scenes/01_GAMEPLAY/AetherniaE20Warfare.unity` y pulsa Play.
 
 1. Camina con WASD. Acércate al habitante y pulsa **E** o el aviso de interacción centrado. Acepta el cargamento, completa el combate por turnos y entrega la recompensa al habitante. Con el Mago, selecciona al rival y comprueba su alcance antes de usar Acercarse.
 2. Sigue el camino al capitán. En la preparación, selecciona un aliado, amplía la selección y ordena desplazamientos a los dos hitos. Clic derecho sobre un enemigo confirma el ataque. Si colocas al héroe en reserva, vigila que quede fuera de alcance de los arqueros.

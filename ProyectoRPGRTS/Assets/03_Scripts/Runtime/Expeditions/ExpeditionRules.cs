@@ -31,6 +31,9 @@ namespace Aethernia
         public RtsDemoRules Units;
         public int GoldCost(string role)=>Units?.Find(role)?.RecruitGold>0?Units.Find(role).RecruitGold:RecruitGold;
         public int FoodCost(string role)=>Units?.Find(role)?.RecruitFood>0?Units.Find(role).RecruitFood:RecruitFood;
+        [Range(.05f,1)] public float ShortRestFraction=.35f;
+        [Min(1)] public int ShortRestFood=2;
+        [Min(.1f)] public float ShortRestSeconds=1.25f;
         public int MaximumCompanions=3,RecruitGold=5,RecruitFood=2,RestSeconds=10;
         public int DungeonGold=30,DungeonWood=15,DungeonFood=6,OutpostDefenders=3;
         public FactionDefinition[] Factions={new FactionDefinition("player-company","Compañía del campamento"),new FactionDefinition("faction-a","Facción A"),new FactionDefinition("faction-b","Facción B")};
@@ -48,12 +51,12 @@ namespace Aethernia
         public static bool Ready(PrototypeState s)=>s.Demo!=null&&s.Demo.Chapter>=DemoChapter.Settlement&&s.Facts.Contains("demo-camp-secured");
         public static bool Recruit(PrototypeState s,ExpeditionRules rules,RtsDemoRules roles,string role)
         {
-            var p=roles.Find(role);if(!SettlementRules.KnownRole(role)||!Ready(s)||p==null||s.Companions.Count>=rules.MaximumCompanions||s.Companions.Any(c=>c.Role==role)||s.Gold<rules.GoldCost(role)||s.Food<rules.FoodCost(role))return false;
+            var p=roles.Find(role);if(KingdomOperations.Enabled(s)||!SettlementRules.KnownRole(role)||!Ready(s)||p==null||s.Companions.Count>=rules.MaximumCompanions||s.Companions.Any(c=>c.Role==role)||s.Gold<rules.GoldCost(role)||s.Food<rules.FoodCost(role))return false;
             s.Gold-=rules.GoldCost(role);s.Food-=rules.FoodCost(role);s.Companions.Add(new RecruitRecord{Id=Guid.NewGuid().ToString("N"),Role=role,Health=p.Health,InParty=true});CivilizationOperations.IdentifyCompanion(s.Companions[s.Companions.Count-1],roles.Civilizations);return true;
         }
-        public static bool SetParty(PrototypeState s,ExpeditionRules rules,string id,bool active)
+        public static bool SetParty(PrototypeState s,ExpeditionRules rules,string id,bool active,int activeLimit=0)
         {
-            var c=s.Companions.Find(x=>x.Id==id);if(c==null||c.InParty==active||(active&&(c.Health<=0||s.Companions.Count(x=>x.InParty)>=rules.MaximumCompanions)))return false;c.InParty=active;return true;
+            var c=s.Companions.Find(x=>x.Id==id);if(c==null||c.InParty==active||(active&&(c.Health<=0||s.Companions.Count(x=>x.InParty)>=(KingdomOperations.Enabled(s)?Math.Min(rules.MaximumCompanions,activeLimit>0?activeLimit:2):rules.MaximumCompanions))))return false;c.InParty=active;return true;
         }
         public static void InitializeTerritories(PrototypeState s,ExpeditionRules rules)
         {
@@ -85,7 +88,7 @@ namespace Aethernia
         {
             if(s.Companions==null||s.ArmySelection==null||s.Territories==null||s.Companions.Count>3||s.Companions.Count(c=>c!=null&&c.InParty)>3||s.Companions.Any(c=>c==null||!ValidId(c.Id)||!SettlementRules.KnownRole(c.Role)||!TroopProgression.Valid(s,c,progression,false)))return false;
             if(s.Companions.Select(c=>c.Id).Distinct().Count()!=s.Companions.Count||s.Companions.Select(c=>c.Role).Distinct().Count()!=s.Companions.Count||s.Companions.Any(c=>s.Army.Any(a=>a.Id==c.Id)))return false;
-            if(s.ArmySelection.Count>6||s.ArmySelection.Distinct().Count()!=s.ArmySelection.Count||s.ArmySelection.Any(id=>s.Army.All(a=>a.Id!=id)))return false;
+            if(s.ArmySelection.Count>KingdomEvolutionOps.SavedMilitaryLimit(s)||s.ArmySelection.Distinct().Count()!=s.ArmySelection.Count||s.ArmySelection.Any(id=>s.Army.All(a=>a.Id!=id)))return false;
             if(s.Territories.Count>3||s.Territories.Any(t=>t==null||!ExpeditionRules.KnownTerritory(t.Id)||!ExpeditionRules.KnownFaction(t.Owner)||(t.Secured&&t.Owner!="player-company")))return false;
             return s.Territories.Select(t=>t.Id).Distinct().Count()==s.Territories.Count&&s.FactionId=="player-company"&&(s.CultureId??"").Length<=64&&(s.KingdomId??"").Length<=64;
         }

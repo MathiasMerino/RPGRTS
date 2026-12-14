@@ -1,0 +1,6 @@
+exec((__import__("pathlib").Path("Tools/Refinement11/patch_camp_grid.py").read_text()).split('patch(Path("World/')[0])
+patch(Path("Demo/DemoFrontEnd.Refinement11.cs"),'private Texture2D menuGradient;','private Texture2D menuGradient;private int pauseOpenedFrame=-1;')
+patch(Path("Demo/DemoFrontEnd.Refinement11.cs"),'Flow.ExistingHud.ClosePanels();Flow.Pause();Show(DemoScreen.Pause);','pauseOpenedFrame=Time.frameCount;Flow.ExistingHud.ClosePanels();Flow.Pause();Show(DemoScreen.Pause);')
+patch(Path("Demo/DemoFrontEnd.Refinement11.cs"),'if(!Refinement11||Keyboard.current?','if(pauseOpenedFrame==Time.frameCount)return;\\n            if(!Refinement11||Keyboard.current?'.replace('\\n','\n'))
+patch(Path("UI/CoreTacticalHud.cs"),'flow.Director.Encounter.CancelMovementSelection();flow.Director.Encounter.ClearCoreTarget();','if(flow.Front.Refinement11&&!flow.Director.Encounter.GridEnabled&&!aimAttack&&!aimTechnique){flow.Front.ShowPause();return;}flow.Director.Encounter.CancelMovementSelection();flow.Director.Encounter.ClearCoreTarget();')
+print("Escape opening-frame guard patched")

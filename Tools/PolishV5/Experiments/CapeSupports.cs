@@ -1,0 +1,1 @@
+using System.Linq;using UnityEngine;using UnityEditor;public static class V5CapeSupports{public static object Run(){var p=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LocalOnly/Tripo/MageHuman/MageHuman_Visual.prefab");var s=p.GetComponentInChildren<SkinnedMeshRenderer>();return s.bones.Select((b,i)=>new{i,b.name}).Take(18).ToArray();}}

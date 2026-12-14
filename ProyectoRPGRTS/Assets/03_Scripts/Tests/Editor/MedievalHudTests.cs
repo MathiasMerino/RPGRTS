@@ -13,7 +13,7 @@ namespace Aethernia.Tests.Editor
 {
     public class MedievalHudTests
     {
-        [SetUp]public void Open(){if(!EditorApplication.isPlaying)EditorSceneManager.OpenScene("Assets/01_Scenes/PlayablePrototype.unity");}
+        [SetUp]public void Open(){if(!EditorApplication.isPlaying)EditorSceneManager.OpenScene("Assets/01_Scenes/01_GAMEPLAY/PlayablePrototype.unity");}
         [Test]public void SkinUsesOneAtlasAndMetricWorldResourcesStaySeparate()
         {
             var theme=AssetDatabase.LoadAssetAtPath<MedievalUiTheme>("Assets/Settings/Prototype/MedievalTheme.asset");

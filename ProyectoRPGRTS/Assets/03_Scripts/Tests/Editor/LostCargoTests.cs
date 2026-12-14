@@ -12,7 +12,7 @@ namespace Aethernia.Tests.Editor
 {
     public class LostCargoTests
     {
-        public const string Demo="Assets/01_Scenes/AetherniaVillageDemo.unity";
+        public const string Demo="Assets/01_Scenes/01_GAMEPLAY/AetherniaVillageDemo.unity";
         [SetUp]public void Open(){if(!EditorApplication.isPlaying)EditorSceneManager.OpenScene(Demo);}
         [Test]public void FactsPersistWithoutSchemaChangeAndRewardsCannotRepeat()
         {
@@ -26,7 +26,7 @@ namespace Aethernia.Tests.Editor
                 Assert.That(LostCargoQuest.Secure(state),Is.True);Roundtrip(state,rules,CargoQuestStage.Recovered);
                 var gold=state.Gold;Assert.That(LostCargoQuest.Claim(state,out var ration),Is.True);Assert.That(ration,Is.True);Assert.That(state.Gold,Is.EqualTo(gold+20));Roundtrip(state,rules,CargoQuestStage.Completed);
                 Assert.That(LostCargoQuest.Claim(state,out _),Is.False);Assert.That(state.Gold,Is.EqualTo(gold+20));
-                var full=new PrototypeState();full.Items[0].Count=8;LostCargoQuest.Accept(full);LostCargoQuest.Secure(full);Assert.That(LostCargoQuest.Claim(full,out ration),Is.True);Assert.That(ration,Is.False);Assert.That(full.Items[0].Count,Is.EqualTo(8));Assert.That(PrototypeSaveStore.Valid(full,rules),Is.True);
+                var full=new PrototypeState();full.Items[0].Count=WorldOperations.InventoryCapacity;LostCargoQuest.Accept(full);LostCargoQuest.Secure(full);Assert.That(LostCargoQuest.Claim(full,out ration),Is.True);Assert.That(ration,Is.False);Assert.That(full.Items[0].Count,Is.EqualTo(WorldOperations.InventoryCapacity));Assert.That(PrototypeSaveStore.Valid(full,rules),Is.True);
             }finally{Object.DestroyImmediate(rules);}
         }
         private static void Roundtrip(PrototypeState state,PrototypeRules rules,CargoQuestStage expected)

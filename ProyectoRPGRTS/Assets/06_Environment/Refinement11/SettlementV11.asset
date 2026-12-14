@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddb055dc60740b340a61890a85ba57d1, type: 3}
+  m_Name: SettlementV11
+  m_EditorClassIdentifier: Aethernia.Runtime::Aethernia.SettlementRules
+  Blueprints:
+  - Id: townhall
+    Title: "Ayuntamiento \xB7 centro"
+    Gold: 15
+    Wood: 8
+    FoodPerCycle: 0
+    WoodPerCycle: 0
+    GoldPerCycle: 0
+    FoodConsumed: 0
+    Storage: 0
+    RequiresCenter: 0
+    Upgradeable: 0
+  - Id: workshop
+    Title: "Aserradero \xB7 taller"
+    Gold: 10
+    Wood: 5
+    FoodPerCycle: 0
+    WoodPerCycle: 1
+    GoldPerCycle: 0
+    FoodConsumed: 1
+    Storage: 0
+    RequiresCenter: 1
+    Upgradeable: 1
+  - Id: farm
+    Title: Granja
+    Gold: 8
+    Wood: 5
+    FoodPerCycle: 2
+    WoodPerCycle: 0
+    GoldPerCycle: 0
+    FoodConsumed: 0
+    Storage: 0
+    RequiresCenter: 1
+    Upgradeable: 1
+  - Id: barracks
+    Title: Cuartel
+    Gold: 12
+    Wood: 8
+    FoodPerCycle: 0
+    WoodPerCycle: 0
+    GoldPerCycle: 0
+    FoodConsumed: 0
+    Storage: 0
+    RequiresCenter: 1
+    Upgradeable: 0
+  - Id: warehouse
+    Title: "Almac\xE9n"
+    Gold: 10
+    Wood: 5
+    FoodPerCycle: 0
+    WoodPerCycle: 0
+    GoldPerCycle: 0
+    FoodConsumed: 0
+    Storage: 100
+    RequiresCenter: 1
+    Upgradeable: 1
+  - Id: house
+    Title: Vivienda
+    Gold: 9
+    Wood: 6
+    FoodPerCycle: 0
+    WoodPerCycle: 0
+    GoldPerCycle: 0
+    FoodConsumed: 0
+    Storage: 0
+    RequiresCenter: 1
+    Upgradeable: 0
+  - Id: smithy
+    Title: "Herrer\xEDa"
+    Gold: 10
+    Wood: 5
+    FoodPerCycle: 0
+    WoodPerCycle: 0
+    GoldPerCycle: 0
+    FoodConsumed: 0
+    Storage: 0
+    RequiresCenter: 1
+    Upgradeable: 1
+  - Id: goldmine
+    Title: Mina de oro
+    Gold: 18
+    Wood: 10
+    FoodPerCycle: 0
+    WoodPerCycle: 0
+    GoldPerCycle: 1
+    FoodConsumed: 0
+    Storage: 0
+    RequiresCenter: 1
+    Upgradeable: 1
+  Units: {fileID: 11400000, guid: 9fd312c3ef538eb4c8bf9d3dc4b90962, type: 2}
+  CenterPopulation: 4
+  HousingPopulation: 4
+  Foundation:
+    ActiveCompanions: 2
+    InitialResidents: 2
+    ResidentsPerHouse: 2
+    MaximumResidents: 16
+    FarmSlots: 3
+    WorkshopSlots: 2
+    ImprovedHousing: 6
+    ImprovedCenter: 6
+    PromotionGold: 20
+    PromotionWood: 12
+    PromotionFood: 8
+    PromotionMinimumBuildings: 4
+    PromotionProduced: 2
+    LevelThreeGold: 80
+    LevelThreeWood: 60
+    LevelThreeFood: 30
+    WorkSeconds: 5
+    TrainingSeconds: 10
+    ImprovedTrainingSeconds: 6
+    FortressMilitaryLimit: 8
+    FortressImprovedBuildings: 3
+    FortressCenterPopulation: 8
+    RemoteCycleSeconds: 15
+    ChapterSupplies: 3
+    MaximumQueue: 3
+    ExpeditionFood: 2
+    ExpeditionGoldReward: 15
+    ExpeditionWoodReward: 10
+    CompanionName: Ilan
+    CompanionRole: archer
+  Civilizations: {fileID: 11400000, guid: b1f3f78f18494704c9f78f5f42a45ff3, type: 2}
+  Management08: 1
+  BaseStorage: 200
+  RecruitGold: 5
+  RecruitFood: 2
+  MaximumRecruits: 6
+  UpgradeGold: 10
+  UpgradeWood: 5

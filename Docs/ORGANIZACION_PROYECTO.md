@@ -8,7 +8,7 @@ Nota E19: se añade `Assets/15_Civilizations` con datos opt-in y dos prefabs der
 
 | Carpeta | Función y conservación |
 |---|---|
-| `ProyectoRPGRTS/Assets/01_Scenes` | E19, E18 y escenas de regresión; no eliminar las anteriores. |
+| `ProyectoRPGRTS/Assets/01_Scenes` | Escena principal, candidatas jugables y escenas de soporte. |
 | `02_Prefabs`, `06_Environment` | Biblioteca reutilizable de personajes, entorno y construcción. |
 | `03_Scripts/Runtime`, `Editor`, `Tests` | Lógica, autoría/mantenimiento y validación separadas. |
 | `04_Sprites`, `07_Characters`, `08_UI`, `09_Feedback` | Ilustraciones/modelos/clips provisionales, UI y efectos; siguen teniendo utilidad. |
@@ -23,6 +23,15 @@ Nota E19: se añade `Assets/15_Civilizations` con datos opt-in y dos prefabs der
 | `Docs/Validacion`, `Images`, `Videos` | Evidencia seleccionada, no cachés; se conserva en Git. |
 | `Documentacion` | Dirección artística, conceptos y referencias de origen; no mover por parecido con arte importado. |
 | `Tools` | Herramientas de validación, empaquetado, arte y mantenimiento. [Índice](../Tools/README.md). |
+
+## Escenas locales
+
+- Principal jugable en `Assets/01_Scenes/00_MAIN/AetherniaProduction2.unity`. Menú **Tools → Aethernia → Open Main Scene** o búsqueda `l:MAIN_SCENE` en Project. Abre la escena y pulsa **Play → Nueva partida**.
+- `Assets/01_Scenes/01_GAMEPLAY` contiene 16 escenas secundarias para juego, comparaciones y regresión. AetherniaAlphaCandidate, AetherniaArtEnv01, AetherniaCivilizationsDemo, AetherniaCoreRefine01, AetherniaE20Warfare, AetherniaE21Campaign, AetherniaE22LivingWorld, AetherniaE23IntegratedAlpha, AetherniaExpeditions, AetherniaFirstDemo, AetherniaProgressionDemo, AetherniaUx01Demo, AetherniaUx02World, AetherniaVillageDemo, AetherniaVisualPolish, PlayablePrototype.
+- `Assets/01_Scenes/02_SUPPORT` contiene `SampleScene` (pruebas de referencias y Play), `TechnicalSandbox` (base del prototipo y pruebas) y `AetherniaArtEnv01Study` (autoría ambiental). `Assets/LocalOnly/E17/MeshyReview.unity` sigue en el estudio privado.
+- No se verificaron escenas sin uso que se pudieran archivar. Los 20 archivos reubicados y sus GUID se cotejaron con `LocalBackups/20261112T031538Z-manual-0ba304`.
+- Perfil activo **Aethernia Windows** en `Assets/Settings/Build Profiles`. Production 2.0 tiene índice 0, seguido de PlayablePrototype. SampleScene queda deshabilitada en la lista global y se abre desde las pruebas de Editor.
+- Unity 36/36. Incluye apertura desde el menú, perfil Windows, referencias, tres héroes, Ruinas, música y conquista RTS. Recibo en `ProyectoRPGRTS/Logs/LocalTools/20261112T032103Z-ea6730-results.xml`.
 
 ## Unity: qué sigue siendo útil
 
@@ -62,7 +71,7 @@ Archivo de instrucciones raíz resumido; el contexto completo anterior está en 
 
 
 ## UX-01
-- Escena adicional: Assets/01_Scenes/AetherniaUx01Demo.unity. Datos/mallas de autoría en Assets/16_UX01; catálogo, modelos y materiales de E19/E07/E17 compartidos.
+- Escena adicional: Assets/01_Scenes/01_GAMEPLAY/AetherniaUx01Demo.unity. Datos/mallas de autoría en Assets/16_UX01; catálogo, modelos y materiales de E19/E07/E17 compartidos.
 - Informe/guía: Docs/ENTREGA_UX01.md y GUIA_UX01.md. Evidencia: Docs/Validacion/UX01, Images/UX01 y Videos/UX01.
 - Build: Builds/Ux01Windows; ZIP Aethernia-UX01-Experiencia-Windows.zip, independiente de las veinte entregas anteriores. No regenerar escenas previas.
 

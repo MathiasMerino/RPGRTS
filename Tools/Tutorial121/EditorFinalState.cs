@@ -1,0 +1,5 @@
+using System;using System.IO;using System.Linq;using UnityEngine;using UnityEditor;using UnityEditor.Build.Profile;using UnityEngine.SceneManagement;using Aethernia;
+public static class V121EditorFinalState
+{
+ public static object Run(){var scene=SceneManager.GetActiveScene();var labels=AssetDatabase.GetLabels(AssetDatabase.LoadMainAssetAtPath(scene.path));var scenes=BuildProfile.GetActiveBuildProfile().GetScenesForBuild().Where(s=>s.enabled).Select(s=>s.path).ToArray();var result=new{success=!Application.isPlaying&&!EditorUtility.scriptCompilationFailed&&!scene.isDirty&&scene.path==Chapter01Flow.ScenePath&&labels.Contains("MAIN_SCENE")&&scenes.Length==7,scene=scene.path,dirty=scene.isDirty,playing=Application.isPlaying,version=Application.version,compilationFailed=EditorUtility.scriptCompilationFailed,labels,scenes};File.WriteAllText("Logs/Tutorial121/editor-final-state.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));if(!result.success)throw new Exception("Clean MAIN / seven Windows scenes / compilation required");return result;}
+}

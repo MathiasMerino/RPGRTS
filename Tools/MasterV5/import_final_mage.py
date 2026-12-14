@@ -1,0 +1,16 @@
+from pathlib import Path
+import shutil
+root=Path.cwd();assert str(root).lower()==r'C:\Users\Mathy\Desktop\PROYECTO GAME'.lower()
+src=next((root/'LocalProduction/MasterV5/ElfMage_CleanBindV3').glob('*.fbx'))
+target=root/'ProyectoRPGRTS/Assets/LocalOnly/Tripo/MasterV5/ElfMage/ElfMage_CleanBindV3.fbx';assert not target.exists();shutil.copy2(src,target)
+s=(root/'Tools/MasterV5/ImportElfMageClean.cs').read_text(encoding='utf-8').replace('MasterV5ImportElfMageClean','MasterV5ImportElfMageFinal').replace('CleanBindV2.fbx','CleanBindV3.fbx').replace('ElfMage_Clean_Candidate.prefab','ElfMage_Final_Candidate.prefab').replace('elf-mage-clean-import.json','elf-mage-final-import.json')
+(root/'Tools/MasterV5/ImportElfMageFinal.cs').write_text(s,encoding='utf-8')
+s=(root/'Tools/MasterV5/EquipRemainingClean.cs').read_text(encoding='utf-8').replace('MasterV5EquipRemainingClean','MasterV5EquipFinalMage').replace('new[]{"mage","monk"}','new[]{"mage"}').replace('_Clean_Candidate.prefab','_Final_Candidate.prefab').replace('_Clean_Equipped_Candidate.prefab','_Final_Equipped_Candidate.prefab')
+s=s.replace('staff.transform.localScale=Vector3.one;','staff.transform.localScale=Vector3.one*.94f;')
+s=s.replace('go.AddComponent<HumanoidEquipmentGrip>().Configure(a,model,false);','go.AddComponent<HumanoidEquipmentGrip>().Configure(a,model,false);go.AddComponent<HumanoidStaffGrip>().Configure(a,model,socket);')
+(root/'Tools/MasterV5/EquipFinalMage.cs').write_text(s,encoding='utf-8')
+s=(root/'Tools/MasterV5/ElfCleanStudioQA.cs').read_text(encoding='utf-8').replace('MasterV5ElfCleanStudioQA','MasterV5ElfFinalStudioQA').replace('var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);','if(cls=="mage")path=path.Replace("_Clean_Equipped_Candidate.prefab","_Final_Equipped_Candidate.prefab");var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);')
+s=s.replace('go.GetComponent<HumanoidEquipmentGrip>()?.ApplyGrip();','go.GetComponent<HumanoidEquipmentGrip>()?.ApplyGrip();go.GetComponent<HumanoidStaffGrip>()?.ApplyGrip();')
+s=s.replace('studio-clean-','studio-final-').replace('elf-clean-studio-result.json','elf-final-studio-result.json')
+(root/'Tools/MasterV5/ElfFinalStudioQA.cs').write_text(s,encoding='utf-8')
+print('Final modular mage staging prepared; originals preserved')

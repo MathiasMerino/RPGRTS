@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5c19082c549264cabf53dfc1c6e0d3, type: 3}
+  m_Name: monk
+  m_EditorClassIdentifier: Aethernia.Runtime::Aethernia.HumanoidAnimationProfile
+  Controller: {fileID: 9100000, guid: 405f44d4f51969748a9dd4ad5afe7d3e, type: 2}
+  Idle: {fileID: 7400000, guid: bb7ef545a9a3f354a9d38be9f213b889, type: 2}
+  Walk: {fileID: 7400000, guid: d2fb960d31d7516458251c73536995f7, type: 2}
+  Run: {fileID: 7400000, guid: 9d7a01162f1999d4ab2c1ffc21f3649f, type: 2}
+  Attack: {fileID: 7400000, guid: 894e345079390474682b041e48a1147d, type: 2}
+  Defend: {fileID: 7400000, guid: 08d40ba48abee97448f6dbd28b5254f7, type: 2}
+  Hit: {fileID: 7400000, guid: 60d7ae54dedc5644b81d22b0224b1d8e, type: 2}
+  Defeat: {fileID: 7400000, guid: 5f49ff893920286459ca5f7c235efadb, type: 2}
+  Crouch: {fileID: 7400000, guid: 87cbb2819e697464aa8a3a6bb72f3bef, type: 2}
+  Interact: {fileID: 7400000, guid: 010f59fb72744ed429c3d05aedbaeeab, type: 2}
+  TurnLeft: {fileID: 7400000, guid: cc056d2d74ba6074389646f3b3cb1c91, type: 2}
+  TurnRight: {fileID: 7400000, guid: af241af11dbb6d64d9a5bd22e2a5e59b, type: 2}
+  RunSpeed: 3.3
+  AllowGenericClips: 0
+  UseGaitRate: 1
+  RetargetStride: 1
+  ReferenceHumanScale: 1.0540899
+  WalkReferenceSpeed: 1.2
+  RunReferenceSpeed: 3.3

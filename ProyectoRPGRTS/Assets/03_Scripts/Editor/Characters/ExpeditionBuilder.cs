@@ -13,7 +13,7 @@ namespace Aethernia.Editor.Characters
 {
     public static class ExpeditionBuilder
     {
-        public const string ScenePath="Assets/01_Scenes/AetherniaExpeditions.unity";
+        public const string ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaExpeditions.unity";
         public const string Root="Assets/11_Expeditions";
         public static void Create()
         {

@@ -11,17 +11,23 @@ namespace Aethernia
         public DemoFlow Flow;
         public LostCargoController Cargo;
         public PlayerCommands Commands;
+        [SerializeField] private bool showClassPortrait;
+        public void EnableClassPortrait() => showClassPortrait = true;
         private TMP_Text objective,prompt,marker,notice;
         private string lastNotice;private float noticeUntil;
         private RectTransform noticeRect,pages,back;
         private Button interaction,guidanceToggle;
         private RectTransform objectives,prompts,markerRect;
-        private RectTransform header,dock;
+        private RectTransform header,dock,portraitFrame,statusSurface;
         private MedievalHudView hud;
         private WorldExploration world;
         private bool guidance=true;
         private bool contractMarker;
         private float nextRefresh;
+        private Button shortRest;
+        private TMP_Text shortRestLabel;
+        private RectTransform shortRestFill;
+        private DungeonExpedition camp;
         private DemoHeroMotor motor;private LostCargoView dialogue;
         public string ObjectiveText=>objective==null?"":objective.text;
         public string PromptText=>prompt==null?"":prompt.text;
@@ -32,7 +38,9 @@ namespace Aethernia
             hud=Flow.ExistingHud.CompactView;dialogue=Cargo.GetComponent<LostCargoView>();motor=Flow.GetComponent<DemoHeroMotor>();
             System.Func<bool> blocked=()=>hud.WindowOpen||hud.HelpOpen||dialogue.DialogueOpen;Commands.ModalOpen=blocked;Flow.CameraRig.ModalOpen=blocked;motor.ModalOpen=blocked;
             var canvas=Flow.ExistingHud.transform;
-            var ui=new DemoWidgets(Flow.Front.Font,Flow.Front.Theme.ButtonSprite,Flow.Front.Presentation);
+            var ui=Flow.Front.CreateWidgets();
+            if(Flow.GetComponent<Chapter01Flow>()!=null && Flow.GetComponent<GuidedIntroduction>()==null)
+                Flow.gameObject.AddComponent<GuidedIntroduction>().Configure(Flow,ui);
             objectives=DemoWidgets.Rect(canvas,"UX Current objective",16,88,360,76);
             ui.Surface(objectives,new Color(.03f,.035f,.03f,.8f)).raycastTarget=false;
             objective=ui.Text(objectives,"Objective","",12,8,336,60,17);
@@ -56,6 +64,12 @@ namespace Aethernia
             {
                 foreach(var text in header.GetComponentsInChildren<Text>(true))if(text!=hud.HeroName&&text!=hud.HealthLabel&&text!=hud.Resources&&text.GetComponentInParent<Button>()==null)text.gameObject.SetActive(false);
                 var image=header.GetComponent<Image>();if(image!=null)image.enabled=false;
+                if(Flow.Front.Typography!=null)
+                {
+                    var surfaceRect=DemoWidgets.Rect(header,"Hero status surface",-8,-2,showClassPortrait?414:366,58);
+                    statusSurface=surfaceRect;ui.Surface(surfaceRect,new Color(.05f,.055f,.055f,1)).raycastTarget=false;
+                    surfaceRect.SetAsFirstSibling();
+                }
             }
             if(dock!=null)
             {
@@ -64,9 +78,44 @@ namespace Aethernia
                 var caption=dock.Find("Navigation Caption");if(caption!=null)caption.gameObject.SetActive(false);
             }
             hud.Portrait.transform.parent.gameObject.SetActive(false);
+            if (showClassPortrait && header != null)
+            {
+                var frame=DemoWidgets.Rect(header,"Marco del retrato",-1,3,46,46);portraitFrame=frame;
+                ui.Surface(frame,new Color(.31f,.23f,.12f,1)).raycastTarget=false;
+                var portraitRect=(RectTransform)hud.Portrait.transform;
+                portraitRect.SetParent(frame,false);
+                portraitRect.anchorMin=Vector2.zero; portraitRect.anchorMax=Vector2.one;
+                portraitRect.offsetMin=new Vector2(3,3); portraitRect.offsetMax=new Vector2(-3,-3);
+                hud.Portrait.raycastTarget=false;
+            }
             foreach(var label in Object.FindObjectsByType<TextMeshPro>(FindObjectsInactive.Include))
-                if(label.GetComponentInParent<Canvas>()==null)label.gameObject.SetActive(false);
+                if(label.GetComponentInParent<Canvas>()==null&&label.GetComponentInParent<CombatDiceView>()==null)label.gameObject.SetActive(false);
             foreach(var point in Object.FindObjectsByType<InteractionPoint>(FindObjectsInactive.Include))foreach(var label in point.GetComponentsInChildren<Canvas>(true))if(label.renderMode==RenderMode.WorldSpace)label.gameObject.SetActive(false);
+            if(Flow.Session.RecoveryRules)
+            {
+                camp=FindAnyObjectByType<DungeonExpedition>();
+                if(camp!=null)
+                {
+                    shortRest=ui.Button(canvas,"Descanso corto","Descanso corto",0,0,200,38,()=>camp.TryShortRest());
+                    var restRect=(RectTransform)shortRest.transform;
+                    Place(restRect,new Vector2(1,0),new Vector2(-16,16),new Vector2(218,38));
+                    shortRestLabel=shortRest.GetComponentInChildren<TMP_Text>(true);
+                    shortRestLabel.rectTransform.anchorMin=Vector2.zero;
+                    shortRestLabel.rectTransform.anchorMax=Vector2.one;
+                    shortRestLabel.rectTransform.offsetMin=new Vector2(8,5);
+                    shortRestLabel.rectTransform.offsetMax=new Vector2(-8,-4);
+                    shortRestLabel.textWrappingMode=TextWrappingModes.NoWrap;
+                    shortRestLabel.fontSizeMax=shortRestLabel.fontSize;
+                    shortRestLabel.fontSizeMin=Mathf.Min(13,shortRestLabel.fontSizeMax);
+                    shortRestLabel.enableAutoSizing=true;
+                    shortRestFill=DemoWidgets.Rect(restRect,"Short rest progress",0,0,0,3);
+                    Place(shortRestFill,Vector2.zero,new Vector2(4,3),new Vector2(0,3));
+                    var progress=shortRestFill.gameObject.AddComponent<Image>();
+                    progress.color=ui.Gold;
+                    progress.raycastTarget=false;
+                    shortRestFill.gameObject.SetActive(false);
+                }
+            }
             PlaceMenu("help","Ayuda",-136,88);PlaceMenu("page-session","Menú",-16,108);
             if(Flow.Session.Rules.WorldExploration)
             {var all=Flow.ExistingHud.FindControl("select-all");if(all!=null){all.transform.SetParent(canvas,false);Place((RectTransform)all.transform,new Vector2(0,0),new Vector2(16,16),new Vector2(174,38));}}
@@ -80,9 +129,21 @@ namespace Aethernia
         }
         private static void Place(RectTransform r,Vector2 anchor,Vector2 position,Vector2 size)
         {r.anchorMin=r.anchorMax=r.pivot=anchor;r.anchoredPosition=position;r.sizeDelta=size;}
+        private HudHoverHint restHint;
         private void LateUpdate()
         {
             if(hud==null)return;
+            if(shortRest!=null)
+            {
+                shortRest.gameObject.SetActive(!Flow.Front.Refinement11&&Flow.IsPlaying&&Flow.Session.Mode==PrototypeMode.Exploration&&
+                    !Flow.Session.Paused&&!Flow.Session.WorldUiOpen&&!hud.WindowOpen&&!hud.HelpOpen);
+                shortRest.interactable=camp.CanShortRest;
+                shortRestFill.gameObject.SetActive(camp.Resting);
+                if(camp.Resting)shortRestFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,210*camp.ShortRestProgress);
+                var uses=camp.RestUses;restHint??=HudHoverHint.Attach(shortRest,Flow);restHint.Description=(camp.RestHealing>0?"Recupera "+camp.RestHealing+" PV del héroe.":"Tu salud está completa.")+"\nCoste: "+camp.RestCost+" alimento · "+Mathf.Max(.1f,camp.Rules.ShortRestSeconds).ToString("0.#")+" s.\n"+uses+" descansos según tus raciones. Solo en campamento.";
+                shortRestLabel.text=camp.Resting?"Descansando…":!camp.Party.AtCamp?
+                    "Solo en campamento":camp.RestHealing==0?"Salud completa":$"Descansar · +{camp.RestHealing} PV";
+            }
             var session=Flow.Session;var visible=Flow.IsPlaying&&!session.Paused&&!hud.WindowOpen&&!hud.HelpOpen&&!session.WorldUiOpen&&!dialogue.DialogueOpen;
             var mode=session.Mode;var exploration=mode==PrototypeMode.Exploration;
             if(session.Rules.CoreRefine)guidanceToggle.gameObject.SetActive(visible&&exploration);
@@ -92,10 +153,17 @@ namespace Aethernia
                 Place(header,new Vector2(0,1),new Vector2(16,-12),new Vector2(1248,64));
                 if(session.Rules.CoreRefine)header.gameObject.SetActive(mode!=PrototypeMode.TurnCombat);
             }
-            Place(hud.HeroName.rectTransform,new Vector2(0,1),new Vector2(0,-4),new Vector2(350,26));
-            var track=(RectTransform)hud.HealthFill.transform.parent;Place(track,new Vector2(0,1),new Vector2(0,-36),new Vector2(184,10));
-            Place(hud.HealthLabel.rectTransform,new Vector2(0,1),new Vector2(194,-28),new Vector2(112,26));
-            hud.Resources.transform.parent.gameObject.SetActive((mode==PrototypeMode.Construction&&!session.Rules.CoreRefine)||(exploration&&session.State.Demo!=null&&session.State.Demo.Chapter>=DemoChapter.Settlement));
+            var headPortrait=ProductionUiSkin.Head(session.State.RaceId,session.State.ClassId);
+            var hasCleanPortrait=headPortrait!=null;
+            foreach(var entry in Flow.Front.Catalog.RacialVariants)if(entry.ClassId==session.State.ClassId&&entry.RaceId==session.State.RaceId&&entry.PortraitArt!=null)hasCleanPortrait=true;
+            if(headPortrait!=null){hud.Portrait.texture=headPortrait.texture;hud.Portrait.uvRect=new Rect(0,0,1,1);hud.PortraitAspect.aspectRatio=1;}
+            if(portraitFrame!=null)portraitFrame.gameObject.SetActive(showClassPortrait&&hasCleanPortrait);
+            if(statusSurface!=null)statusSurface.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,showClassPortrait&&hasCleanPortrait?414:366);
+            var portraitPadding=showClassPortrait&&hasCleanPortrait?55:0;
+            Place(hud.HeroName.rectTransform,new Vector2(0,1),new Vector2(portraitPadding,-4),new Vector2(350,26));
+            var track=(RectTransform)hud.HealthFill.transform.parent;Place(track,new Vector2(0,1),new Vector2(portraitPadding,-36),new Vector2(184,10));
+            Place(hud.HealthLabel.rectTransform,new Vector2(0,1),new Vector2(194+portraitPadding,-28),new Vector2(112,26));
+            hud.Resources.transform.parent.gameObject.SetActive((session.Chapter01!=null&&(exploration||mode==PrototypeMode.Rts||mode==PrototypeMode.Construction))||(mode==PrototypeMode.Construction&&!session.Rules.CoreRefine)||(exploration&&session.State.Demo!=null&&session.State.Demo.Chapter>=DemoChapter.Settlement));
             if(dock!=null)Place(dock,new Vector2(0,0),new Vector2(16,10),new Vector2(1248,58));
             if(pages!=null)Place(pages,new Vector2(0,0),Vector2.zero,new Vector2(276,40));
             if(back!=null){Place(back,new Vector2(0,0),Vector2.zero,new Vector2(180,38));back.gameObject.SetActive(mode==PrototypeMode.Construction&&!session.Rules.CoreRefine);}
@@ -116,11 +184,11 @@ namespace Aethernia
                 interaction.interactable=point!=null;
                 interaction.targetGraphic.raycastTarget=point!=null;
                 prompt.text=point==null?"WASD · caminar     Rueda · acercar":
-                    (alpha?"E — "+AlphaVerb(point)+" · ":"E · "+Verb(point)+" — ")+point.DisplayName;
+                    (Flow.Front.Typography!=null?"E · "+point.ContextAction+" — ":alpha?"E — "+AlphaVerb(point)+" · ":"E · "+Verb(point)+" — ")+point.DisplayName;
                 SetObjective();
             }
             prompts.gameObject.SetActive(visible&&exploration&&(!alpha||Commands.CurrentInteraction!=null));
-            markerRect.gameObject.SetActive(visible&&guidance&&((exploration&&(session.Rules.FrontierCampaign?contractMarker||FrontierChapter.Step(session.State)!=FrontierStep.Free:
+            markerRect.gameObject.SetActive(visible&&guidance&&((exploration&&(session.Chapter01!=null ? CampaignGuidance.Active(session.State) : session.Rules.FrontierCampaign?contractMarker||FrontierChapter.Step(session.State)!=FrontierStep.Free:
                 session.State.Demo==null||session.State.Demo.Chapter<DemoChapter.FreeExploration))||(mode==PrototypeMode.Rts&&Flow.Director.Rts.Preparing&&Flow.Director.Rts.PreparationStep<3)));
             if(markerRect.gameObject.activeSelf)
             {
@@ -138,6 +206,13 @@ namespace Aethernia
             contractMarker=false;
             var state=Flow.Session.State;var mode=Flow.Session.Mode;var quest=LostCargoQuest.Stage(state);
             ObjectivePosition=quest==CargoQuestStage.Accepted?Cargo.Cargo.transform.position:Cargo.Npc.transform.position;
+            if(mode==PrototypeMode.Exploration && Flow.Session.Chapter01 is Chapter01Flow chapter)
+            {
+                ObjectivePosition=CampaignGuidance.Target(Flow);
+                objective.enableAutoSizing=true;objective.fontSizeMin=14;objective.fontSizeMax=17;
+                objective.text=CampaignGuidance.CompactObjective(state);
+                return;
+            }
             if(mode==PrototypeMode.TurnCombat)
             {
                 var battle=Flow.Director.Encounter.Battle;
@@ -153,10 +228,10 @@ namespace Aethernia
                     objective.text=war.TacticalDeployment
                         ? "DEFENSA DEL PASO FRONTERIZO\nReconoce el terreno y despliega tropas.\nConfirma la ofensiva cuando estés listo."
                         : "DEFENSA DEL PASO FRONTERIZO\nDerrota a los defensores para conquistar.\nAlt + clic derecho: avance ofensivo.";
-                else objective.text=!war.Preparing?"Combate RTS · Selección y clic derecho.\nSelecciona al héroe para sus acciones.":war.PreparationStep==0?"Preparación segura · Selecciona UN aliado.":war.PreparationStep==1?"Shift o arrastre: selecciona varios.\nClic derecho al primer hito; espera llegada.":war.PreparationStep==2?"Reagrupa varias unidades en el segundo hito.\nLas órdenes requieren llegada real.":"Rivales al este · Coloca tus tropas.\nClic derecho sobre un rival inicia el ataque.";
+                else objective.text=!war.Preparing?"Combate RTS · Selección y clic derecho.\nSelecciona al héroe para sus acciones.":war.PreparationStep==0?"Preparación segura · Selecciona una o varias tropas.":war.PreparationStep==1?"Shift o arrastre: selecciona varios.\nClic derecho al primer hito; espera llegada.":war.PreparationStep==2?"Reagrupa varias unidades en el segundo hito.\nLas órdenes requieren llegada real.":"Rivales al este · Coloca tus tropas.\nClic derecho sobre un rival inicia el ataque.";
                 
             }
-            else if(mode==PrototypeMode.Construction)objective.text="Construye en terreno libre. Clic derecho.\nRecursos y costes visibles; Explorar cancela.";
+            else if(mode==PrototypeMode.Construction)objective.text="Elige un edificio. Clic izq. coloca.\nEsc cancela la colocación.";
             else if(Flow.Session.Rules.FrontierCampaign)
             {
                 var step=FrontierChapter.Step(state);

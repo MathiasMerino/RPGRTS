@@ -1,0 +1,78 @@
+{
+  "units": "metres",
+  "tool": "Python standard library; not Blender or Tripo",
+  "imported_in_unity": false,
+  "geometry": [
+    {
+      "file": "RetainingWall_2m.obj",
+      "vertices": 304,
+      "triangles": 532,
+      "size_m": [
+        2.083,
+        0.951,
+        0.517
+      ],
+      "materials": [
+        "stone"
+      ],
+      "sha256": "6108701b29e56c30bdf479281e56465b14e8037bb0cda60147e07294450c69dd"
+    },
+    {
+      "file": "TimberFootbridge_3m.obj",
+      "vertices": 464,
+      "triangles": 812,
+      "size_m": [
+        1.449,
+        0.87,
+        3.155
+      ],
+      "materials": [
+        "wood"
+      ],
+      "sha256": "7930efa9637254b21eea777c4981a001f06a7d465efd8b42ed1e392caa43b552"
+    },
+    {
+      "file": "PathBorder_1m.obj",
+      "vertices": 64,
+      "triangles": 112,
+      "size_m": [
+        0.994,
+        0.132,
+        0.223
+      ],
+      "materials": [
+        "stone"
+      ],
+      "sha256": "3816593d0a32349e072255974ff883e767f93c0d9ebb4ecc81683aac255825ec"
+    },
+    {
+      "file": "LeafCrop_45cm.obj",
+      "vertices": 162,
+      "triangles": 360,
+      "size_m": [
+        0.391,
+        0.221,
+        0.397
+      ],
+      "materials": [
+        "crop",
+        "crop_light"
+      ],
+      "sha256": "dbb1b024d67d7b613658692538bb7f101b2399fe54954b6c785cf7def5da8c05"
+    },
+    {
+      "file": "RaisedCropBed_4x3m.obj",
+      "vertices": 825,
+      "triangles": 1536,
+      "size_m": [
+        4.0,
+        0.14,
+        3.0
+      ],
+      "materials": [
+        "soil"
+      ],
+      "sha256": "f6ad1ee7bc46ed63bedc3a7783df6a71d621ccae4871cca690ddfa31890b5c59"
+    }
+  ]
+}

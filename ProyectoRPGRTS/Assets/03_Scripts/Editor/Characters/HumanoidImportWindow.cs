@@ -25,22 +25,25 @@ namespace Aethernia.Editor.Characters
             {
                 var path=AssetDatabase.GetAssetPath(fbx);
                 if(!path.EndsWith(".fbx",StringComparison.OrdinalIgnoreCase) || !(AssetImporter.GetAtPath(path) is ModelImporter importer)) throw new InvalidOperationException("Selecciona un FBX importado.");
+                if (path == TripoWarriorPipeline.FbxPath) throw new InvalidOperationException("El Guerrero de produccion ya esta configurado; usa la auditoria.");
+                var backup = System.IO.Path.GetFullPath("../LocalBackups/" + DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff") + "-humanoid-import/" + path + ".meta");
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(backup));
+                System.IO.File.Copy(path + ".meta", backup, false);
                 HumanoidImportPipeline.ConfigureFbx(importer); importer.SaveAndReimport();
                 report="Importador configurado. Revisar Rig/Configure, escala y remapeo URP; no implica Avatar aprobado.";
             });
             if(GUILayout.Button("2. Auditar escala / rig / materiales")) Run(()=>
             {
                 if(fbx==null) throw new InvalidOperationException("Selecciona el modelo.");
-                var instance=(GameObject)PrefabUtility.InstantiatePrefab(fbx);
-                try { var issues=HumanoidImportPipeline.Audit(instance); report=issues.Count==0?"Auditoría técnica sin incidencias; revisar orientación y deformaciones visualmente.":string.Join("\n",issues); }
-                finally { DestroyImmediate(instance); }
+                var issues = HumanoidImportPipeline.AuditCandidate(fbx, sharedMaterial);
+                report = issues.Count == 0 ? "Auditoria tecnica sin incidencias; revisar orientacion y deformaciones." : string.Join("\n", issues);
             });
             if(GUILayout.Button("3. Crear prefab candidato (sin activar)")) Run(()=>
             {
                 if(string.IsNullOrWhiteSpace(prefabName) || prefabName.Contains("..") || prefabName.IndexOfAny(System.IO.Path.GetInvalidFileNameChars())>=0) throw new InvalidOperationException("Usar un nombre de archivo válido, sin carpetas.");
-                var path=AssetDatabase.GenerateUniqueAssetPath(HumanoidPipelineBuilder.Prefabs+"/"+prefabName+".prefab");
+                var path=AssetDatabase.GenerateUniqueAssetPath(HumanoidImportPipeline.CandidateDirectory(fbx)+"/"+prefabName+".prefab");
                 var candidate=HumanoidImportPipeline.CreateCandidate(fbx,profile,sharedMaterial,path); Selection.activeObject=candidate;
-                report="Candidato creado: "+path+". Asignar equipo/sockets, revisar y aprobar antes de enlazarlo al catálogo.";
+                report="Candidato creado: "+path+". Anclajes: baston derecho, grimorio izquierdo y accesorios en cadera. Ajustar y revisar y aprobar antes de enlazarlo al catálogo.";
             });
             if(GUILayout.Button("Actualizar estados desde clips del perfil")) Run(()=>
             { HumanoidPipelineBuilder.ApplyAnimationProfile(profile); report="Estados actualizados. Clips vacíos permanecen pendientes; esto no certifica animación."; });

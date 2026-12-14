@@ -27,10 +27,12 @@ namespace Aethernia
         private AudioSource stinger, interfaceVoice;
         private int musicIndex, ambienceIndex, effectIndex;
         private float musicGain = .7f, ambienceGain = .7f, effectsGain = .85f, stingerUntil, stepDistance;
+        private float musicRetryAt, ambienceRetryAt;
         private bool stingerWon, subscribed;
         private LostCargoView questView; private WorldExploration world;
         public GameAudioState State { get; private set; }
         public AudioLibrary Library => library;
+        public float AmbienceGain => ambienceGain;
         public AudioClip CurrentMusic => music[musicIndex] == null ? null : music[musicIndex].clip;
         public AudioClip CurrentAmbience => ambience[ambienceIndex] == null ? null : ambience[ambienceIndex].clip;
         public int MusicChanges { get; private set; }
@@ -38,7 +40,10 @@ namespace Aethernia
         public int ActiveMusicSources { get { var n = 0; foreach (var s in music) if (s != null && s.isPlaying && s.volume > .001f) n++; return n; } }
         public void Configure(AudioLibrary data, DemoFlow owner, AudioZone[] areas) { library = data; flow = owner; zones = areas ?? Array.Empty<AudioZone>(); }
         public void SetGains(float musicVolume, float ambienceVolume, float effectsVolume)
-        { musicGain = Mathf.Clamp01(musicVolume); ambienceGain = Mathf.Clamp01(ambienceVolume); effectsGain = Mathf.Clamp01(effectsVolume); }
+        {
+            musicGain = Mathf.Clamp01(musicVolume); ambienceGain = Mathf.Clamp01(ambienceVolume); effectsGain = Mathf.Clamp01(effectsVolume);
+            if (stinger != null && library != null) stinger.volume = library.StingerLevel * musicGain;
+        }
 
         private void Awake()
         {
@@ -46,7 +51,7 @@ namespace Aethernia
             if (Instance != null && Instance != this) { enabled = false; Destroy(this); return; }
             Instance = this;
             for (var i = 0; i < 2; i++) { music[i] = Voice("Music " + i, library == null ? null : library.MusicGroup, true); ambience[i] = Voice("Ambience " + i, library == null ? null : library.AmbienceGroup, true); }
-            stinger = Voice("Stinger", library == null ? null : library.MusicGroup, false); interfaceVoice = Voice("Interface", library == null ? null : library.UiGroup, false);
+            stinger = Voice("Stinger", library == null ? null : library.MusicGroup, false); interfaceVoice = Voice("Interface", library == null ? null : library.UiGroup, false); interfaceVoice.volume = 1;
             for (var i = 0; i < effects.Length; i++) { effects[i] = Voice("Effect " + i, library == null ? null : library.SfxGroup, false); effects[i].spatialBlend = 1; effects[i].minDistance = 3; effects[i].maxDistance = 45; effects[i].rolloffMode = AudioRolloffMode.Linear; }
         }
         private AudioSource Voice(string label, AudioMixerGroup group, bool loop)
@@ -68,17 +73,30 @@ namespace Aethernia
         private void OnEnable()
         {
             if (flow == null || flow.Director == null || subscribed) return;
-            flow.Director.Encounter.Resolved += CombatResolved; flow.Director.Rts.Resolved += CombatResolved; subscribed = true;
+            flow.Director.Encounter.Resolved += CombatResolved; flow.Director.Encounter.GroupResolved += CombatResolved; flow.Director.Rts.Resolved += CombatResolved; subscribed = true;
         }
         private void OnDisable()
         {
-            if (subscribed && flow != null && flow.Director != null) { flow.Director.Encounter.Resolved -= CombatResolved; flow.Director.Rts.Resolved -= CombatResolved; }
+            if (subscribed && flow != null && flow.Director != null) { flow.Director.Encounter.Resolved -= CombatResolved; flow.Director.Encounter.GroupResolved -= CombatResolved; flow.Director.Rts.Resolved -= CombatResolved; }
             subscribed = false;
+            StopStinger();
         }
         private void OnDestroy() { if (Instance == this) Instance = null; }
+        private AudioClip OutcomeClip(bool won) => library == null ? null : won ? library.Victory : library.Defeat;
+
+        internal bool HandlesOutcome(TurnEncounter encounter, bool won)
+            => isActiveAndEnabled && subscribed && stinger != null && flow.Director.Encounter == encounter && Ready(OutcomeClip(won));
+
+        private void StopStinger()
+        {
+            stingerUntil = 0;
+            if (stinger != null) stinger.Stop();
+        }
+
         private void CombatResolved(bool won)
         {
-            var clip = library == null ? null : won ? library.Victory : library.Defeat; if (clip == null || stinger == null) return;
+            var clip = OutcomeClip(won);
+            if (stinger == null || !Ready(clip)) return;
             stingerWon = won; stingerUntil = Time.unscaledTime + Mathf.Min(clip.length, 7f);
             stinger.Stop(); stinger.clip = clip; stinger.volume = library.StingerLevel * musicGain; stinger.Play();
         }
@@ -91,13 +109,20 @@ namespace Aethernia
         public bool PlayInterface(AudioClip clip, float volume = 1)
         { if (clip == null || interfaceVoice == null) return false; interfaceVoice.PlayOneShot(clip, Mathf.Clamp01(volume) * effectsGain); return true; }
 
-        private AudioZone ZoneAt(Vector3 point) { foreach (var zone in zones) if (zone != null && zone.Contains(point)) return zone; return null; }
+        private AudioZone ZoneAt(Vector3 point) { var region=WorldV10.Instance?.AudioAt(point);if(region!=null)return region; foreach (var zone in zones) if (zone != null && zone.Contains(point)) return zone; return null; }
         private GameAudioState Resolve(out AudioZone zone)
         {
             zone = null;
             if (flow == null || flow.Director == null) return GameAudioState.Exploration;
             var session = flow.Session; var mode = session.Mode;
-            if (!flow.IsPlaying || mode == PrototypeMode.MainMenu || mode == PrototypeMode.CharacterCreation || mode == PrototypeMode.Intro) return GameAudioState.MainMenu;
+            if (!flow.IsPlaying || mode == PrototypeMode.MainMenu || mode == PrototypeMode.CharacterCreation || mode == PrototypeMode.Intro)
+            {
+                if (stingerUntil > 0) StopStinger();
+                return GameAudioState.MainMenu;
+            }
+            var encounter = flow.Director.Encounter;
+            if (stingerUntil > 0 && (flow.Director.Rts.Active || encounter.GroupActive || encounter.Battle is { Finished: false }))
+                StopStinger();
             if (Time.unscaledTime < stingerUntil) return stingerWon ? GameAudioState.Victory : GameAudioState.Defeat;
             if (mode == PrototypeMode.Rts || flow.Director.Rts.Active) return GameAudioState.RTSCombat;
             if (mode == PrototypeMode.TurnCombat) return GameAudioState.RPGCombat;
@@ -124,19 +149,33 @@ namespace Aethernia
                     if (State == GameAudioState.Dialogue) level = .55f; break;
             }
             if (flow != null && flow.Session != null && flow.Session.Paused) level *= .5f;
-            Blend(music, ref musicIndex, track, library.MusicLevel * musicGain * level, library.MusicFade, true);
-            Blend(ambience, ref ambienceIndex, bed, library.AmbienceLevel * ambienceGain, library.AmbienceFade, false);
+            Blend(music, ref musicIndex, track, library.MusicLevel * musicGain * level, library.MusicFade, ref musicRetryAt, true);
+            Blend(ambience, ref ambienceIndex, bed, library.AmbienceLevel * ambienceGain, library.AmbienceFade, ref ambienceRetryAt, false);
             Footsteps();
         }
-        private void Blend(AudioSource[] pair, ref int index, AudioClip wanted, float volume, float seconds, bool count)
+        private void Blend(AudioSource[] pair, ref int index, AudioClip wanted, float volume, float seconds, ref float retryAt, bool count)
         {
+            // Keep the outgoing voice until the requested clip is ready.
+            if (wanted != null && !Ready(wanted)) return;
             if (pair[index].clip != wanted)
             {
                 index = 1 - index; var next = pair[index];
-                if (next.clip != null && next.isPlaying) resume[next.clip] = next.time;
-                next.Stop(); next.clip = wanted; next.volume = 0;
-                if (wanted != null) { next.time = resume.TryGetValue(wanted, out var at) && at < wanted.length - .1f ? at : 0; next.Play(); }
+                // Keep a voice already fading out when returning quickly to its region.
+                if (next.clip != wanted)
+                {
+                    if (next.clip != null && next.isPlaying) resume[next.clip] = next.time;
+                    next.Stop(); next.clip = wanted; next.volume = 0;
+                }
+                retryAt = 0;
                 if (count) MusicChanges++;
+            }
+            var current = pair[index];
+            // Retry only the loaded voice, at most twice a second, from the start if resuming failed.
+            if (wanted != null && !current.isPlaying && Time.unscaledTime >= retryAt)
+            {
+                current.time = retryAt == 0 && resume.TryGetValue(wanted, out var at) && at < wanted.length - .1f ? at : 0;
+                current.Play();
+                retryAt = Time.unscaledTime + .5f;
             }
             var step = Time.unscaledDeltaTime / Mathf.Max(.1f, seconds);
             for (var i = 0; i < 2; i++)
@@ -145,6 +184,12 @@ namespace Aethernia
                 source.volume = Mathf.MoveTowards(source.volume, target, step * Mathf.Max(.2f, volume));
                 if (i != index && source.isPlaying && source.volume <= .0005f) { if (source.clip != null) resume[source.clip] = source.time; source.Stop(); }
             }
+        }
+        private static bool Ready(AudioClip clip)
+        {
+            if (clip == null) return false;
+            if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+            return clip.loadState == AudioDataLoadState.Loaded;
         }
         // Pasos por distancia recorrida: validos para cualquier modelo o clip, sin eventos de animacion.
         private void Footsteps()

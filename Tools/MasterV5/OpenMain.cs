@@ -1,0 +1,1 @@
+using System;using UnityEditor.SceneManagement;using Aethernia;public static class V5OpenMain{public static object Run(){var s=EditorSceneManager.GetActiveScene();if(s.path!=Chapter01Flow.ScenePath){if(s.isDirty)throw new Exception("Unsaved scene; preserving it");EditorSceneManager.OpenScene(Chapter01Flow.ScenePath);}return EditorSceneManager.GetActiveScene().path;}}

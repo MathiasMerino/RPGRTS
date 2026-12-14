@@ -11,7 +11,7 @@ namespace Aethernia.Editor.Characters
 {
     public static class UxExperienceBuilder
     {
-        public const string Root="Assets/16_UX01",ScenePath="Assets/01_Scenes/AetherniaUx01Demo.unity";
+        public const string Root="Assets/16_UX01",ScenePath="Assets/01_Scenes/01_GAMEPLAY/AetherniaUx01Demo.unity";
         public static void Create()
         {
             if(File.Exists(ScenePath)||AssetDatabase.IsValidFolder(Root))throw new InvalidOperationException("UX01 exists; do not regenerate.");

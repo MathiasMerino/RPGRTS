@@ -16,8 +16,8 @@ namespace Aethernia.Editor.Characters
     public static class Production2Builder
     {
         public const string Root = "Assets/23_Production2";
-        public const string ScenePath = "Assets/01_Scenes/AetherniaProduction2.unity";
-        public const string SourceScene = "Assets/01_Scenes/AetherniaCoreRefine01.unity";
+        public const string ScenePath = "Assets/01_Scenes/00_MAIN/AetherniaProduction2.unity";
+        public const string SourceScene = "Assets/01_Scenes/01_GAMEPLAY/AetherniaCoreRefine01.unity";
         public const string AudioRoot = Root + "/Audio";
         public const string LibraryPath = AudioRoot + "/AudioLibrary.asset";
         public const string MixerPath = AudioRoot + "/AetherniaMixer.mixer";
@@ -31,10 +31,11 @@ namespace Aethernia.Editor.Characters
             foreach (var path in AssetDatabase.FindAssets("t:AudioClip", new[] { AudioRoot }).Select(AssetDatabase.GUIDToAssetPath))
             {
                 var importer = (AudioImporter)AssetImporter.GetAtPath(path); var settings = importer.defaultSampleSettings;
-                var music = path.Contains("/Music/Mus_"); var bed = path.Contains("/Ambience/");
-                settings.loadType = music ? AudioClipLoadType.Streaming : bed || path.Contains("/Music/") ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
-                settings.compressionFormat = AudioCompressionFormat.Vorbis; settings.quality = music ? .6f : .5f;
-                importer.forceToMono = path.Contains("/Sfx/"); importer.loadInBackground = music || bed; importer.defaultSampleSettings = settings; importer.SaveAndReimport();
+                var music = path.Contains("/Music/"); var loop = path.Contains("/Music/Mus_"); var bed = path.Contains("/Ambience/");
+                settings.loadType = music || bed ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+                settings.compressionFormat = AudioCompressionFormat.Vorbis; settings.quality = loop ? .6f : .5f;
+                if (loop) settings.preloadAudioData = true;
+                importer.forceToMono = path.Contains("/Sfx/"); importer.loadInBackground = bed; importer.defaultSampleSettings = settings; importer.SaveAndReimport();
             }
             var library = AssetDatabase.LoadAssetAtPath<AudioLibrary>(LibraryPath);
             if (library == null) { library = ScriptableObject.CreateInstance<AudioLibrary>(); AssetDatabase.CreateAsset(library, LibraryPath); }
@@ -109,10 +110,34 @@ namespace Aethernia.Editor.Characters
             if (library == null) throw new InvalidOperationException("P2_FAIL run ConfigureAudio first");
             var node = new GameObject("P2 Audio Director"); var director = node.AddComponent<AudioDirector>();
             var hero = flow.Director.Hero.transform.position;
-            director.Configure(library, flow, new[] { new AudioZone { Name = "Aldea humana", Center = hero, Radius = 60, Music = library.Village, Ambience = library.AmbienceVillage } });
+            director.Configure(library, flow, WorldAudioZones(library));
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             Debug.Log("P2_SCENE created catalogReferences=" + swapped + " hero=" + hero.ToString("F1"));
             Report();
+        }
+        private static AudioZone[] WorldAudioZones(AudioLibrary library) => new[]
+        {
+            new AudioZone { Name = "Ruinas del Umbral", Center = new Vector3(80, 0, 0), Radius = 18, Dungeon = true, Music = library.Dungeon, Ambience = library.AmbienceDungeon },
+            new AudioZone { Name = "Aldea humana", Center = new Vector3(-4, 0, 0), Radius = 19, Music = library.Village, Ambience = library.AmbienceVillage }
+        };
+        // One bounded migration of authored audio data; never rebuilds scene art, navigation or actors.
+        public static void CompleteAudioZones()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var directors = Object.FindObjectsByType<AudioDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (directors.Length != 1) throw new InvalidOperationException("P2_FAIL expected one audio director");
+            var director = directors[0]; var flow = Object.FindFirstObjectByType<DemoFlow>(FindObjectsInactive.Include);
+            if (flow == null || director.Library == null) throw new InvalidOperationException("P2_FAIL missing existing audio references");
+            var zones = new SerializedObject(director).FindProperty("zones");
+            if (zones.arraySize == 2 && zones.GetArrayElementAtIndex(0).FindPropertyRelative("Dungeon").boolValue)
+            { Debug.Log("P2_AUDIO_ZONES already configured; preserved"); return; }
+            if (zones.arraySize != 1 || zones.GetArrayElementAtIndex(0).FindPropertyRelative("Name").stringValue != "Aldea humana")
+                throw new InvalidOperationException("P2_FAIL custom zones preserved; inspect before migration");
+            Undo.RecordObject(director, "Complete Production2 audio regions");
+            director.Configure(director.Library, flow, WorldAudioZones(director.Library));
+            EditorUtility.SetDirty(director); EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("P2_FAIL audio scene save");
+            Debug.Log("P2_AUDIO_ZONES village radius=19m; forest fallback; dungeon radius=18m");
         }
         public static void Report()
         {
@@ -130,6 +155,19 @@ namespace Aethernia.Editor.Characters
         {
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Aethernia.Editor.Environment.Production2VillageArt.Redress(); EditorSceneManager.SaveScene(scene); CaptureVillage("World_P2");
+        }
+        public static void RefineCampfire()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var village = GameObject.Find(Aethernia.Editor.Environment.Production2VillageArt.RootName);
+            var views = village.GetComponentsInChildren<AmbientEmitter>(true).Where(e => e.name.StartsWith("P2_Fogata", StringComparison.Ordinal))
+                .Select(e => e.transform.position).ToArray();
+            if (village.GetComponentsInChildren<UnityEngine.AI.NavMeshObstacle>().Any(o => o.enabled && o.name.StartsWith("Fogata", StringComparison.Ordinal)))
+                CaptureWorld("P2_Campfire_Before", views);
+            if (!Aethernia.Editor.Environment.Production2VillageArt.RefineCampfireClearing()) return;
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("P2_FAIL campfire save");
+            CaptureWorld("P2_Campfire_After", views);
         }
         public static void CaptureVillage(string label)
         {
@@ -178,5 +216,14 @@ namespace Aethernia.Editor.Characters
             CaptureWorld("World_Baseline", hero, hero + new Vector3(14, 0, 0), hero + new Vector3(-14, 0, 6), hero + new Vector3(0, 0, 16));
         }
         public static void Setup() { ConfigureAudio(); CreateScene(); CaptureBaseline(); }
+        // Build de revision. El modelo privado del guerrero solo entra si existe en esta maquina.
+        public static void Build()
+        {
+            EnsureCatalog(); Directory.CreateDirectory("Builds/Production2Windows"); Directory.CreateDirectory("Logs/PRODUCTION2");
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = "Builds/Production2Windows/Aethernia.exe", target = BuildTarget.StandaloneWindows64, options = BuildOptions.Development });
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) throw new InvalidOperationException("P2_FAIL build");
+            var text = "PASS Unity " + Application.unityVersion + " bytes=" + report.summary.totalSize + " seconds=" + report.summary.totalTime.TotalSeconds + " privateWarrior=" + TripoWarriorPipeline.SourceAvailable;
+            File.WriteAllText("Logs/PRODUCTION2/build.txt", text); Debug.Log("P2_BUILD " + text);
+        }
     }
 }
